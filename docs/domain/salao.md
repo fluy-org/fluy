@@ -171,13 +171,17 @@ Guarda os parâmetros operacionais que moldam o comportamento do sistema para aq
 |---|---|---|---|
 | `id` | UUID | Sim | Identificador único. |
 | `salao_id` | UUID | Sim | Salão dono da configuração (1:1). |
-| `granularidade_min` | int | Sim | De quanto em quanto tempo, em minutos, os horários de início são oferecidos à cliente. Default 30 (opções em `09:00`, `09:30`, `10:00`...). Não altera a duração do procedimento — só o espaçamento das opções mostradas. |
-| `prazo_reserva_min` | int | Sim | Tempo, em minutos, que um slot fica em `reservado` aguardando pagamento antes de expirar. Default 15. |
-| `tolerancia_atraso_min` | int | Sim | Tempo após o `inicio_em` de um agendamento antes de o botão de marcar `falta` ficar disponível. Default 15. |
-| `antecedencia_min_horas` | int | Sim | Quanto tempo antes do horário a cliente pode agendar. Default 2 (se são 14:00, primeiro horário agendável é 16:00). |
-| `antecedencia_max_dias` | int | Sim | Quantos dias no futuro a cliente pode agendar. Default 60. |
+| `granularidade_min` | int | Sim | De quanto em quanto tempo, em minutos, os horários de início são oferecidos à cliente (5 a 120 min; default 30). Não altera a duração do procedimento — só o espaçamento das opções mostradas. |
+| `prazo_reserva_min` | int | Sim | Tempo, em minutos, que um slot fica em `reservado` aguardando pagamento antes de expirar (5 a 1440 min; default 15). |
+| `tolerancia_atraso_min` | int | Sim | Tempo após o `inicio_em` de um agendamento antes de o botão de marcar `falta` ficar disponível (1 a 120 min; default 15). |
+| `antecedencia_min_horas` | int | Sim | Quanto tempo antes do horário a cliente pode agendar (1 a 720 h; default 2). |
+| `antecedencia_max_dias` | int | Sim | Quantos dias no futuro a cliente pode agendar (1 a 365 dias; default 60). |
 | `mensagem_confirmacao` | string | Não | Mensagem personalizada do salão exibida na tela de confirmação do agendamento. |
 | `politica_atraso` | string | Não | Texto de política de atraso apresentado à cliente na confirmação. |
+| `pix_tipo_chave` | `tipo_chave_pix` | Não | Tipo da chave Pix cadastrada (`cpf`, `cnpj`, `email`, `telefone`, `aleatoria`). |
+| `pix_chave` | string | Não | Chave Pix normalizada para recebimento dos sinais. |
+| `pix_nome_recebedor` | string | Não | Nome do recebedor exibido no pagamento Pix. |
+| `pix_atualizado_em` | timestamp | Não | Data/hora da última atualização do recebimento Pix. |
 
 ### Relacionamentos
 

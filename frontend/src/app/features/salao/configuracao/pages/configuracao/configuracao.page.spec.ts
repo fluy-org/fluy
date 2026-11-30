@@ -6,13 +6,12 @@ import type {
 } from '@fluy/schema';
 import { ApiError } from '@app/core/errors/api-error';
 import { CepService } from '@app/shared/services/cep.service';
+import { ToastService } from '@app/shared/services/toast.service';
 import { ConfiguracaoService } from '@app/features/salao/configuracao/services/configuracao.service';
 import { ConfiguracaoPage } from './configuracao.page';
 
 describe('ConfiguracaoPage', () => {
   const configuracao: ConfiguracaoSalaoResponseDto = {
-    id: '00000000-0000-4000-8000-000000000002',
-    salao_id: '00000000-0000-4000-8000-000000000001',
     granularidade_min: 30,
     prazo_reserva_min: 15,
     tolerancia_atraso_min: 15,
@@ -48,16 +47,20 @@ describe('ConfiguracaoPage', () => {
   let getSalaoAtual: jasmine.Spy;
   let updateSalaoAtual: jasmine.Spy;
   let getRecebimento: jasmine.Spy;
+  let updateRecebimento: jasmine.Spy;
   let buscarPorCep: jasmine.Spy;
+  let toastSucesso: jasmine.Spy;
 
   beforeEach(async () => {
     getEntidade = jasmine.createSpy().and.resolveTo(configuracao);
     getSalaoAtual = jasmine.createSpy().and.resolveTo(salao);
     updateSalaoAtual = jasmine.createSpy().and.resolveTo(salao);
     getRecebimento = jasmine.createSpy().and.resolveTo(recebimento);
+    updateRecebimento = jasmine.createSpy().and.resolveTo(recebimento);
     buscarPorCep = jasmine
       .createSpy()
       .and.resolveTo({ status: 'nao_encontrado' });
+    toastSucesso = jasmine.createSpy().and.resolveTo();
 
     await TestBed.configureTestingModule({
       imports: [ConfiguracaoPage],
@@ -69,14 +72,22 @@ describe('ConfiguracaoPage', () => {
             getSalaoAtual,
             updateSalaoAtual,
             getRecebimento,
-            updateEntidade: jasmine.createSpy(),
-            updateRecebimento: jasmine.createSpy(),
+            updateEntidade: jasmine.createSpy().and.resolveTo(configuracao),
+            updateRecebimento,
           },
         },
         {
           provide: CepService,
           useValue: {
             buscarPorCep,
+          },
+        },
+        {
+          provide: ToastService,
+          useValue: {
+            sucesso: toastSucesso,
+            erro: jasmine.createSpy().and.resolveTo(),
+            info: jasmine.createSpy().and.resolveTo(),
           },
         },
       ],
@@ -108,7 +119,7 @@ describe('ConfiguracaoPage', () => {
     await component.salvarDadosSalao();
 
     expect(updateSalaoAtual).toHaveBeenCalledWith(
-      jasmine.objectContaining({ nome: 'Studio Ana' }),
+      jasmine.objectContaining({ nome: 'Studio Ana', complemento: null }),
     );
     expect(component.sucessoDadosSalao()).toBe(
       'Dados do salão salvos com sucesso.',
@@ -116,7 +127,7 @@ describe('ConfiguracaoPage', () => {
   });
 
   it('mantem o link publico disponivel mesmo quando a consulta das regras falha', async () => {
-    getEntidade.and.rejectWith(new ApiError(500, 'Falha nas regras'));
+    getEntidade.and.rejectWith(new ApiError('Falha nas regras', 500, null));
     const fixture = TestBed.createComponent(ConfiguracaoPage);
     const component = fixture.componentInstance;
 
@@ -126,5 +137,43 @@ describe('ConfiguracaoPage', () => {
     expect(component.linkPublico()).toBe(
       `${window.location.origin}/s/salao-da-ana`,
     );
+  });
+
+  it('exibe resumo mascarado da chave Pix e normaliza CPF ao salvar', async () => {
+    updateRecebimento.and.resolveTo({
+      tipo_chave: 'cpf',
+      chave: '52998224725',
+      nome_recebedor: 'Ana Silva',
+      atualizado_em: '2026-10-22T12:30:00.000Z',
+    });
+
+    const fixture = TestBed.createComponent(ConfiguracaoPage);
+    const component = fixture.componentInstance;
+
+    await fixture.whenStable();
+
+    expect(component.resumoPixCadastrado()).toBe('E-mail co•••@salao.com');
+
+    component.formularioRecebimento.controls.tipo_chave.setValue('cpf');
+    component.formularioRecebimento.controls.chave.setValue('529.982.247-25');
+    await component.salvarRecebimento();
+
+    expect(updateRecebimento).toHaveBeenCalledWith({
+      tipo_chave: 'cpf',
+      chave: '52998224725',
+      nome_recebedor: 'Ana Silva',
+    });
+    expect(component.resumoPixCadastrado()).toBe('CPF •••.982.247-••');
+    expect(toastSucesso).toHaveBeenCalledWith('Chave Pix salva');
+  });
+
+  it('permite sair sem alerta quando nenhum formulario esta sujo', async () => {
+    const fixture = TestBed.createComponent(ConfiguracaoPage);
+    const component = fixture.componentInstance;
+
+    await fixture.whenStable();
+
+    expect(component.temAlteracoesNaoSalvas()).toBeFalse();
+    expect(await component.podeSair()).toBeTrue();
   });
 });

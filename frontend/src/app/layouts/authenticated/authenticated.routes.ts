@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { alteracoesNaoSalvasGuard } from '@app/core/guards/alteracoes-nao-salvas.guard';
 
 export const AUTHENTICATED_ROUTES: Routes = [
   // A rota vazia dentro do painel redireciona para o dashboard/agenda.
@@ -50,9 +51,10 @@ export const AUTHENTICATED_ROUTES: Routes = [
   {
     // A configuracao pertence ao painel e reutiliza o layout autenticado.
     path: 'configuracao',
+    canDeactivate: [alteracoesNaoSalvasGuard],
     loadComponent: () =>
       import(
-        '../../features/salao/configuracao/pages/configuracao/configuracao.page'
+        '@app/features/salao/configuracao/pages/configuracao/configuracao.page'
       ).then((m) => m.ConfiguracaoPage),
   },
   {

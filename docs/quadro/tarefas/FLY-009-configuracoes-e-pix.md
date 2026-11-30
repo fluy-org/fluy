@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Média |
 | **Área** | Configurações do salão |
 | **Origem** | Auditoria (relacionado ao relato do dono sobre o Pix) |
@@ -121,11 +121,11 @@ Os campos são numéricos: tempo de reserva, antecedência, granularidade, toler
 
 ## Critérios de conclusão
 
-- [ ] Os tipos de chave aparecem com rótulos legíveis.
-- [ ] Cada tipo mostra exemplo e máscara próprios.
-- [ ] CPF, CNPJ, celular, e-mail ou chave aleatória inválidos são recusados ao salvar, com mensagem em pt-BR no campo.
-- [ ] Nenhuma mensagem em inglês aparece em Configurações.
-- [ ] Cada regra do salão tem um texto de apoio explicando o efeito para a cliente.
-- [ ] Valores fora dos limites são recusados.
-- [ ] Sair com alterações não salvas pede confirmação.
-- [ ] Salvar mostra confirmação.
+- [x] Os tipos de chave aparecem com rótulos legíveis.
+- [x] Cada tipo mostra exemplo e máscara próprios.
+- [x] CPF, CNPJ, celular, e-mail ou chave aleatória inválidos são recusados ao salvar, com mensagem em pt-BR no campo.
+- [x] Nenhuma mensagem em inglês aparece em Configurações.
+- [x] Cada regra do salão tem um texto de apoio explicando o efeito para a cliente.
+- [x] Valores fora dos limites são recusados.
+- [x] Sair com alterações não salvas pede confirmação.
+- [x] Salvar mostra confirmação.

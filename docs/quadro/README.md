@@ -32,7 +32,7 @@ As tarefas nasceram de duas fontes, em 12/11/2026:
 | [FLY-006](./tarefas/FLY-006-primeiros-passos-do-salao.md) | Primeiros passos, link em destaque e aviso de Pix | Salão · Configuração inicial | Alta | Concluída | Agente Orquestrador |
 | [FLY-007](./tarefas/FLY-007-dados-do-salao.md) | Dados do salão: criação mais clara e edição posterior | Salão · Configuração inicial | Alta | Concluída | Agente Orquestrador |
 | [FLY-008](./tarefas/FLY-008-campo-de-whatsapp.md) | Campo de WhatsApp: máscara única e validação brasileira | Transversal | Alta | Concluída | Agente Orquestrador |
-| [FLY-009](./tarefas/FLY-009-configuracoes-e-pix.md) | Configurações: Pix compreensível e regras validadas | Salão · Configurações | Média | A fazer | — |
+| [FLY-009](./tarefas/FLY-009-configuracoes-e-pix.md) | Configurações: Pix compreensível e regras validadas | Salão · Configurações | Média | Concluída | Agente Orquestrador |
 | [FLY-010](./tarefas/FLY-010-login-convite-e-rotas.md) | Login, convite e rotas sem becos sem saída | Salão · Autenticação | Média | A fazer | — |
 | [FLY-011](./tarefas/FLY-011-procedimentos.md) | Procedimentos: duração em horas, valores em reais, sinal claro | Salão · Procedimentos | Alta | A fazer | — |
 | [FLY-012](./tarefas/FLY-012-disponibilidade-semanal.md) | Disponibilidade semanal clara, cópia que funciona e salvar visível | Salão · Disponibilidade | Alta | A fazer | — |

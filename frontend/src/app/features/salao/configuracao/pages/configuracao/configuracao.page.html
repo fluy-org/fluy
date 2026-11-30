@@ -8,45 +8,92 @@
 <ion-content class="configuration-page fluy-page-safe">
   <main class="page-content">
     <section aria-labelledby="titulo-recebimento-pix">
-      <ion-card class="configuration-card public-link-card">
+      <ion-card class="configuration-card section-card">
         <ion-card-header>
           <ion-card-title id="titulo-recebimento-pix">
             Recebimento Pix
           </ion-card-title>
         </ion-card-header>
         <ion-card-content>
-          <ion-text class="public-link-description">
-            Use a chave Pix da sua conta bancária atual. Este cadastro não abre uma conta nem verifica titularidade. Pagamentos online estão em homologação.
+          <ion-text class="section-description">
+            Cadastre a chave Pix onde você quer receber os sinais. Com ela, suas clientes pagam o sinal ao agendar e você reduz faltas.
           </ion-text>
 
+          @if (resumoPixCadastrado(); as resumo) {
+            <div class="pix-status" role="status">
+              <ion-text>Pix cadastrado: <strong>{{ resumo }}</strong></ion-text>
+            </div>
+          }
+
           @if (carregandoRecebimento()) {
-            <div class="public-link-loading" role="status">
+            <div class="section-loading" role="status">
               <ion-spinner name="crescent" aria-label="Carregando recebimento"></ion-spinner>
               <ion-text>Carregando dados de recebimento...</ion-text>
             </div>
           } @else if (recebimentoCarregado()) {
             <form [formGroup]="formularioRecebimento" (ngSubmit)="salvarRecebimento()" class="field-stack">
               <div class="field-grid">
-                <ion-select label="Tipo de chave" labelPlacement="stacked" fill="outline" formControlName="tipo_chave">
-                  @for (tipo of tiposChave; track tipo) {
-                    <ion-select-option [value]="tipo">{{ tipo }}</ion-select-option>
+                <div class="field-wrapper">
+                  <ion-select
+                    label="Tipo de chave"
+                    labelPlacement="stacked"
+                    fill="outline"
+                    formControlName="tipo_chave"
+                  >
+                    @for (tipo of tiposChave; track tipo) {
+                      <ion-select-option [value]="tipo">{{ rotulosTipoChave[tipo] }}</ion-select-option>
+                    }
+                  </ion-select>
+                  <app-field-error [control]="formularioRecebimento.controls.tipo_chave" />
+                </div>
+
+                <div class="field-wrapper">
+                  @if (tipoChaveAtual() === 'telefone') {
+                    <app-campo-whatsapp
+                      formControlName="chave"
+                      label="Celular (chave Pix)"
+                      [placeholder]="placeholdersTipoChave.telefone"
+                      [textoApoio]="exemplosTipoChave.telefone"
+                    ></app-campo-whatsapp>
+                  } @else {
+                    <ion-input
+                      label="Chave Pix"
+                      labelPlacement="stacked"
+                      fill="outline"
+                      formControlName="chave"
+                      [placeholder]="placeholdersTipoChave[tipoChaveAtual()]"
+                      [inputmode]="inputModeChavePix()"
+                      [maxlength]="maxLengthChavePix()"
+                      (ionInput)="aoDigitarChavePix($event)"
+                    ></ion-input>
+                    <ion-note class="field-helper">{{ exemplosTipoChave[tipoChaveAtual()] }}</ion-note>
                   }
-                </ion-select>
-                <ion-input label="Chave Pix" labelPlacement="stacked" fill="outline" formControlName="chave"></ion-input>
+                  <app-field-error [control]="formularioRecebimento.controls.chave" />
+                </div>
               </div>
-              <ion-input label="Nome do recebedor" labelPlacement="stacked" fill="outline" formControlName="nome_recebedor"></ion-input>
+
+              <div class="field-wrapper">
+                <ion-input
+                  label="Nome do recebedor"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  formControlName="nome_recebedor"
+                  placeholder="Ex.: Ana Silva ou Studio Ana LTDA"
+                ></ion-input>
+                <app-field-error [control]="formularioRecebimento.controls.nome_recebedor" />
+              </div>
 
               <div class="form-feedback" aria-live="polite">
                 @if (erroRecebimento(); as erro) {
-                  <ion-text color="danger" role="alert"><p>{{ erro }}</p></ion-text>
+                  <ion-text color="danger" role="alert">{{ erro }}</ion-text>
                 }
                 @if (sucessoRecebimento(); as sucesso) {
-                  <ion-text class="success-message" role="status"><p>{{ sucesso }}</p></ion-text>
+                  <ion-text class="success-message" role="status">{{ sucesso }}</ion-text>
                 }
               </div>
 
-              <div style="display: flex; justify-content: flex-end;">
-                <ion-button type="submit" [disabled]="salvandoRecebimento()" class="save-button" style="min-width: 180px;">
+              <div class="pix-actions">
+                <ion-button type="submit" [disabled]="salvandoRecebimento()" class="save-button pix-save-button">
                   @if (salvandoRecebimento()) {
                     <ion-spinner name="crescent" aria-label="Salvando recebimento"></ion-spinner>
                   } @else {
@@ -80,7 +127,7 @@
     </section>
 
     <section aria-labelledby="titulo-dados-salao">
-      <ion-card class="configuration-card public-link-card">
+      <ion-card class="configuration-card section-card">
         <ion-card-header>
           <ion-card-title id="titulo-dados-salao">
             Dados do salão
@@ -88,7 +135,7 @@
         </ion-card-header>
         <ion-card-content>
           @if (carregandoLinkPublico()) {
-            <div class="public-link-loading" role="status">
+            <div class="section-loading" role="status">
               <ion-spinner name="crescent" aria-label="Carregando dados do salão"></ion-spinner>
               <ion-text>Carregando dados do salão...</ion-text>
             </div>
@@ -155,53 +202,69 @@
 
           <ion-card-content>
             <div class="field-grid">
-              <ion-input
-                formControlName="granularidade_min"
-                type="number"
-                inputmode="numeric"
-                min="1"
-                step="1"
-                fill="outline"
-                label="Intervalo entre horários (minutos)"
-                labelPlacement="stacked"
-                helperText="Exemplo: 30 oferece horários às 09:00, 09:30 e 10:00."
-              ></ion-input>
+              <div class="field-wrapper">
+                <ion-input
+                  formControlName="granularidade_min"
+                  type="number"
+                  inputmode="numeric"
+                  min="5"
+                  max="120"
+                  step="1"
+                  fill="outline"
+                  label="Intervalo entre horários (minutos)"
+                  labelPlacement="stacked"
+                  helperText="Intervalo entre horários oferecidos (ex.: a cada 30 min)."
+                ></ion-input>
+                <app-field-error [control]="formulario.controls.granularidade_min" />
+              </div>
 
-              <ion-input
-                formControlName="prazo_reserva_min"
-                type="number"
-                inputmode="numeric"
-                min="1"
-                step="1"
-                fill="outline"
-                label="Prazo da reserva (minutos)"
-                labelPlacement="stacked"
-                helperText="Tempo que o horário aguarda a confirmação do pagamento."
-              ></ion-input>
+              <div class="field-wrapper">
+                <ion-input
+                  formControlName="prazo_reserva_min"
+                  type="number"
+                  inputmode="numeric"
+                  min="5"
+                  max="1440"
+                  step="1"
+                  fill="outline"
+                  label="Prazo para pagar o sinal (minutos)"
+                  labelPlacement="stacked"
+                  helperText="Tempo para a cliente pagar o sinal antes de perder a reserva."
+                ></ion-input>
+                <app-field-error [control]="formulario.controls.prazo_reserva_min" />
+              </div>
 
-              <ion-input
-                formControlName="antecedencia_min_horas"
-                type="number"
-                inputmode="numeric"
-                min="1"
-                step="1"
-                fill="outline"
-                label="Antecedência mínima (horas)"
-                labelPlacement="stacked"
-                helperText="Tempo mínimo necessário antes de um novo agendamento."
-              ></ion-input>
+              <div class="field-wrapper">
+                <ion-input
+                  formControlName="antecedencia_min_horas"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="720"
+                  step="1"
+                  fill="outline"
+                  label="Antecedência mínima (horas)"
+                  labelPlacement="stacked"
+                  helperText="Quanto tempo antes do horário a cliente ainda pode agendar."
+                ></ion-input>
+                <app-field-error [control]="formulario.controls.antecedencia_min_horas" />
+              </div>
 
-              <ion-input
-                formControlName="antecedencia_max_dias"
-                type="number"
-                inputmode="numeric"
-                min="1"
-                step="1"
-                fill="outline"
-                label="Antecedência máxima (dias)"
-                labelPlacement="stacked"
-                helperText="Limite de dias futuros disponíveis para agendamento."
-              ></ion-input>
+              <div class="field-wrapper">
+                <ion-input
+                  formControlName="antecedencia_max_dias"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="365"
+                  step="1"
+                  fill="outline"
+                  label="Antecedência máxima (dias)"
+                  labelPlacement="stacked"
+                  helperText="Até quantos dias no futuro a agenda fica aberta para as clientes."
+                ></ion-input>
+                <app-field-error [control]="formulario.controls.antecedencia_max_dias" />
+              </div>
             </div>
           </ion-card-content>
         </ion-card>
@@ -213,27 +276,33 @@
 
           <ion-card-content>
             <div class="field-stack">
-              <ion-input
-                formControlName="tolerancia_atraso_min"
-                type="number"
-                inputmode="numeric"
-                min="1"
-                step="1"
-                fill="outline"
-                label="Tolerância de atraso (minutos)"
-                labelPlacement="stacked"
-                helperText="Após esse período, o atendimento poderá ser marcado como falta."
-              ></ion-input>
+              <div class="field-wrapper">
+                <ion-input
+                  formControlName="tolerancia_atraso_min"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="120"
+                  step="1"
+                  fill="outline"
+                  label="Tolerância de atraso (minutos)"
+                  labelPlacement="stacked"
+                  helperText="Tempo de espera após o horário marcado antes de poder registrar falta."
+                ></ion-input>
+                <app-field-error [control]="formulario.controls.tolerancia_atraso_min" />
+              </div>
 
-              <ion-textarea
-                formControlName="politica_atraso"
-                fill="outline"
-                label="Política de atraso"
-                labelPlacement="stacked"
-                rows="5"
-                autoGrow="true"
-                placeholder="Explique às clientes como o salão trata atrasos."
-              ></ion-textarea>
+              <div class="field-wrapper">
+                <ion-textarea
+                  formControlName="politica_atraso"
+                  fill="outline"
+                  label="Política de atraso"
+                  labelPlacement="stacked"
+                  rows="5"
+                  autoGrow="true"
+                  placeholder="Explique às clientes como o salão trata atrasos."
+                ></ion-textarea>
+              </div>
             </div>
           </ion-card-content>
         </ion-card>

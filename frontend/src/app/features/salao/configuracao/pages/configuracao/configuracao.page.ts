@@ -1,23 +1,34 @@
-import { zodValidator } from '@app/shared/utils/zod-validator';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  HostListener,
   inject,
   OnInit,
   signal,
 } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  type AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  type ValidationErrors,
+} from '@angular/forms';
 import type {
   ConfiguracaoSalaoResponseDto,
   FusoHorarioBrasil,
+  RecebimentoPixResponseDto,
   SalaoResponseDto,
+  TipoChavePix,
 } from '@fluy/schema';
 import {
+  atualizarConfiguracaoSalaoSchema,
   atualizarRecebimentoPixSchema,
   criarSalaoSchema,
   TIPO_CHAVE_PIX,
-  atualizarConfiguracaoSalaoSchema,
+  validarChavePixPorTipo,
 } from '@fluy/schema';
 import {
   AlertController,
@@ -28,8 +39,8 @@ import {
   IonCardTitle,
   IonContent,
   IonHeader,
-  IonIcon,
   IonInput,
+  IonNote,
   IonSelect,
   IonSelectOption,
   IonSpinner,
@@ -37,11 +48,27 @@ import {
   IonTextarea,
 } from '@ionic/angular/standalone';
 import { ApiError } from '@app/core/errors/api-error';
+import type { PodeDesativarPagina } from '@app/core/guards/alteracoes-nao-salvas.guard';
+import {
+  EXEMPLOS_TIPO_CHAVE_PIX,
+  PLACEHOLDERS_TIPO_CHAVE_PIX,
+  ROTULOS_TIPO_CHAVE_PIX,
+} from '@app/features/salao/configuracao/configuracao-data';
+import {
+  formatarChavePixParaInput,
+  mascararChavePix,
+  zodNumeroValidator,
+} from '@app/features/salao/configuracao/configuracao-utils';
+import { ConfiguracaoService } from '@app/features/salao/configuracao/services/configuracao.service';
+import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
 import { DadosSalaoFormComponent } from '@app/shared/components/dados-salao-form/dados-salao-form.component';
+import { FieldErrorComponent } from '@app/shared/components/field-error/field-error.component';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { LinkPublicoComponent } from '@app/shared/components/link-publico/link-publico.component';
 import { CepService } from '@app/shared/services/cep.service';
-import { ConfiguracaoService } from '@app/features/salao/configuracao/services/configuracao.service';
+import { ToastService } from '@app/shared/services/toast.service';
+import { validationError } from '@app/shared/utils/validation-error';
+import { zodValidator } from '@app/shared/utils/zod-validator';
 
 @Component({
   selector: 'app-configuracao',
@@ -50,7 +77,9 @@ import { ConfiguracaoService } from '@app/features/salao/configuracao/services/c
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CampoWhatsappComponent,
     DadosSalaoFormComponent,
+    FieldErrorComponent,
     HeaderComponent,
     LinkPublicoComponent,
     IonButton,
@@ -60,8 +89,8 @@ import { ConfiguracaoService } from '@app/features/salao/configuracao/services/c
     IonCardTitle,
     IonContent,
     IonHeader,
-    IonIcon,
     IonInput,
+    IonNote,
     IonSelect,
     IonSelectOption,
     IonSpinner,
@@ -70,10 +99,12 @@ import { ConfiguracaoService } from '@app/features/salao/configuracao/services/c
     ReactiveFormsModule,
   ],
 })
-export class ConfiguracaoPage implements OnInit {
-  private configuracaoService = inject(ConfiguracaoService);
-  private cepService = inject(CepService);
-  private alertController = inject(AlertController);
+export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
+  private readonly configuracaoService = inject(ConfiguracaoService);
+  private readonly cepService = inject(CepService);
+  private readonly alertController = inject(AlertController);
+  private readonly toastService = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly carregando = signal(true);
   readonly salvando = signal(false);
@@ -88,6 +119,7 @@ export class ConfiguracaoPage implements OnInit {
   readonly erroCep = signal<string | null>(null);
   readonly erroDadosSalao = signal<string | null>(null);
   readonly sucessoDadosSalao = signal<string | null>(null);
+
   readonly formularioDadosSalao = new FormGroup(
     {
       nome: new FormControl('', {
@@ -140,6 +172,7 @@ export class ConfiguracaoPage implements OnInit {
       updateOn: 'blur',
     },
   );
+
   readonly linkPublico = computed(() => {
     const subdominio = this.salao()?.subdominio;
 
@@ -153,29 +186,66 @@ export class ConfiguracaoPage implements OnInit {
     ).toString();
   });
 
-  readonly formulario = new FormGroup(
-    {
-      granularidade_min: new FormControl<number | null>(null),
-      prazo_reserva_min: new FormControl<number | null>(null),
-      tolerancia_atraso_min: new FormControl<number | null>(null),
-      antecedencia_min_horas: new FormControl<number | null>(null),
-      antecedencia_max_dias: new FormControl<number | null>(null),
-      mensagem_confirmacao: new FormControl('', { nonNullable: true }),
-      politica_atraso: new FormControl('', { nonNullable: true }),
-    },
-    // Evita validar campos numericos enquanto o usuario ainda esta digitando.
-    { updateOn: 'blur' },
-  );
+  readonly formulario = new FormGroup({
+    granularidade_min: new FormControl<number | null>(null, {
+      validators: zodNumeroValidator(
+        atualizarConfiguracaoSalaoSchema.shape.granularidade_min.unwrap(),
+      ),
+    }),
+    prazo_reserva_min: new FormControl<number | null>(null, {
+      validators: zodNumeroValidator(
+        atualizarConfiguracaoSalaoSchema.shape.prazo_reserva_min.unwrap(),
+      ),
+    }),
+    tolerancia_atraso_min: new FormControl<number | null>(null, {
+      validators: zodNumeroValidator(
+        atualizarConfiguracaoSalaoSchema.shape.tolerancia_atraso_min.unwrap(),
+      ),
+    }),
+    antecedencia_min_horas: new FormControl<number | null>(null, {
+      validators: zodNumeroValidator(
+        atualizarConfiguracaoSalaoSchema.shape.antecedencia_min_horas.unwrap(),
+      ),
+    }),
+    antecedencia_max_dias: new FormControl<number | null>(null, {
+      validators: zodNumeroValidator(
+        atualizarConfiguracaoSalaoSchema.shape.antecedencia_max_dias.unwrap(),
+      ),
+    }),
+    mensagem_confirmacao: new FormControl('', { nonNullable: true }),
+    politica_atraso: new FormControl('', { nonNullable: true }),
+  });
 
   readonly tiposChave = TIPO_CHAVE_PIX;
+  readonly rotulosTipoChave = ROTULOS_TIPO_CHAVE_PIX;
+  readonly placeholdersTipoChave = PLACEHOLDERS_TIPO_CHAVE_PIX;
+  readonly exemplosTipoChave = EXEMPLOS_TIPO_CHAVE_PIX;
+
+  readonly tipoChaveAtual = signal<TipoChavePix>('email');
   readonly carregandoRecebimento = signal(true);
   readonly salvandoRecebimento = signal(false);
   readonly erroRecebimento = signal<string | null>(null);
   readonly sucessoRecebimento = signal<string | null>(null);
   readonly recebimentoCarregado = signal(false);
+  readonly recebimentoSalvo = signal<RecebimentoPixResponseDto | null>(null);
+
+  readonly resumoPixCadastrado = computed(() => {
+    const salvo = this.recebimentoSalvo();
+    if (!salvo) {
+      return null;
+    }
+
+    const rotulo = this.rotulosTipoChave[salvo.tipo_chave];
+    const mascarada = mascararChavePix({
+      tipo_chave: salvo.tipo_chave,
+      chave: salvo.chave,
+    });
+    return `${rotulo} ${mascarada}`;
+  });
+
   readonly formularioRecebimento = new FormGroup(
     {
-      tipo_chave: new FormControl<(typeof TIPO_CHAVE_PIX)[number]>('email', {
+      tipo_chave: new FormControl<TipoChavePix>('email', {
         nonNullable: true,
         validators: zodValidator(
           atualizarRecebimentoPixSchema.shape.tipo_chave,
@@ -183,7 +253,7 @@ export class ConfiguracaoPage implements OnInit {
       }),
       chave: new FormControl('', {
         nonNullable: true,
-        validators: zodValidator(atualizarRecebimentoPixSchema.shape.chave),
+        validators: (control) => this.validarChaveRecebimento(control),
       }),
       nome_recebedor: new FormControl('', {
         nonNullable: true,
@@ -195,10 +265,98 @@ export class ConfiguracaoPage implements OnInit {
     { validators: zodValidator(atualizarRecebimentoPixSchema) },
   );
 
+  constructor() {
+    this.formularioRecebimento.controls.tipo_chave.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((tipo) => {
+        if (this.tipoChaveAtual() === tipo) {
+          return;
+        }
+
+        this.tipoChaveAtual.set(tipo);
+        const controleChave = this.formularioRecebimento.controls.chave;
+        controleChave.setValue('', { emitEvent: false });
+        controleChave.markAsUntouched();
+        controleChave.updateValueAndValidity();
+        this.formularioRecebimento.updateValueAndValidity();
+      });
+  }
+
   ngOnInit(): void {
     void this.carregarRecebimento();
     void this.carregarConfiguracao();
     void this.carregarLinkPublico();
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  aoFecharAba(event: BeforeUnloadEvent): void {
+    if (this.temAlteracoesNaoSalvas()) {
+      event.preventDefault();
+    }
+  }
+
+  temAlteracoesNaoSalvas(): boolean {
+    return (
+      this.formulario.dirty ||
+      this.formularioRecebimento.dirty ||
+      this.formularioDadosSalao.dirty
+    );
+  }
+
+  async podeSair(): Promise<boolean> {
+    if (!this.temAlteracoesNaoSalvas()) {
+      return true;
+    }
+
+    const alerta = await this.alertController.create({
+      header: 'Alterações não salvas',
+      message:
+        'Você fez alterações que ainda não foram salvas. Deseja sair mesmo assim?',
+      buttons: [
+        { text: 'Ficar', role: 'cancel' },
+        { text: 'Sair sem salvar', role: 'confirm' },
+      ],
+    });
+
+    await alerta.present();
+    const { role } = await alerta.onDidDismiss();
+    return role === 'confirm';
+  }
+
+  aoDigitarChavePix(event: CustomEvent<{ value?: string | null }>): void {
+    const tipo = this.tipoChaveAtual();
+    const valorBruto = event.detail.value ?? '';
+
+    if (tipo !== 'cpf' && tipo !== 'cnpj') {
+      return;
+    }
+
+    const formatado = formatarChavePixParaInput({
+      tipo_chave: tipo,
+      chave: valorBruto,
+    });
+
+    if (valorBruto !== formatado && event.target) {
+      (event.target as HTMLIonInputElement).value = formatado;
+    }
+
+    this.formularioRecebimento.controls.chave.setValue(formatado);
+    this.formularioRecebimento.controls.chave.markAsDirty();
+  }
+
+  inputModeChavePix(): string {
+    const tipo = this.tipoChaveAtual();
+    if (tipo === 'cpf' || tipo === 'cnpj') return 'numeric';
+    if (tipo === 'email') return 'email';
+    return 'text';
+  }
+
+  maxLengthChavePix(): number {
+    const tipo = this.tipoChaveAtual();
+    if (tipo === 'cpf') return 14;
+    if (tipo === 'cnpj') return 18;
+    if (tipo === 'aleatoria') return 36;
+    return 200;
   }
 
   async carregarRecebimento(): Promise<void> {
@@ -207,12 +365,32 @@ export class ConfiguracaoPage implements OnInit {
     this.recebimentoCarregado.set(false);
     try {
       const dados = await this.configuracaoService.getRecebimento();
-      this.formularioRecebimento.reset(dados);
+      this.recebimentoSalvo.set(dados);
+      this.tipoChaveAtual.set(dados.tipo_chave);
+      this.formularioRecebimento.reset(
+        {
+          tipo_chave: dados.tipo_chave,
+          chave: formatarChavePixParaInput({
+            tipo_chave: dados.tipo_chave,
+            chave: dados.chave,
+          }),
+          nome_recebedor: dados.nome_recebedor,
+        },
+        { emitEvent: false },
+      );
+      this.formularioRecebimento.markAsPristine();
       this.recebimentoCarregado.set(true);
     } catch (erro) {
-      if (!(erro instanceof ApiError)) throw erro;
-      if (erro.status === 404) this.recebimentoCarregado.set(true);
-      else this.erroRecebimento.set(erro.message);
+      if (erro instanceof ApiError && erro.status === 404) {
+        this.recebimentoSalvo.set(null);
+        this.recebimentoCarregado.set(true);
+      } else {
+        this.erroRecebimento.set(
+          erro instanceof ApiError
+            ? erro.message
+            : 'Não foi possível carregar os dados de recebimento.',
+        );
+      }
     } finally {
       this.carregandoRecebimento.set(false);
     }
@@ -223,25 +401,45 @@ export class ConfiguracaoPage implements OnInit {
     this.sucessoRecebimento.set(null);
     this.erroRecebimento.set(null);
     this.formularioRecebimento.markAllAsTouched();
+    this.formularioRecebimento.updateValueAndValidity();
+
     const resultado = atualizarRecebimentoPixSchema.safeParse(
       this.formularioRecebimento.getRawValue(),
     );
     if (!resultado.success) {
       this.erroRecebimento.set(
-        resultado.error.issues[0]?.message ?? 'Revise os dados.',
+        resultado.error.issues[0]?.message ?? 'Revise os dados informados.',
       );
       return;
     }
+
     this.salvandoRecebimento.set(true);
     try {
       const atualizado = await this.configuracaoService.updateRecebimento(
         resultado.data,
       );
-      this.formularioRecebimento.reset(atualizado);
-      this.sucessoRecebimento.set('Dados de recebimento salvos.');
+      this.recebimentoSalvo.set(atualizado);
+      this.tipoChaveAtual.set(atualizado.tipo_chave);
+      this.formularioRecebimento.reset(
+        {
+          tipo_chave: atualizado.tipo_chave,
+          chave: formatarChavePixParaInput({
+            tipo_chave: atualizado.tipo_chave,
+            chave: atualizado.chave,
+          }),
+          nome_recebedor: atualizado.nome_recebedor,
+        },
+        { emitEvent: false },
+      );
+      this.formularioRecebimento.markAsPristine();
+      this.sucessoRecebimento.set('Chave Pix salva.');
+      void this.toastService.sucesso('Chave Pix salva').catch(() => {});
     } catch (erro) {
-      if (!(erro instanceof ApiError)) throw erro;
-      this.erroRecebimento.set(erro.message);
+      this.erroRecebimento.set(
+        erro instanceof ApiError
+          ? erro.message
+          : 'Não foi possível salvar a chave Pix.',
+      );
     } finally {
       this.salvandoRecebimento.set(false);
     }
@@ -253,6 +451,7 @@ export class ConfiguracaoPage implements OnInit {
     }
 
     this.formulario.markAllAsTouched();
+    this.formulario.updateValueAndValidity();
     this.erroFormulario.set(null);
     this.mensagemSucesso.set(null);
 
@@ -269,9 +468,12 @@ export class ConfiguracaoPage implements OnInit {
     }
 
     // Esta regra depende da combinacao de dois campos e complementa o schema.
+    const antecedenciaMin = resultado.data.antecedencia_min_horas;
+    const antecedenciaMax = resultado.data.antecedencia_max_dias;
     if (
-      resultado.data.antecedencia_min_horas! >
-      resultado.data.antecedencia_max_dias! * 24
+      antecedenciaMin !== undefined &&
+      antecedenciaMax !== undefined &&
+      antecedenciaMin > antecedenciaMax * 24
     ) {
       this.erroFormulario.set(
         'A antecedência mínima não pode ser maior que a antecedência máxima.',
@@ -287,15 +489,30 @@ export class ConfiguracaoPage implements OnInit {
 
       this.preencherFormulario(configuracaoAtualizada);
       this.mensagemSucesso.set('Configurações salvas com sucesso.');
+      void this.toastService.sucesso('Configurações salvas').catch(() => {});
     } catch (error) {
-      if (!(error instanceof ApiError)) {
-        throw error;
-      }
-
-      this.erroFormulario.set(error.message);
+      this.erroFormulario.set(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível salvar as configurações.',
+      );
     } finally {
       this.salvando.set(false);
     }
+  }
+
+  private validarChaveRecebimento(
+    control: AbstractControl,
+  ): ValidationErrors | null {
+    const tipoChave =
+      this.formularioRecebimento?.controls.tipo_chave.value ??
+      this.tipoChaveAtual();
+    const erro = validarChavePixPorTipo({
+      tipo_chave: tipoChave,
+      chave: String(control.value ?? ''),
+    });
+
+    return erro ? validationError(erro) : null;
   }
 
   private async carregarConfiguracao(): Promise<void> {
@@ -306,11 +523,11 @@ export class ConfiguracaoPage implements OnInit {
       const configuracao = await this.configuracaoService.getEntidade();
       this.preencherFormulario(configuracao);
     } catch (error) {
-      if (!(error instanceof ApiError)) {
-        throw error;
-      }
-
-      this.erroCarregamento.set(error.message);
+      this.erroCarregamento.set(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível carregar as configurações.',
+      );
     } finally {
       this.carregando.set(false);
     }
@@ -325,11 +542,11 @@ export class ConfiguracaoPage implements OnInit {
       this.salao.set(salao);
       this.preencherDadosSalao(salao);
     } catch (error) {
-      if (!(error instanceof ApiError)) {
-        throw error;
-      }
-
-      this.erroLinkPublico.set(error.message);
+      this.erroLinkPublico.set(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível carregar os dados do salão.',
+      );
     } finally {
       this.carregandoLinkPublico.set(false);
     }
@@ -366,6 +583,10 @@ export class ConfiguracaoPage implements OnInit {
         cidade: resultado.endereco.cidade,
         uf: resultado.endereco.uf,
       });
+    } catch {
+      this.erroCep.set(
+        'Não foi possível consultar o CEP agora. Preencha os campos manualmente.',
+      );
     } finally {
       if (this.formularioDadosSalao.controls.cep.value === cep) {
         this.buscandoCep.set(false);
@@ -383,9 +604,11 @@ export class ConfiguracaoPage implements OnInit {
     this.formularioDadosSalao.markAllAsTouched();
     this.formularioDadosSalao.updateValueAndValidity();
 
-    const resultado = criarSalaoSchema.safeParse(
-      this.formularioDadosSalao.getRawValue(),
-    );
+    const bruto = this.formularioDadosSalao.getRawValue();
+    const resultado = criarSalaoSchema.safeParse({
+      ...bruto,
+      complemento: bruto.complemento.trim() || null,
+    });
 
     if (!resultado.success) {
       this.erroDadosSalao.set(
@@ -418,12 +641,13 @@ export class ConfiguracaoPage implements OnInit {
       this.salao.set(atualizado);
       this.preencherDadosSalao(atualizado);
       this.sucessoDadosSalao.set('Dados do salão salvos com sucesso.');
+      void this.toastService.sucesso('Dados do salão salvos').catch(() => {});
     } catch (error) {
-      if (!(error instanceof ApiError)) {
-        throw error;
-      }
-
-      this.erroDadosSalao.set(error.message);
+      this.erroDadosSalao.set(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível salvar os dados do salão.',
+      );
     } finally {
       this.salvandoDadosSalao.set(false);
     }
@@ -495,9 +719,19 @@ export class ConfiguracaoPage implements OnInit {
 
   private dadosFormulario(): unknown {
     const dados = this.formulario.getRawValue();
+    const converterNumero = (valor: number | string | null): number | null => {
+      if (valor === '' || valor === null || valor === undefined) {
+        return null;
+      }
+      return typeof valor === 'number' ? valor : Number(valor);
+    };
 
     return {
-      ...dados,
+      granularidade_min: converterNumero(dados.granularidade_min),
+      prazo_reserva_min: converterNumero(dados.prazo_reserva_min),
+      tolerancia_atraso_min: converterNumero(dados.tolerancia_atraso_min),
+      antecedencia_min_horas: converterNumero(dados.antecedencia_min_horas),
+      antecedencia_max_dias: converterNumero(dados.antecedencia_max_dias),
       // Textos vazios viram null para representar ausencia no contrato HTTP.
       mensagem_confirmacao: dados.mensagem_confirmacao.trim() || null,
       politica_atraso: dados.politica_atraso.trim() || null,

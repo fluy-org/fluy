@@ -29,9 +29,20 @@ Manter os parâmetros operacionais que moldam o comportamento do sistema para o 
 ## Regras de edição
 
 - A edição operacional cobre granularidade, prazo de reserva, tolerância de atraso, antecedências e os textos de confirmação e política de atraso.
-- Cada atualização altera ao menos um campo. Os valores numéricos são inteiros positivos.
+- Cada atualização altera ao menos um campo. Os valores numéricos são inteiros dentro dos limites operacionais:
+  - `granularidade_min`: 5 a 120 minutos.
+  - `prazo_reserva_min`: 5 a 1440 minutos.
+  - `tolerancia_atraso_min`: 1 a 120 minutos.
+  - `antecedencia_min_horas`: 1 a 720 horas.
+  - `antecedencia_max_dias`: 1 a 365 dias.
 - Os textos não aceitam valor em branco; `null` remove o texto e a omissão do campo preserva o valor atual.
 - A antecedência mínima em horas não pode exceder a antecedência máxima em dias convertida para horas.
+- Para recebimento Pix, a chave é validada e normalizada conforme o `tipo_chave`:
+  - `cpf`: 11 dígitos com dígito verificador válido, normalizado para apenas dígitos.
+  - `cnpj`: 14 dígitos com dígito verificador válido, normalizado para apenas dígitos.
+  - `email`: e-mail válido, normalizado para minúsculas.
+  - `telefone`: celular brasileiro com DDD válido, normalizado para E.164 (`+55...`).
+  - `aleatoria`: UUID válido, normalizado para minúsculas.
 
 ## Documentos de referência
 
