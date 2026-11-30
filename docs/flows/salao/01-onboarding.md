@@ -31,8 +31,9 @@ estado `sem-salao` direciona ao onboarding e `com-salao` direciona ao painel.
 7. Sistema pede as **informações do salão** (setup mínimo — passo obrigatório):
    - Nome do salão
    - Contato (telefone/WhatsApp)
-   - Endereço
-   - Subdomínio desejado (`nome-do-salao.fluy.app`) — sistema valida disponibilidade
+   - Endereço estruturado (CEP com busca automática, rua/avenida, número, complemento opcional, bairro, cidade e UF)
+   - Horário da sua cidade (fuso horário pré-selecionado pelo aparelho quando disponível)
+   - Link do seu salão (`{origem}/s/{subdominio}` — sugerido automaticamente a partir do nome e validado quanto à disponibilidade)
 8. Backend cria, em uma transação, o `salao`, a membership `usuario_salao` com
    papel de dono, a `configuracao_salao` com defaults e o `profissional` inicial.
 9. Sistema provisiona o subdomínio.

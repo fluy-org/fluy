@@ -3,7 +3,7 @@ import {
   LIMITE_MINIMO_SUBDOMINIO,
   LIMITE_SUBDOMINIO,
 } from "./salao.constants.js";
-import { FUSOS_HORARIOS_BRASIL } from "./salao.enums.js";
+import { FUSOS_HORARIOS_BRASIL, UFS_BRASIL } from "./salao.enums.js";
 import { whatsappInternacionalSchema } from "../whatsapp/whatsapp.schema.js";
 
 const MENSAGEM_SUBDOMINIO_INVALIDO = `Use de ${LIMITE_MINIMO_SUBDOMINIO} a ${LIMITE_SUBDOMINIO} caracteres minúsculos, números ou hífens.`;
@@ -20,6 +20,53 @@ function textoObrigatorioSchema(mensagem: string) {
   return z.string().refine((valor) => valor.trim().length > 0, mensagem);
 }
 
+const cepSchema = z
+  .string()
+  .overwrite((valor) => valor.replace(/\D/g, ""))
+  .regex(/^\d{8}$/, "Informe um CEP válido com 8 dígitos.");
+
+const ufSchema = z
+  .string()
+  .overwrite((valor) => valor.trim().toUpperCase())
+  .refine(
+    (valor) => (UFS_BRASIL as readonly string[]).includes(valor),
+    "Informe uma UF válida.",
+  );
+
+export function formatarEnderecoSalao(dados: {
+  logradouro?: string | null;
+  numero?: string | null;
+  complemento?: string | null;
+  bairro?: string | null;
+  cidade?: string | null;
+  uf?: string | null;
+  endereco?: string | null;
+}): string {
+  const logradouro = dados.logradouro?.trim();
+  const numero = dados.numero?.trim();
+  const complemento = dados.complemento?.trim();
+  const bairro = dados.bairro?.trim();
+  const cidade = dados.cidade?.trim();
+  const uf = dados.uf?.trim().toUpperCase();
+
+  if (!logradouro || !cidade || !uf) {
+    return dados.endereco?.trim() ?? "";
+  }
+
+  const linhaPrincipal = [
+    numero ? `${logradouro}, ${numero}` : logradouro,
+    complemento || null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const localidade = `${cidade}/${uf}`;
+
+  return [linhaPrincipal, bairro || null, localidade]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export const criarSalaoSchema = z
   .object({
     nome: textoObrigatorioSchema("Revise o nome do salão.").max(
@@ -28,12 +75,41 @@ export const criarSalaoSchema = z
     ),
     subdominio: subdominioSchema,
     contato_whatsapp: contatoWhatsappSchema,
-    endereco: textoObrigatorioSchema("Informe o endereço do salão."),
+    cep: cepSchema,
+    logradouro: textoObrigatorioSchema("Informe a rua ou avenida.").max(
+      200,
+      "Use no máximo 200 caracteres no endereço.",
+    ),
+    numero: textoObrigatorioSchema("Informe o número.").max(
+      20,
+      "Use no máximo 20 caracteres no número.",
+    ),
+    complemento: z
+      .string()
+      .max(100, "Use no máximo 100 caracteres no complemento.")
+      .nullable()
+      .optional(),
+    bairro: textoObrigatorioSchema("Informe o bairro.").max(
+      100,
+      "Use no máximo 100 caracteres no bairro.",
+    ),
+    cidade: textoObrigatorioSchema("Informe a cidade.").max(
+      100,
+      "Use no máximo 100 caracteres na cidade.",
+    ),
+    uf: ufSchema,
     fuso_horario: z.enum(FUSOS_HORARIOS_BRASIL, {
-      error: "Selecione o fuso horário do salão.",
+      error: "Selecione o horário da sua cidade.",
     }),
   })
   .meta({ id: "CriarSalao" });
+
+export const atualizarSalaoSchema = criarSalaoSchema
+  .partial()
+  .refine((dados) => Object.keys(dados).length > 0, {
+    message: "Informe ao menos um campo para atualizar.",
+  })
+  .meta({ id: "AtualizarSalao" });
 
 export const salaoResponseSchema = z
   .object({
@@ -42,6 +118,13 @@ export const salaoResponseSchema = z
     subdominio: subdominioSchema,
     contato_whatsapp: contatoWhatsappSchema,
     endereco: z.string(),
+    cep: z.string().nullable(),
+    logradouro: z.string().nullable(),
+    numero: z.string().nullable(),
+    complemento: z.string().nullable(),
+    bairro: z.string().nullable(),
+    cidade: z.string().nullable(),
+    uf: z.string().nullable(),
     fuso_horario: z.enum(FUSOS_HORARIOS_BRASIL),
     criado_em: z.iso.datetime(),
   })
@@ -53,6 +136,13 @@ export const salaoPublicoResponseSchema = salaoResponseSchema
     subdominio: true,
     contato_whatsapp: true,
     endereco: true,
+    cep: true,
+    logradouro: true,
+    numero: true,
+    complemento: true,
+    bairro: true,
+    cidade: true,
+    uf: true,
     fuso_horario: true,
   })
   .extend({

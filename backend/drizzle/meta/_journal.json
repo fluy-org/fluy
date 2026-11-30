@@ -120,6 +120,13 @@
       "when": 1795482077675,
       "tag": "0016_politica_sinal_e_pagamento_salao",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796010399119,
+      "tag": "0017_adicionar_endereco_estruturado_salao",
+      "breakpoints": true
     }
   ]
 }

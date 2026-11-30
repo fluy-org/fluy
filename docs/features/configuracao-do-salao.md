@@ -15,8 +15,8 @@ Manter os parâmetros operacionais que moldam o comportamento do sistema para o 
 
 ## Capacidades entregues
 
-- Definir informações públicas do salão (nome, contato/WhatsApp, endereço).
-- Gerenciar subdomínio público (`nome-do-salao.fluy.app`).
+- Definir e editar informações públicas do salão (nome, contato/WhatsApp, endereço estruturado e fuso horário).
+- Gerenciar link público do salão (`{origem}/s/{subdominio}`), com confirmação ao alterar link ou fuso horário.
 - Configurar granularidade dos horários de início oferecidos à cliente (default 30min).
 - Configurar prazo de reserva sem pagamento (tempo que um slot fica `Reservado` aguardando confirmação de pagamento; default 15min).
 - Configurar tolerância global de atraso (usada como gate para marcar no-show; default 15min).

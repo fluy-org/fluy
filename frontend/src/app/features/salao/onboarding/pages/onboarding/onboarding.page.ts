@@ -1,84 +1,67 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
   criarSalaoSchema,
   subdominioIndisponivelSchema,
-} from '@fluy/schema/salao/salao.schema';
-import type { CriarSalaoDto } from '@fluy/schema/salao/salao.dto';
-import {
-  FUSOS_HORARIOS_BRASIL,
   type FusoHorarioBrasil,
-} from '@fluy/schema/salao/salao.enums';
+} from '@fluy/schema';
 import {
   IonButton,
   IonButtons,
   IonContent,
   IonHeader,
-  IonInput,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonNote,
-  IonSelect,
-  IonSelectOption,
   IonSpinner,
   IonText,
-  IonTextarea,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
-import { FieldErrorComponent } from '../../../../../shared/components/field-error/field-error.component';
-import { ApiError } from '../../../../../core/errors/api-error';
+import { ApiError } from '@app/core/errors/api-error';
 import { AuthService } from '@app/core/services/auth/auth.service';
 import { ContaService } from '@app/features/auth/services/conta.service';
-import { ROTULOS_FUSO_HORARIO } from '../../onboarding.data';
-import { zodValidator } from '../../../../../shared/utils/zod-validator';
-import { OnboardingService } from '../../services/onboarding.service';
+import { OnboardingService } from '@app/features/salao/onboarding/services/onboarding.service';
+import { DadosSalaoFormComponent } from '@app/shared/components/dados-salao-form/dados-salao-form.component';
+import { CepService } from '@app/shared/services/cep.service';
 import {
-  formatarWhatsapp,
-  normalizarWhatsapp,
-} from '../../utils/onboarding-utils';
+  normalizarSubdominio,
+  obterFusoHorarioPadrao,
+} from '@app/shared/utils/salao-utils';
+import { zodValidator } from '@app/shared/utils/zod-validator';
 
 @Component({
   selector: 'app-onboarding-page',
   standalone: true,
   imports: [
+    DadosSalaoFormComponent,
     IonButton,
     IonButtons,
     IonContent,
-    FieldErrorComponent,
     IonHeader,
-    IonInput,
-    IonItem,
-    IonLabel,
-    IonList,
-    IonNote,
-    IonSelect,
-    IonSelectOption,
     IonSpinner,
     IonText,
-    IonTextarea,
     IonTitle,
     IonToolbar,
     ReactiveFormsModule,
   ],
   templateUrl: './onboarding.page.html',
   styleUrls: ['./onboarding.page.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OnboardingPage {
   private onboardingService = inject(OnboardingService);
   private authService = inject(AuthService);
   private contaService = inject(ContaService);
+  private cepService = inject(CepService);
   private router = inject(Router);
 
-  readonly fusosHorarios = FUSOS_HORARIOS_BRASIL;
-  readonly rotulosFusoHorario = ROTULOS_FUSO_HORARIO;
-  readonly formatarWhatsapp = formatarWhatsapp;
   readonly enviando = signal(false);
   readonly saindo = signal(false);
+  readonly buscandoCep = signal(false);
+  readonly erroCep = signal<string | null>(null);
   readonly erroGeral = signal<string | null>(null);
   readonly sugestoesSubdominio = signal<string[]>([]);
+  private subdominioEditadoManualmente = false;
 
   readonly formulario = new FormGroup(
     {
@@ -90,14 +73,41 @@ export class OnboardingPage {
         nonNullable: true,
         validators: zodValidator(criarSalaoSchema.shape.contato_whatsapp),
       }),
-      endereco: new FormControl('', {
+      cep: new FormControl('', {
         nonNullable: true,
-        validators: zodValidator(criarSalaoSchema.shape.endereco),
+        validators: zodValidator(criarSalaoSchema.shape.cep),
       }),
-      fuso_horario: new FormControl<FusoHorarioBrasil>('America/Sao_Paulo', {
+      logradouro: new FormControl('', {
         nonNullable: true,
-        validators: zodValidator(criarSalaoSchema.shape.fuso_horario),
+        validators: zodValidator(criarSalaoSchema.shape.logradouro),
       }),
+      numero: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.numero),
+      }),
+      complemento: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.complemento),
+      }),
+      bairro: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.bairro),
+      }),
+      cidade: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.cidade),
+      }),
+      uf: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.uf),
+      }),
+      fuso_horario: new FormControl<FusoHorarioBrasil>(
+        obterFusoHorarioPadrao(),
+        {
+          nonNullable: true,
+          validators: zodValidator(criarSalaoSchema.shape.fuso_horario),
+        },
+      ),
       subdominio: new FormControl('', {
         nonNullable: true,
         validators: zodValidator(criarSalaoSchema.shape.subdominio),
@@ -108,6 +118,18 @@ export class OnboardingPage {
       updateOn: 'blur',
     },
   );
+
+  constructor() {
+    this.formulario.controls.nome.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((nome) => {
+        if (this.subdominioEditadoManualmente) {
+          return;
+        }
+
+        this.formulario.controls.subdominio.setValue(normalizarSubdominio(nome));
+      });
+  }
 
   async criar(): Promise<void> {
     if (this.enviando()) {
@@ -171,28 +193,55 @@ export class OnboardingPage {
     }
   }
 
-  atualizarWhatsapp(event: CustomEvent<{ value?: string | null }>): void {
-    const valor = event.detail.value ?? '';
-    const whatsapp = normalizarWhatsapp(valor);
+  async buscarCep(cep: string): Promise<void> {
+    this.buscandoCep.set(true);
+    this.erroCep.set(null);
 
-    this.formulario.controls.contato_whatsapp.setValue(whatsapp);
+    try {
+      const resultado = await this.cepService.buscarPorCep(cep);
+
+      if (this.formulario.controls.cep.value !== cep) {
+        return;
+      }
+
+      if (resultado.status === 'nao_encontrado') {
+        this.erroCep.set(
+          'CEP não encontrado. Preencha os campos de endereço manualmente.',
+        );
+        return;
+      }
+
+      if (resultado.status === 'erro') {
+        this.erroCep.set(
+          'Não foi possível consultar o CEP agora. Preencha os campos manualmente.',
+        );
+        return;
+      }
+
+      this.formulario.patchValue({
+        logradouro: resultado.endereco.logradouro,
+        bairro: resultado.endereco.bairro,
+        cidade: resultado.endereco.cidade,
+        uf: resultado.endereco.uf,
+      });
+    } finally {
+      if (this.formulario.controls.cep.value === cep) {
+        this.buscandoCep.set(false);
+      }
+    }
   }
 
-  marcarWhatsappComoTocado(): void {
-    const controle = this.formulario.controls.contato_whatsapp;
-    controle.markAsTouched();
-    controle.updateValueAndValidity();
+  aoEditarSubdominio(): void {
+    this.subdominioEditadoManualmente = true;
+    this.sugestoesSubdominio.set([]);
   }
 
   usarSugestao(sugestao: string): void {
+    this.subdominioEditadoManualmente = true;
     const controle = this.formulario.controls.subdominio;
     controle.setValue(sugestao);
     controle.markAsTouched();
     controle.updateValueAndValidity();
-    this.sugestoesSubdominio.set([]);
-  }
-
-  limparSugestoesSubdominio(): void {
     this.sugestoesSubdominio.set([]);
   }
 

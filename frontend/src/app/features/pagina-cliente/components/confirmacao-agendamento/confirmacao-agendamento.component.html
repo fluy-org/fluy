@@ -26,7 +26,15 @@
       <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
       <div>
         <ion-text>Local</ion-text>
-        <strong>{{ salao().endereco }}</strong>
+        <strong>{{ formatarEndereco(salao()) }}</strong>
+        <a
+          [href]="gerarUrlMapa(salao())"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="link-mapa"
+        >
+          Abrir no mapa
+        </a>
       </div>
     </div>
     <div>

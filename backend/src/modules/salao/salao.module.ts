@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { SalaoAtualizacaoService } from '@/modules/salao/salao-atualizacao.service';
 import { SalaoConsultaService } from '@/modules/salao/salao-consulta.service';
 import { SalaoAtualController } from '@/modules/salao/salao-atual.controller';
 import { SalaoPublicoController } from '@/modules/salao/salao-publico.controller';
@@ -8,7 +9,7 @@ import { SalaoConfiguracaoModule } from '@/modules/salao-configuracao/salao-conf
 @Module({
   imports: [SalaoConfiguracaoModule],
   controllers: [SalaoAtualController, SalaoPublicoController],
-  providers: [SalaoConsultaService, SalaoRepository],
+  providers: [SalaoConsultaService, SalaoAtualizacaoService, SalaoRepository],
   exports: [SalaoConsultaService],
 })
 export class SalaoModule {}

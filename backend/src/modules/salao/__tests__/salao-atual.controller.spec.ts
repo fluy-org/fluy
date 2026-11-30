@@ -1,4 +1,5 @@
 jest.mock('@/modules/salao/contracts', () => ({
+  AtualizarSalaoRequestDto: class AtualizarSalaoRequestDto {},
   SalaoAtualResponseDto: { Output: class SalaoAtualResponseDto {} },
   SalaoSetupResponseDto: { Output: class SalaoSetupResponseDto {} },
 }));
@@ -9,9 +10,13 @@ jest.mock('@/modules/salao/salao.mapper', () => ({
 jest.mock('@/modules/salao/salao-consulta.service', () => ({
   SalaoConsultaService: class SalaoConsultaService {},
 }));
+jest.mock('@/modules/salao/salao-atualizacao.service', () => ({
+  SalaoAtualizacaoService: class SalaoAtualizacaoService {},
+}));
 
 import type { TenantContext } from '@/shared/tenant-context/contracts';
 import { SalaoAtualController } from '@/modules/salao/salao-atual.controller';
+import { SalaoAtualizacaoService } from '@/modules/salao/salao-atualizacao.service';
 import { SalaoConsultaService } from '@/modules/salao/salao-consulta.service';
 import {
   toSalaoAtualResponse,
@@ -21,8 +26,18 @@ import {
 describe('SalaoAtualController', () => {
   const buscarPorId = jest.fn();
   const buscarSetup = jest.fn();
-  const service = { buscarPorId, buscarSetup } as unknown as SalaoConsultaService;
-  const controller = new SalaoAtualController(service);
+  const atualizar = jest.fn();
+  const consultaService = {
+    buscarPorId,
+    buscarSetup,
+  } as unknown as SalaoConsultaService;
+  const atualizacaoService = {
+    atualizar,
+  } as unknown as SalaoAtualizacaoService;
+  const controller = new SalaoAtualController(
+    consultaService,
+    atualizacaoService,
+  );
   const tenant: TenantContext = {
     salaoId: '00000000-0000-4000-8000-000000000001',
     usuarioSalaoId: '00000000-0000-4000-8000-000000000002',
@@ -66,5 +81,21 @@ describe('SalaoAtualController', () => {
     expect(buscarSetup).toHaveBeenCalledWith(tenant.salaoId);
     expect(toSalaoSetupResponse).toHaveBeenCalledTimes(1);
     expect(toSalaoSetupResponse).toHaveBeenCalledWith(setup);
+  });
+
+  it('atualiza o salao pelo tenant autenticado e devolve a resposta mapeada', async () => {
+    const salaoAtualizado = { id: tenant.salaoId, nome: 'Novo Nome' };
+    const resposta = { id: tenant.salaoId, nome: 'Novo Nome' };
+    atualizar.mockResolvedValue(salaoAtualizado);
+    jest.mocked(toSalaoAtualResponse).mockReturnValue(resposta as never);
+
+    await expect(
+      controller.atualizar(tenant, { nome: 'Novo Nome' }),
+    ).resolves.toBe(resposta);
+    expect(atualizar).toHaveBeenCalledWith({
+      salaoId: tenant.salaoId,
+      dados: { nome: 'Novo Nome' },
+    });
+    expect(toSalaoAtualResponse).toHaveBeenCalledWith(salaoAtualizado);
   });
 });

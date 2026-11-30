@@ -1,4 +1,4 @@
-import type { salao } from '@fluy/schema';
+import type { AtualizarSalaoDto, salao } from '@fluy/schema';
 
 export type SalaoConsultado = Pick<
   typeof salao.$inferSelect,
@@ -7,6 +7,13 @@ export type SalaoConsultado = Pick<
   | 'subdominio'
   | 'contato_whatsapp'
   | 'endereco'
+  | 'cep'
+  | 'logradouro'
+  | 'numero'
+  | 'complemento'
+  | 'bairro'
+  | 'cidade'
+  | 'uf'
   | 'fuso_horario'
   | 'criado_em'
 >;
@@ -16,4 +23,8 @@ export type SalaoSetupConsultado = {
   temDisponibilidade: boolean;
   temPix: boolean;
   subdominio: string;
+};
+
+export type AtualizarSalaoPersistenciaInput = AtualizarSalaoDto & {
+  endereco?: string;
 };

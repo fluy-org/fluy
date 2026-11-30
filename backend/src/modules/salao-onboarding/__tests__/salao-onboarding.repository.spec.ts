@@ -1,6 +1,7 @@
 jest.mock(
   '@fluy/schema',
   () => ({
+    ...jest.requireActual<typeof import('@fluy/schema')>('@fluy/schema'),
     configuracaoSalao: { salao_id: 'configuracao_salao.salao_id' },
     profissional: { salao_id: 'profissional.salao_id' },
     salao: { id: 'salao.id', subdominio: 'salao.subdominio' },
@@ -83,11 +84,17 @@ describe('SalaoRepository', () => {
       nome: 'Salao da Ana',
       subdominio: 'salao-da-ana',
       contato_whatsapp: '5511999999999',
-      endereco: 'Rua das Flores, 1',
+      cep: '01001000',
+      logradouro: 'Rua das Flores',
+      numero: '1',
+      complemento: null,
+      bairro: 'Centro',
+      cidade: 'São Paulo',
+      uf: 'SP',
       fuso_horario: 'America/Sao_Paulo',
       usuarioId: 'usuario-ana',
       nomeProfissional: 'Ana Silva',
-    } as CriarSalaoPersistenciaInput;
+    };
     returning.mockResolvedValue([salaoPersistido]);
 
     expect(await repository.criar(input)).toBe(salaoPersistido);
@@ -97,7 +104,14 @@ describe('SalaoRepository', () => {
       nome: input.nome,
       subdominio: input.subdominio,
       contato_whatsapp: input.contato_whatsapp,
-      endereco: input.endereco,
+      endereco: 'Rua das Flores, 1 · Centro · São Paulo/SP',
+      cep: input.cep,
+      logradouro: input.logradouro,
+      numero: input.numero,
+      complemento: null,
+      bairro: input.bairro,
+      cidade: input.cidade,
+      uf: input.uf,
       fuso_horario: input.fuso_horario,
     });
     expect(values).toHaveBeenNthCalledWith(2, {

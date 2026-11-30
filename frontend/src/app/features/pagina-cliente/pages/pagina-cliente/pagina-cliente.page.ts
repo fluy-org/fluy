@@ -12,6 +12,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
   type AgendamentoPublicoDetalheResponseDto,
+  formatarEnderecoSalao,
   type ProcedimentoPublicoResponseDto,
   type HorariosLivresResponseDto,
   identificarClientePublicaSchema,
@@ -43,6 +44,7 @@ import {
 } from '@app/features/pagina-cliente/components/confirmacao-agendamento/confirmacao-agendamento.component';
 import { MeusAgendamentosComponent } from '@app/features/pagina-cliente/components/meus-agendamentos/meus-agendamentos.component';
 import { PaginaClienteService } from '@app/features/pagina-cliente/services/pagina-cliente.service';
+import { gerarUrlMapaSalao } from '@app/shared/utils/salao-utils';
 import { ApiError } from '@app/core/errors/api-error';
 import { CentralAvisosComponent } from '@app/features/avisos/components/central-avisos/central-avisos.component';
 import { CalendarioAgendamentoService } from '@app/features/avisos/services/calendario-agendamento.service';
@@ -84,6 +86,8 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   private readonly calendarioService = inject(CalendarioAgendamentoService);
 
   private versaoPagina = 0;
+  readonly formatarEndereco = formatarEnderecoSalao;
+  readonly gerarUrlMapa = gerarUrlMapaSalao;
   ionViewWillLeave(): void {
     this.versaoPagina++;
   }

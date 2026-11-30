@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Alta |
 | **Área** | Onboarding · Configurações · Backend do salão |
 | **Origem** | Teste manual do dono (endereço) + auditoria |
@@ -110,10 +110,10 @@ A página pública mostra o endereço formatado ("Rua X, 123 · Bairro · Cidade
 
 ## Critérios de conclusão
 
-- [ ] A dona digita o CEP e vê o endereço preenchido; consegue completar número e complemento.
-- [ ] O endereço aparece formatado e com link de mapa na página pública.
-- [ ] Digitar "Salão da Maria" no nome sugere `salao-da-maria` no link, e a prévia mostra a URL real.
-- [ ] A dona edita nome, WhatsApp, endereço, fuso e link em Configurações e vê as mudanças na página pública.
-- [ ] Mudar o link pede confirmação.
-- [ ] Um link já em uso mostra uma mensagem clara.
-- [ ] Os salões existentes continuam exibindo o endereço antigo depois da migration.
+- [x] A dona digita o CEP e vê o endereço preenchido; consegue completar número e complemento.
+- [x] O endereço aparece formatado e com link de mapa na página pública.
+- [x] Digitar "Salão da Maria" no nome sugere `salao-da-maria` no link, e a prévia mostra a URL real.
+- [x] A dona edita nome, WhatsApp, endereço, fuso e link em Configurações e vê as mudanças na página pública.
+- [x] Mudar o link pede confirmação.
+- [x] Um link já em uso mostra uma mensagem clara.
+- [x] Os salões existentes continuam exibindo o endereço antigo depois da migration.

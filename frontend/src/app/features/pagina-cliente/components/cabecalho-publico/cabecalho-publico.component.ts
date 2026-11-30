@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import type { SalaoPublicoResponseDto } from '@fluy/schema';
+import {
+  formatarEnderecoSalao,
+  type SalaoPublicoResponseDto,
+} from '@fluy/schema';
 import { IonIcon, IonText } from '@ionic/angular/standalone';
 
 @Component({
@@ -12,4 +15,5 @@ import { IonIcon, IonText } from '@ionic/angular/standalone';
 })
 export class CabecalhoPublicoComponent {
   readonly salao = input.required<SalaoPublicoResponseDto>();
+  readonly formatarEndereco = formatarEnderecoSalao;
 }

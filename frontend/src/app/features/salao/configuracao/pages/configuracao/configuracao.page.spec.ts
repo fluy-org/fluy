@@ -1,18 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import type {
   ConfiguracaoSalaoResponseDto,
-  SalaoResponseDto,
   RecebimentoPixResponseDto,
+  SalaoResponseDto,
 } from '@fluy/schema';
+import { ApiError } from '@app/core/errors/api-error';
+import { CepService } from '@app/shared/services/cep.service';
 import { ConfiguracaoService } from '@app/features/salao/configuracao/services/configuracao.service';
 import { ConfiguracaoPage } from './configuracao.page';
 
 describe('ConfiguracaoPage', () => {
-  let component: ConfiguracaoPage;
-  let fixture: ComponentFixture<ConfiguracaoPage>;
-  let descritorClipboardOriginal: PropertyDescriptor | undefined;
-
   const configuracao: ConfiguracaoSalaoResponseDto = {
+    id: '00000000-0000-4000-8000-000000000002',
+    salao_id: '00000000-0000-4000-8000-000000000001',
     granularidade_min: 30,
     prazo_reserva_min: 15,
     tolerancia_atraso_min: 15,
@@ -25,104 +25,106 @@ describe('ConfiguracaoPage', () => {
     id: '00000000-0000-4000-8000-000000000001',
     nome: 'Salão da Ana',
     subdominio: 'salao-da-ana',
-    contato_whatsapp: '5511999999999',
-    endereco: 'Rua das Flores, 1',
+    contato_whatsapp: '+5511999999999',
+    endereco: 'Rua das Flores, 1 · Centro · São Paulo/SP',
+    cep: '01001000',
+    logradouro: 'Rua das Flores',
+    numero: '1',
+    complemento: null,
+    bairro: 'Centro',
+    cidade: 'São Paulo',
+    uf: 'SP',
     fuso_horario: 'America/Sao_Paulo',
     criado_em: '2026-10-22T12:30:00.000Z',
   };
   const recebimento: RecebimentoPixResponseDto = {
     tipo_chave: 'email',
     chave: 'contato@salao.com',
-    nome_recebedor: 'Salão da Ana',
+    nome_recebedor: 'Ana Silva',
     atualizado_em: '2026-10-22T12:30:00.000Z',
   };
-  const configuracaoService = {
-    getEntidade: jasmine.createSpy('getEntidade'),
-    getSalaoAtual: jasmine.createSpy('getSalaoAtual'),
-    updateEntidade: jasmine.createSpy('updateEntidade'),
-    getRecebimento: jasmine.createSpy('getRecebimento'),
-    updateRecebimento: jasmine.createSpy('updateRecebimento'),
-  };
+
+  let getEntidade: jasmine.Spy;
+  let getSalaoAtual: jasmine.Spy;
+  let updateSalaoAtual: jasmine.Spy;
+  let getRecebimento: jasmine.Spy;
+  let buscarPorCep: jasmine.Spy;
 
   beforeEach(async () => {
-    descritorClipboardOriginal = Object.getOwnPropertyDescriptor(
-      navigator,
-      'clipboard',
-    );
-    configuracaoService.getEntidade.and.resolveTo(configuracao);
-    configuracaoService.getSalaoAtual.and.resolveTo(salao);
-    configuracaoService.updateEntidade.and.resolveTo(configuracao);
-    configuracaoService.getRecebimento.and.resolveTo(recebimento);
-    configuracaoService.updateRecebimento.and.resolveTo(recebimento);
+    getEntidade = jasmine.createSpy().and.resolveTo(configuracao);
+    getSalaoAtual = jasmine.createSpy().and.resolveTo(salao);
+    updateSalaoAtual = jasmine.createSpy().and.resolveTo(salao);
+    getRecebimento = jasmine.createSpy().and.resolveTo(recebimento);
+    buscarPorCep = jasmine
+      .createSpy()
+      .and.resolveTo({ status: 'nao_encontrado' });
 
     await TestBed.configureTestingModule({
       imports: [ConfiguracaoPage],
       providers: [
-        { provide: ConfiguracaoService, useValue: configuracaoService },
+        {
+          provide: ConfiguracaoService,
+          useValue: {
+            getEntidade,
+            getSalaoAtual,
+            updateSalaoAtual,
+            getRecebimento,
+            updateEntidade: jasmine.createSpy(),
+            updateRecebimento: jasmine.createSpy(),
+          },
+        },
+        {
+          provide: CepService,
+          useValue: {
+            buscarPorCep,
+          },
+        },
       ],
     }).compileComponents();
+  });
 
-    fixture = TestBed.createComponent(ConfiguracaoPage);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+  it('monta o link publico e preenche os dados do salao', async () => {
+    const fixture = TestBed.createComponent(ConfiguracaoPage);
+    const component = fixture.componentInstance;
+
     await fixture.whenStable();
-    fixture.detectChanges();
-  });
 
-  afterEach(() => {
-    if (descritorClipboardOriginal) {
-      Object.defineProperty(
-        navigator,
-        'clipboard',
-        descritorClipboardOriginal,
-      );
-    } else {
-      delete (navigator as unknown as { clipboard?: Clipboard }).clipboard;
-    }
-  });
-
-  it('exibe o link publico com a origem atual e o subdominio do salao', () => {
     expect(component.linkPublico()).toBe(
       `${window.location.origin}/s/salao-da-ana`,
     );
-    expect(fixture.nativeElement.textContent).toContain(
-      component.linkPublico(),
+    expect(component.formularioDadosSalao.controls.nome.value).toBe(
+      'Salão da Ana',
     );
-  });
-
-  it('copia o link publico completo e confirma a acao', async () => {
-    const writeText = jasmine.createSpy('writeText').and.resolveTo();
-    definirClipboard(writeText);
-
-    await component.copiarLinkPublico();
-
-    expect(writeText).toHaveBeenCalledOnceWith(component.linkPublico());
-    expect(component.mensagemLinkPublico()).toContain('Link copiado');
     expect(component.erroLinkPublico()).toBeNull();
   });
 
-  it('orienta a copia manual quando o navegador recusa o clipboard', async () => {
-    const writeText = jasmine
-      .createSpy('writeText')
-      .and.rejectWith(new Error('Clipboard bloqueado.'));
-    definirClipboard(writeText);
+  it('salva dados do salao sem pedir confirmacao quando link e fuso nao mudam', async () => {
+    const fixture = TestBed.createComponent(ConfiguracaoPage);
+    const component = fixture.componentInstance;
 
-    await component.copiarLinkPublico();
+    await fixture.whenStable();
 
-    expect(component.erroLinkPublico()).toContain('copie manualmente');
-    expect(component.mensagemLinkPublico()).toBeNull();
+    component.formularioDadosSalao.controls.nome.setValue('Studio Ana');
+    await component.salvarDadosSalao();
+
+    expect(updateSalaoAtual).toHaveBeenCalledWith(
+      jasmine.objectContaining({ nome: 'Studio Ana' }),
+    );
+    expect(component.sucessoDadosSalao()).toBe(
+      'Dados do salão salvos com sucesso.',
+    );
   });
 
-  it('oferece cadastro de chave sem prometer conta verificada', () => {
-    expect(component.recebimentoCarregado()).toBeTrue();
-    expect(fixture.nativeElement.textContent).toContain('Recebimento Pix');
-    expect(fixture.nativeElement.textContent).not.toContain('Conta verificada');
-  });
+  it('mantem o link publico disponivel mesmo quando a consulta das regras falha', async () => {
+    getEntidade.and.rejectWith(new ApiError(500, 'Falha nas regras'));
+    const fixture = TestBed.createComponent(ConfiguracaoPage);
+    const component = fixture.componentInstance;
 
-  function definirClipboard(writeText: jasmine.Spy): void {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: { writeText },
-    });
-  }
+    await fixture.whenStable();
+
+    expect(component.erroCarregamento()).toBe('Falha nas regras');
+    expect(component.linkPublico()).toBe(
+      `${window.location.origin}/s/salao-da-ana`,
+    );
+  });
 });

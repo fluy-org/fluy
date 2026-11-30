@@ -206,7 +206,15 @@
       <section class="informacoes-salao" aria-label="Informações do salão">
         <div>
           <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
-          <ion-text>{{ salaoAtual.endereco }}</ion-text>
+          <ion-text>{{ formatarEndereco(salaoAtual) }}</ion-text>
+          <a
+            [href]="gerarUrlMapa(salaoAtual)"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link-mapa"
+          >
+            Abrir no mapa
+          </a>
         </div>
         <div>
           <ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon>

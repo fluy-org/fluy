@@ -16,9 +16,16 @@ Representa um tenant do Fluy — um estabelecimento independente com sua própri
 |---|---|---|---|
 | `id` | UUID | Sim | Identificador único. |
 | `nome` | string | Sim | Nome público do salão. |
-| `subdominio` | string | Sim | Slug único no Fluy (`nome.fluy.app`). |
+| `subdominio` | string | Sim | Slug único no Fluy (`{origem}/s/{subdominio}`). |
 | `contato_whatsapp` | string | Sim | WhatsApp de contato exibido publicamente. |
-| `endereco` | string | Sim | Endereço público. |
+| `endereco` | string | Sim | Endereço público formatado (ou texto legado em salões antigos). |
+| `cep` | string | Sim* | CEP com 8 dígitos (*opcional em salões legados pré-migração). |
+| `logradouro` | string | Sim* | Rua ou avenida (*opcional em salões legados). |
+| `numero` | string | Sim* | Número do imóvel (*opcional em salões legados). |
+| `complemento` | string | Não | Complemento (sala, bloco, andar). |
+| `bairro` | string | Sim* | Bairro (*opcional em salões legados). |
+| `cidade` | string | Sim* | Cidade (*opcional em salões legados). |
+| `uf` | string | Sim* | Sigla do estado com 2 letras (*opcional em salões legados). |
 | `fuso_horario` | string | Sim | Fuso do salão (ex.: `America/Sao_Paulo`); base para interpretação de horas. |
 | `criado_em` | timestamp | Sim | Data de criação. |
 
@@ -38,6 +45,8 @@ Representa um tenant do Fluy — um estabelecimento independente com sua própri
 ### Observações
 
 - Subdomínio é único em todo o Fluy (first-come, first-served).
+- Ao alterar o subdomínio em Configurações, o link antigo deixa de funcionar imediatamente (não há redirecionamento automático no MVP). A interface exige confirmação explícita da dona antes de salvar.
+- A edição dos dados cadastrais do salão (nome, WhatsApp, endereço estruturado, fuso horário e link) é feita via `PUT /saloes/eu`. Ao alterar qualquer campo estruturado do endereço, o campo `endereco` formatado é recalculado.
 - Dados fiscais (CNPJ, razão social) não fazem parte do MVP; entram quando iniciar cobrança do SaaS.
 
 ---

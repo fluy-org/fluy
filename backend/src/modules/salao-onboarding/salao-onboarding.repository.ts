@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import {
   configuracaoSalao,
+  formatarEnderecoSalao,
   profissional,
   salao,
   usuarioSalao,
@@ -46,13 +47,28 @@ export class SalaoRepository {
 
   async criar(input: CriarSalaoPersistenciaInput): Promise<SalaoPersistido> {
     return this.database.transaction(async (tx) => {
+      const complemento = input.complemento?.trim() || null;
       const saloesCriados = await tx
         .insert(salao)
         .values({
           nome: input.nome,
           subdominio: input.subdominio,
           contato_whatsapp: input.contato_whatsapp,
-          endereco: input.endereco,
+          endereco: formatarEnderecoSalao({
+            logradouro: input.logradouro,
+            numero: input.numero,
+            complemento,
+            bairro: input.bairro,
+            cidade: input.cidade,
+            uf: input.uf,
+          }),
+          cep: input.cep,
+          logradouro: input.logradouro.trim(),
+          numero: input.numero.trim(),
+          complemento,
+          bairro: input.bairro.trim(),
+          cidade: input.cidade.trim(),
+          uf: input.uf,
           fuso_horario: input.fuso_horario,
         })
         .returning();

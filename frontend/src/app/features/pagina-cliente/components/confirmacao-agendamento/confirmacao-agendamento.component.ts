@@ -9,10 +9,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import type {
-  ProcedimentoPublicoResponseDto,
-  SalaoPublicoResponseDto,
+import {
+  formatarEnderecoSalao,
+  type ProcedimentoPublicoResponseDto,
+  type SalaoPublicoResponseDto,
 } from '@fluy/schema';
+import { gerarUrlMapaSalao } from '@app/shared/utils/salao-utils';
 import { IonButton, IonIcon, IonImg, IonText } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -59,6 +61,8 @@ export class ConfirmacaoAgendamentoComponent implements OnDestroy {
   readonly referencias = signal<ReferenciaSelecionada[]>([]);
   readonly erroReferencia = signal<string | null>(null);
   readonly limiteReferencias = LIMITE_REFERENCIAS_POR_AGENDAMENTO;
+  readonly formatarEndereco = formatarEnderecoSalao;
+  readonly gerarUrlMapa = gerarUrlMapaSalao;
 
   readonly opcaoPagamento = signal<'online' | 'no_salao'>('online');
 

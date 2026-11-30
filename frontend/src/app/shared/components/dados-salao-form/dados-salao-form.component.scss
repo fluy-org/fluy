@@ -1,0 +1,59 @@
+.dados-salao-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.section-description {
+  font-size: 0.875rem;
+  color: var(--ion-color-medium);
+  margin: 0 0 12px;
+}
+
+.campo-duplo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.campo-duplo--cidade-uf {
+  grid-template-columns: 2fr 1fr;
+}
+
+.campo-duplo__item {
+  min-width: 0;
+}
+
+.field-note {
+  display: block;
+  padding: 6px 16px 0;
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}
+
+.link-preview {
+  word-break: break-all;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+  .campo-duplo {
+    grid-template-columns: 1fr;
+  }
+
+  .campo-duplo--cidade-uf {
+    grid-template-columns: 2fr 1fr;
+  }
+}

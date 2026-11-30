@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import {
   configuracaoSalao,
   janelaSemanal,
@@ -10,9 +10,27 @@ import { Injectable } from '@nestjs/common';
 import { InjectDatabase } from '@/database/inject-database.decorator';
 import type { Database } from '@/database/database.provider';
 import type {
+  AtualizarSalaoPersistenciaInput,
   SalaoConsultado,
   SalaoSetupConsultado,
 } from '@/modules/salao/contracts';
+
+const CAMPOS_SALAO_CONSULTADO = {
+  id: salao.id,
+  nome: salao.nome,
+  subdominio: salao.subdominio,
+  contato_whatsapp: salao.contato_whatsapp,
+  endereco: salao.endereco,
+  cep: salao.cep,
+  logradouro: salao.logradouro,
+  numero: salao.numero,
+  complemento: salao.complemento,
+  bairro: salao.bairro,
+  cidade: salao.cidade,
+  uf: salao.uf,
+  fuso_horario: salao.fuso_horario,
+  criado_em: salao.criado_em,
+};
 
 @Injectable()
 export class SalaoRepository {
@@ -20,18 +38,42 @@ export class SalaoRepository {
 
   async buscarPorId(salaoId: string): Promise<SalaoConsultado | undefined> {
     const saloes = await this.database
-      .select({
-        id: salao.id,
-        nome: salao.nome,
-        subdominio: salao.subdominio,
-        contato_whatsapp: salao.contato_whatsapp,
-        endereco: salao.endereco,
-        fuso_horario: salao.fuso_horario,
-        criado_em: salao.criado_em,
-      })
+      .select(CAMPOS_SALAO_CONSULTADO)
       .from(salao)
       .where(eq(salao.id, salaoId))
       .limit(1);
+
+    return saloes[0];
+  }
+
+  async subdominioEmUsoPorOutro({
+    subdominio,
+    salaoId,
+  }: {
+    subdominio: string;
+    salaoId: string;
+  }): Promise<boolean> {
+    const saloes = await this.database
+      .select({ id: salao.id })
+      .from(salao)
+      .where(and(eq(salao.subdominio, subdominio), ne(salao.id, salaoId)))
+      .limit(1);
+
+    return saloes.length > 0;
+  }
+
+  async atualizar({
+    salaoId,
+    dados,
+  }: {
+    salaoId: string;
+    dados: AtualizarSalaoPersistenciaInput;
+  }): Promise<SalaoConsultado | undefined> {
+    const saloes = await this.database
+      .update(salao)
+      .set(dados)
+      .where(eq(salao.id, salaoId))
+      .returning(CAMPOS_SALAO_CONSULTADO);
 
     return saloes[0];
   }

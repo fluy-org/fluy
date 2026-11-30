@@ -10,14 +10,17 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type {
   ConfiguracaoSalaoResponseDto,
+  FusoHorarioBrasil,
   SalaoResponseDto,
 } from '@fluy/schema';
 import {
   atualizarRecebimentoPixSchema,
+  criarSalaoSchema,
   TIPO_CHAVE_PIX,
   atualizarConfiguracaoSalaoSchema,
 } from '@fluy/schema';
 import {
+  AlertController,
   IonButton,
   IonCard,
   IonCardContent,
@@ -34,8 +37,10 @@ import {
   IonTextarea,
 } from '@ionic/angular/standalone';
 import { ApiError } from '@app/core/errors/api-error';
+import { DadosSalaoFormComponent } from '@app/shared/components/dados-salao-form/dados-salao-form.component';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { LinkPublicoComponent } from '@app/shared/components/link-publico/link-publico.component';
+import { CepService } from '@app/shared/services/cep.service';
 import { ConfiguracaoService } from '@app/features/salao/configuracao/services/configuracao.service';
 
 @Component({
@@ -45,6 +50,7 @@ import { ConfiguracaoService } from '@app/features/salao/configuracao/services/c
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DadosSalaoFormComponent,
     HeaderComponent,
     LinkPublicoComponent,
     IonButton,
@@ -66,6 +72,8 @@ import { ConfiguracaoService } from '@app/features/salao/configuracao/services/c
 })
 export class ConfiguracaoPage implements OnInit {
   private configuracaoService = inject(ConfiguracaoService);
+  private cepService = inject(CepService);
+  private alertController = inject(AlertController);
 
   readonly carregando = signal(true);
   readonly salvando = signal(false);
@@ -75,6 +83,63 @@ export class ConfiguracaoPage implements OnInit {
   readonly salao = signal<SalaoResponseDto | null>(null);
   readonly carregandoLinkPublico = signal(true);
   readonly erroLinkPublico = signal<string | null>(null);
+  readonly salvandoDadosSalao = signal(false);
+  readonly buscandoCep = signal(false);
+  readonly erroCep = signal<string | null>(null);
+  readonly erroDadosSalao = signal<string | null>(null);
+  readonly sucessoDadosSalao = signal<string | null>(null);
+  readonly formularioDadosSalao = new FormGroup(
+    {
+      nome: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.nome),
+      }),
+      contato_whatsapp: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.contato_whatsapp),
+      }),
+      cep: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.cep),
+      }),
+      logradouro: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.logradouro),
+      }),
+      numero: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.numero),
+      }),
+      complemento: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.complemento),
+      }),
+      bairro: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.bairro),
+      }),
+      cidade: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.cidade),
+      }),
+      uf: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.uf),
+      }),
+      fuso_horario: new FormControl<FusoHorarioBrasil>('America/Sao_Paulo', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.fuso_horario),
+      }),
+      subdominio: new FormControl('', {
+        nonNullable: true,
+        validators: zodValidator(criarSalaoSchema.shape.subdominio),
+      }),
+    },
+    {
+      validators: zodValidator(criarSalaoSchema),
+      updateOn: 'blur',
+    },
+  );
   readonly linkPublico = computed(() => {
     const subdominio = this.salao()?.subdominio;
 
@@ -256,7 +321,9 @@ export class ConfiguracaoPage implements OnInit {
     this.erroLinkPublico.set(null);
 
     try {
-      this.salao.set(await this.configuracaoService.getSalaoAtual());
+      const salao = await this.configuracaoService.getSalaoAtual();
+      this.salao.set(salao);
+      this.preencherDadosSalao(salao);
     } catch (error) {
       if (!(error instanceof ApiError)) {
         throw error;
@@ -266,6 +333,152 @@ export class ConfiguracaoPage implements OnInit {
     } finally {
       this.carregandoLinkPublico.set(false);
     }
+  }
+
+  async buscarCep(cep: string): Promise<void> {
+    this.buscandoCep.set(true);
+    this.erroCep.set(null);
+
+    try {
+      const resultado = await this.cepService.buscarPorCep(cep);
+
+      if (this.formularioDadosSalao.controls.cep.value !== cep) {
+        return;
+      }
+
+      if (resultado.status === 'nao_encontrado') {
+        this.erroCep.set(
+          'CEP não encontrado. Preencha os campos de endereço manualmente.',
+        );
+        return;
+      }
+
+      if (resultado.status === 'erro') {
+        this.erroCep.set(
+          'Não foi possível consultar o CEP agora. Preencha os campos manualmente.',
+        );
+        return;
+      }
+
+      this.formularioDadosSalao.patchValue({
+        logradouro: resultado.endereco.logradouro,
+        bairro: resultado.endereco.bairro,
+        cidade: resultado.endereco.cidade,
+        uf: resultado.endereco.uf,
+      });
+    } finally {
+      if (this.formularioDadosSalao.controls.cep.value === cep) {
+        this.buscandoCep.set(false);
+      }
+    }
+  }
+
+  async salvarDadosSalao(): Promise<void> {
+    if (this.salvandoDadosSalao() || !this.salao()) {
+      return;
+    }
+
+    this.erroDadosSalao.set(null);
+    this.sucessoDadosSalao.set(null);
+    this.formularioDadosSalao.markAllAsTouched();
+    this.formularioDadosSalao.updateValueAndValidity();
+
+    const resultado = criarSalaoSchema.safeParse(
+      this.formularioDadosSalao.getRawValue(),
+    );
+
+    if (!resultado.success) {
+      this.erroDadosSalao.set(
+        resultado.error.issues[0]?.message ?? 'Revise os dados do salão.',
+      );
+      return;
+    }
+
+    const salaoAtual = this.salao()!;
+    const alterouSubdominio = resultado.data.subdominio !== salaoAtual.subdominio;
+    const alterouFuso = resultado.data.fuso_horario !== salaoAtual.fuso_horario;
+
+    if (alterouSubdominio || alterouFuso) {
+      const confirmado = await this.confirmarAlteracaoCritica({
+        alterouSubdominio,
+        alterouFuso,
+      });
+
+      if (!confirmado) {
+        return;
+      }
+    }
+
+    this.salvandoDadosSalao.set(true);
+
+    try {
+      const atualizado = await this.configuracaoService.updateSalaoAtual(
+        resultado.data,
+      );
+      this.salao.set(atualizado);
+      this.preencherDadosSalao(atualizado);
+      this.sucessoDadosSalao.set('Dados do salão salvos com sucesso.');
+    } catch (error) {
+      if (!(error instanceof ApiError)) {
+        throw error;
+      }
+
+      this.erroDadosSalao.set(error.message);
+    } finally {
+      this.salvandoDadosSalao.set(false);
+    }
+  }
+
+  private async confirmarAlteracaoCritica({
+    alterouSubdominio,
+    alterouFuso,
+  }: {
+    alterouSubdominio: boolean;
+    alterouFuso: boolean;
+  }): Promise<boolean> {
+    const mensagens: string[] = [];
+
+    if (alterouSubdominio) {
+      mensagens.push(
+        'Ao mudar o link do seu salão, o link antigo deixa de funcionar imediatamente.',
+      );
+    }
+
+    if (alterouFuso) {
+      mensagens.push(
+        'Ao mudar o horário da sua cidade, os horários já configurados passam a ser interpretados no novo fuso.',
+      );
+    }
+
+    const alerta = await this.alertController.create({
+      header: 'Confirmar alteração',
+      message: mensagens.join(' '),
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Confirmar', role: 'confirm' },
+      ],
+    });
+
+    await alerta.present();
+    const { role } = await alerta.onDidDismiss();
+    return role === 'confirm';
+  }
+
+  private preencherDadosSalao(salao: SalaoResponseDto): void {
+    this.formularioDadosSalao.reset({
+      nome: salao.nome,
+      contato_whatsapp: salao.contato_whatsapp,
+      cep: salao.cep ?? '',
+      logradouro: salao.logradouro ?? salao.endereco ?? '',
+      numero: salao.numero ?? '',
+      complemento: salao.complemento ?? '',
+      bairro: salao.bairro ?? '',
+      cidade: salao.cidade ?? '',
+      uf: salao.uf ?? '',
+      fuso_horario: salao.fuso_horario,
+      subdominio: salao.subdominio,
+    });
+    this.formularioDadosSalao.markAsPristine();
   }
 
   private preencherFormulario(

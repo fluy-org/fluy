@@ -79,6 +79,55 @@
       </ion-card>
     </section>
 
+    <section aria-labelledby="titulo-dados-salao">
+      <ion-card class="configuration-card public-link-card">
+        <ion-card-header>
+          <ion-card-title id="titulo-dados-salao">
+            Dados do salão
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          @if (carregandoLinkPublico()) {
+            <div class="public-link-loading" role="status">
+              <ion-spinner name="crescent" aria-label="Carregando dados do salão"></ion-spinner>
+              <ion-text>Carregando dados do salão...</ion-text>
+            </div>
+          } @else if (salao()) {
+            <form [formGroup]="formularioDadosSalao" (ngSubmit)="salvarDadosSalao()" class="field-stack">
+              <app-dados-salao-form
+                [formulario]="formularioDadosSalao"
+                [buscandoCep]="buscandoCep()"
+                [erroCep]="erroCep()"
+                modo="edicao"
+                (cepCompleto)="buscarCep($event)"
+              ></app-dados-salao-form>
+
+              <div class="form-feedback" aria-live="polite">
+                @if (erroDadosSalao(); as erro) {
+                  <ion-text color="danger" role="alert"><p>{{ erro }}</p></ion-text>
+                }
+                @if (sucessoDadosSalao(); as sucesso) {
+                  <ion-text class="success-message" role="status"><p>{{ sucesso }}</p></ion-text>
+                }
+              </div>
+
+              <div class="form-actions">
+                <ion-button type="submit" [disabled]="salvandoDadosSalao()" class="save-button">
+                  @if (salvandoDadosSalao()) {
+                    <ion-spinner name="crescent" aria-label="Salvando dados do salão"></ion-spinner>
+                  } @else {
+                    Salvar dados do salão
+                  }
+                </ion-button>
+              </div>
+            </form>
+          } @else if (erroLinkPublico(); as erro) {
+            <ion-text color="danger">{{ erro }}</ion-text>
+          }
+        </ion-card-content>
+      </ion-card>
+    </section>
+
     @if (carregando()) {
     <div class="feedback" role="status">
       <ion-spinner aria-label="Carregando configurações"></ion-spinner>

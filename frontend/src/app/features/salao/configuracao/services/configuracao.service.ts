@@ -3,6 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import type {
   AtualizarConfiguracaoSalaoDto,
   AtualizarRecebimentoPixDto,
+  AtualizarSalaoDto,
   RecebimentoPixResponseDto,
   ConfiguracaoSalaoResponseDto,
   SalaoResponseDto,
@@ -57,6 +58,12 @@ export class ConfiguracaoService {
 
   getSalaoAtual(): Promise<SalaoResponseDto> {
     return firstValueFrom(this.http.get<SalaoResponseDto>('/saloes/eu'));
+  }
+
+  updateSalaoAtual(dados: AtualizarSalaoDto): Promise<SalaoResponseDto> {
+    return firstValueFrom(
+      this.http.put<SalaoResponseDto>('/saloes/eu', dados),
+    );
   }
 
   async updateEntidade(

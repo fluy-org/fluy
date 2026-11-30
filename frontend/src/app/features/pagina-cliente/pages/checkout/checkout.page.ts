@@ -19,7 +19,12 @@ import {
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
-import { iniciarPagamentoPixSchema, pagadorPixSchema } from '@fluy/schema';
+import {
+  formatarEnderecoSalao,
+  iniciarPagamentoPixSchema,
+  pagadorPixSchema,
+} from '@fluy/schema';
+import { gerarUrlMapaSalao } from '@app/shared/utils/salao-utils';
 import type {
   SalaoPublicoResponseDto,
   ProcedimentoPublicoResponseDto,
@@ -167,6 +172,8 @@ export class CheckoutPage implements OnInit, OnDestroy {
   readonly procedimento = signal<ProcedimentoPublicoResponseDto | null>(null);
   readonly recebedor = signal('');
   readonly carregando = signal(true);
+  readonly formatarEndereco = formatarEnderecoSalao;
+  readonly gerarUrlMapa = gerarUrlMapaSalao;
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
   readonly erroInstituicoes = signal<string | null>(null);

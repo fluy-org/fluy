@@ -17,6 +17,13 @@ describe('salao.mapper', () => {
         subdominio: 'salao-da-ana',
         contato_whatsapp: '5511999999999',
         endereco: 'Rua das Flores, 1',
+        cep: '01001000',
+        logradouro: 'Rua das Flores',
+        numero: '1',
+        complemento: null,
+        bairro: 'Centro',
+        cidade: 'São Paulo',
+        uf: 'SP',
         fuso_horario: 'America/Sao_Paulo',
         criado_em: new Date('2026-10-22T12:30:00.000Z'),
       } satisfies SalaoConsultado;

@@ -1,6 +1,8 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Get, Put } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiConflictResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -8,9 +10,11 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import {
+  AtualizarSalaoRequestDto,
   SalaoAtualResponseDto,
   SalaoSetupResponseDto,
 } from '@/modules/salao/contracts';
+import { SalaoAtualizacaoService } from '@/modules/salao/salao-atualizacao.service';
 import { SalaoConsultaService } from '@/modules/salao/salao-consulta.service';
 import {
   toSalaoAtualResponse,
@@ -23,7 +27,10 @@ import { TenantFromOwner } from '@/shared/tenant-context/decorators/tenant-from-
 @ApiBearerAuth()
 @Controller('saloes')
 export class SalaoAtualController {
-  constructor(private readonly salaoConsultaService: SalaoConsultaService) {}
+  constructor(
+    private readonly salaoConsultaService: SalaoConsultaService,
+    private readonly salaoAtualizacaoService: SalaoAtualizacaoService,
+  ) {}
 
   @Get('eu')
   @ApiOperation({ summary: 'Busca o salão da conta autenticada' })
@@ -38,6 +45,30 @@ export class SalaoAtualController {
   async buscar(@TenantFromOwner() tenant: TenantContext) {
     return toSalaoAtualResponse(
       await this.salaoConsultaService.buscarPorId(tenant.salaoId),
+    );
+  }
+
+  @Put('eu')
+  @ApiOperation({ summary: 'Atualiza os dados do salão da conta autenticada' })
+  @ApiOkResponse({
+    description: 'Dados do salão atualizados.',
+    type: SalaoAtualResponseDto.Output,
+  })
+  @ApiBadRequestResponse({ description: 'Dados inválidos para atualização.' })
+  @ApiConflictResponse({ description: 'Este link já está em uso.' })
+  @ApiUnauthorizedResponse({
+    description: 'Bearer token ausente ou inválido.',
+  })
+  @ApiNotFoundResponse({ description: 'Salão não encontrado.' })
+  async atualizar(
+    @TenantFromOwner() tenant: TenantContext,
+    @Body() body: AtualizarSalaoRequestDto,
+  ) {
+    return toSalaoAtualResponse(
+      await this.salaoAtualizacaoService.atualizar({
+        salaoId: tenant.salaoId,
+        dados: body,
+      }),
     );
   }
 

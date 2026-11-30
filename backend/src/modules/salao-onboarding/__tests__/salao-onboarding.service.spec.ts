@@ -35,13 +35,19 @@ describe('SalaoService', () => {
     provider: 'clerk',
     subject: 'user_123',
   };
-  const dados = {
+  const dados: CriarSalaoDto = {
     nome: 'Salao da Ana',
     subdominio: 'salao-da-ana',
     contato_whatsapp: '5511999999999',
-    endereco: 'Rua das Flores, 1',
+    cep: '01001000',
+    logradouro: 'Rua das Flores',
+    numero: '1',
+    complemento: null,
+    bairro: 'Centro',
+    cidade: 'São Paulo',
+    uf: 'SP',
     fuso_horario: 'America/Sao_Paulo',
-  } as CriarSalaoDto;
+  };
   const usuario = {
     id: 'usuario-ana',
     nome: 'Ana',

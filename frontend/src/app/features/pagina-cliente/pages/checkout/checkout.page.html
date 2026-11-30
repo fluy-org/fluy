@@ -59,7 +59,15 @@
             </div>
             @if (salao(); as salaoAtual) {
               <ion-text class="subtitulo-card">
-                {{ salaoAtual.nome }} — {{ salaoAtual.endereco }}
+                {{ salaoAtual.nome }} — {{ formatarEndereco(salaoAtual) }}
+                ·
+                <a
+                  [href]="gerarUrlMapa(salaoAtual)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Abrir no mapa
+                </a>
               </ion-text>
             }
           </ion-card-header>

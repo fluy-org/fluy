@@ -18,6 +18,13 @@ export const salao = pgTable('salao', {
     .unique(),
   contato_whatsapp: varchar('contato_whatsapp', { length: 30 }).notNull(),
   endereco: text('endereco').notNull(),
+  cep: varchar('cep', { length: 8 }),
+  logradouro: varchar('logradouro', { length: 200 }),
+  numero: varchar('numero', { length: 20 }),
+  complemento: varchar('complemento', { length: 100 }),
+  bairro: varchar('bairro', { length: 100 }),
+  cidade: varchar('cidade', { length: 100 }),
+  uf: varchar('uf', { length: 2 }),
   fuso_horario: varchar('fuso_horario', { length: 60 })
     .notNull()
     .$type<FusoHorarioBrasil>(),
