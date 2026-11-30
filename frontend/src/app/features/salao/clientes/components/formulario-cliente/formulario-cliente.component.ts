@@ -9,20 +9,19 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type { ClienteResponseDto, CriarClienteDto } from '@fluy/schema';
-import {
-  criarClienteSchema,
-  normalizarWhatsappInternacional,
-} from '@fluy/schema';
+import { criarClienteSchema } from '@fluy/schema';
 import {
   IonButton,
   IonContent,
   IonHeader,
   IonInput,
+  IonText,
   IonTextarea,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
-import { zodValidator } from '../../../../../shared/utils/zod-validator';
+import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
+import { zodValidator } from '@app/shared/utils/zod-validator';
 
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 
@@ -33,11 +32,13 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CampoWhatsappComponent,
     HeaderComponent,
     IonButton,
     IonContent,
     IonHeader,
     IonInput,
+    IonText,
     IonTextarea,
     IonTitle,
     IonToolbar,
@@ -102,50 +103,13 @@ export class FormularioClienteComponent {
     this.cancelar.emit();
   }
 
-  // A máscara melhora a leitura no formulário; a normalização definitiva
-  // continua pertencendo ao schema compartilhado antes do envio à API.
-  formatarCampoWhatsapp(valor: string | null | undefined): void {
-    const valorFormatado = this.formatarWhatsapp(valor ?? '');
-
-    this.formulario.controls.whatsapp.setValue(valorFormatado, {
-      emitEvent: false,
-    });
-  }
-
   private preencherFormulario(cliente: ClienteResponseDto | null): void {
     this.erroValidacao.set(null);
     this.formulario.reset({
       nome: cliente?.nome ?? '',
-      whatsapp: this.formatarWhatsapp(cliente?.whatsapp ?? ''),
+      whatsapp: cliente?.whatsapp ?? '',
       observacoes: cliente?.observacoes ?? '',
     });
-  }
-
-  private formatarWhatsapp(valor: string): string {
-    const todosOsDigitos = valor.replace(/\D/g, '');
-    const possuiDdiBrasil =
-      valor.trim().startsWith('+55') ||
-      (todosOsDigitos.length > 11 && todosOsDigitos.startsWith('55'));
-    const digitos = (possuiDdiBrasil
-      ? todosOsDigitos.slice(2)
-      : todosOsDigitos
-    ).slice(0, 11);
-
-    if (digitos.length === 0) {
-      return '';
-    }
-
-    if (digitos.length <= 2) {
-      return `(${digitos}`;
-    }
-
-    const ddd = digitos.slice(0, 2);
-    const numero = digitos.slice(2);
-    const tamanhoPrefixo = numero.length > 8 ? 5 : 4;
-    const prefixo = numero.slice(0, tamanhoPrefixo);
-    const sufixo = numero.slice(tamanhoPrefixo);
-
-    return `(${ddd}) ${prefixo}${sufixo ? `-${sufixo}` : ''}`;
   }
 
   private dadosFormulario(): unknown {
@@ -154,7 +118,6 @@ export class FormularioClienteComponent {
 
     return {
       ...dados,
-      whatsapp: normalizarWhatsappInternacional(dados.whatsapp),
       observacoes: observacoes || undefined,
     };
   }

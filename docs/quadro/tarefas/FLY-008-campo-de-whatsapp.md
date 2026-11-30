@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Alta |
 | **Área** | Schema compartilhado · Onboarding · Cadastro de clientes · Identificação da cliente |
 | **Origem** | Teste manual do dono (nono dígito) + auditoria |
@@ -91,16 +91,18 @@ A mensagem padrão é "Informe um WhatsApp com DDI e número válidos." (`whatsa
 ### Dados existentes
 
 - Levantar quantos salões e clientes têm WhatsApp fora do padrão +55 (por exemplo, DDI 1 com 10 ou 11 dígitos).
+  - **Levantamento no banco local:** 1 salão (`teste`, `+551111121212`) e 40 clientes; **0 registros com DDI estrangeiro** (todos já começam com `+55`). Apenas o salão de teste e 3 clientes de teste (`+5511888888888`, `+5511121212121`, `+551199999999`) possuem dígitos sintéticos fora do padrão estrito `9\d{8}|[2-5]\d{7}`.
 - Decidir a correção: script de migração ou pedir correção na interface.
+  - **Decisão:** Sem necessidade de script de migração em banco, pois não há números com DDI 1 ou prefixo incorreto. Caso esses registros de teste sejam editados, a própria validação na interface orientará o ajuste.
 
 ## Critérios de conclusão
 
-- [ ] No onboarding, digitar "11987654321" grava `+5511987654321`.
-- [ ] No onboarding, digitar "5511987654321" grava o mesmo valor.
-- [ ] O nono dígito entra normalmente.
-- [ ] Colar "+55 11 98765-4321" em qualquer um dos três formulários grava `+5511987654321`.
-- [ ] Um número com 8 ou 9 dígitos é recusado com mensagem clara.
-- [ ] Nenhuma mensagem menciona "DDI".
-- [ ] Os três formulários usam o mesmo componente.
-- [ ] Os testes unitários da normalização estão verdes.
-- [ ] Os registros existentes com número inválido foram levantados e há decisão sobre a correção.
+- [x] No onboarding, digitar "11987654321" grava `+5511987654321`.
+- [x] No onboarding, digitar "5511987654321" grava o mesmo valor.
+- [x] O nono dígito entra normalmente.
+- [x] Colar "+55 11 98765-4321" em qualquer um dos três formulários grava `+5511987654321`.
+- [x] Um número com 8 ou 9 dígitos é recusado com mensagem clara.
+- [x] Nenhuma mensagem menciona "DDI".
+- [x] Os três formulários usam o mesmo componente.
+- [x] Os testes unitários da normalização estão verdes.
+- [x] Os registros existentes com número inválido foram levantados e há decisão sobre a correção.

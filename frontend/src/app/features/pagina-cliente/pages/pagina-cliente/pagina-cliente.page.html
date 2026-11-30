@@ -282,15 +282,7 @@
             placeholder="Como podemos chamar você?"
           ></ion-input>
 
-          <ion-input
-            formControlName="whatsapp"
-            label="WhatsApp"
-            labelPlacement="stacked"
-            inputmode="tel"
-            maxlength="15"
-            placeholder="(11) 99999-9999"
-            (ionInput)="formatarCampoWhatsapp($event.detail.value)"
-          ></ion-input>
+          <app-campo-whatsapp formControlName="whatsapp"></app-campo-whatsapp>
 
           <ion-checkbox formControlName="consentimento_privacidade">
             Concordo com o uso dos meus dados para identificação e agendamentos.

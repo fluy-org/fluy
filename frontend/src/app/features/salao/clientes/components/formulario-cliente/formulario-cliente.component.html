@@ -12,15 +12,7 @@
       placeholder="Nome do cliente"
     ></ion-input>
 
-    <ion-input
-      formControlName="whatsapp"
-      label="WhatsApp"
-      labelPlacement="stacked"
-      inputmode="tel"
-      maxlength="15"
-      placeholder="(11) 99999-9999"
-      (ionInput)="formatarCampoWhatsapp($event.detail.value)"
-    ></ion-input>
+    <app-campo-whatsapp formControlName="whatsapp"></app-campo-whatsapp>
 
     <ion-textarea
       formControlName="observacoes"
@@ -31,11 +23,11 @@
     ></ion-textarea>
 
     @if (erroValidacao()) {
-      <p class="mensagem-erro">{{ erroValidacao() }}</p>
+      <ion-text class="mensagem-erro" color="danger">{{ erroValidacao() }}</ion-text>
     }
 
     @if (erroExterno()) {
-      <p class="mensagem-erro">{{ erroExterno() }}</p>
+      <ion-text class="mensagem-erro" color="danger">{{ erroExterno() }}</ion-text>
     }
 
     <div class="acoes-formulario">

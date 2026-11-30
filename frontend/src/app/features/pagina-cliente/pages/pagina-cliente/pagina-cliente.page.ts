@@ -47,6 +47,7 @@ import { PaginaClienteService } from '@app/features/pagina-cliente/services/pagi
 import { gerarUrlMapaSalao } from '@app/shared/utils/salao-utils';
 import { ApiError } from '@app/core/errors/api-error';
 import { CentralAvisosComponent } from '@app/features/avisos/components/central-avisos/central-avisos.component';
+import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
 import { CalendarioAgendamentoService } from '@app/features/avisos/services/calendario-agendamento.service';
 import {
   extrairMesDaData,
@@ -63,6 +64,7 @@ import {
     ConfirmacaoAgendamentoComponent,
     MeusAgendamentosComponent,
     CentralAvisosComponent,
+    CampoWhatsappComponent,
     IonButton,
     IonCheckbox,
     IonContent,
@@ -732,33 +734,6 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     } finally {
       this.baixandoCalendario.set(false);
     }
-  }
-
-  formatarCampoWhatsapp(valor: string | null | undefined): void {
-    const digitos = (valor ?? '').replace(/\D/g, '').slice(0, 11);
-
-    if (digitos.length === 0) {
-      this.formulario.controls.whatsapp.setValue('', { emitEvent: false });
-      return;
-    }
-
-    if (digitos.length <= 2) {
-      this.formulario.controls.whatsapp.setValue(`(${digitos}`, {
-        emitEvent: false,
-      });
-      return;
-    }
-
-    const ddd = digitos.slice(0, 2);
-    const numero = digitos.slice(2);
-    const tamanhoPrefixo = numero.length > 8 ? 5 : 4;
-    const prefixo = numero.slice(0, tamanhoPrefixo);
-    const sufixo = numero.slice(tamanhoPrefixo);
-    const formatado = `(${ddd}) ${prefixo}${sufixo ? `-${sufixo}` : ''}`;
-
-    this.formulario.controls.whatsapp.setValue(formatado, {
-      emitEvent: false,
-    });
   }
 
   private async carregarSalao(): Promise<void> {

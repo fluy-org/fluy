@@ -17,10 +17,6 @@ import {
   type FusoHorarioBrasil,
 } from '@fluy/schema';
 import {
-  formatarWhatsappInternacional,
-  normalizarWhatsappInternacional,
-} from '@fluy/schema';
-import {
   IonButton,
   IonInput,
   IonItem,
@@ -32,6 +28,7 @@ import {
   IonSpinner,
   IonText,
 } from '@ionic/angular/standalone';
+import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
 import { FieldErrorComponent } from '@app/shared/components/field-error/field-error.component';
 import {
   formatarCep,
@@ -48,6 +45,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CampoWhatsappComponent,
     FieldErrorComponent,
     IonButton,
     IonInput,
@@ -78,7 +76,6 @@ export class DadosSalaoFormComponent implements OnInit {
   readonly fusosHorarios: readonly FusoHorarioBrasil[] = FUSOS_HORARIOS_BRASIL;
   readonly rotulosFusoHorario = ROTULOS_FUSO_HORARIO;
   readonly ufsBrasil = UFS_BRASIL;
-  readonly formatarWhatsapp = formatarWhatsappInternacional;
   readonly formatarCep = formatarCep;
   readonly origem = window.location.origin;
 
@@ -101,13 +98,6 @@ export class DadosSalaoFormComponent implements OnInit {
 
   control(nome: string) {
     return this.formulario().controls[nome];
-  }
-
-  atualizarWhatsapp(event: CustomEvent<{ value?: string | null }>): void {
-    const valor = event.detail.value ?? '';
-    const controle = this.control('contato_whatsapp');
-    controle.setValue(normalizarWhatsappInternacional(valor));
-    controle.markAsDirty();
   }
 
   marcarTocado(campo: string): void {

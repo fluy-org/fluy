@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-const FORMATO_WHATSAPP_INTERNACIONAL = /^\+[1-9]\d{7,14}$/;
+const FORMATO_WHATSAPP_BRASILEIRO = /^\+55[1-9]{2}(9\d{8}|[2-5]\d{7})$/;
 
 /**
- * Converte entradas brasileiras legadas e números E.164 para um único formato.
- * Entradas sem DDI continuam assumindo o Brasil para não quebrar os formulários atuais.
+ * Converte entradas brasileiras digitadas ou coladas para E.164 (+55...).
+ * Entradas iniciadas com "+" preservam o prefixo explícito para validação posterior.
  */
 export function normalizarWhatsappInternacional(valor: string): string {
   const texto = valor.trim();
@@ -18,11 +18,33 @@ export function normalizarWhatsappInternacional(valor: string): string {
     return `+${digitos}`;
   }
 
-  if (digitos.length === 10 || digitos.length === 11) {
-    return `+55${digitos}`;
+  const semCodigoPais =
+    (digitos.length === 12 || digitos.length === 13) &&
+    digitos.startsWith("55")
+      ? digitos.slice(2)
+      : digitos;
+
+  if (semCodigoPais.length === 10 || semCodigoPais.length === 11) {
+    return `+55${semCodigoPais}`;
   }
 
-  return `+${digitos}`;
+  return semCodigoPais;
+}
+
+function possuiDigitosSuficientesBrasil(valor: string): boolean {
+  if (!valor) {
+    return false;
+  }
+
+  if (valor.startsWith("+55")) {
+    return valor.slice(3).length >= 10;
+  }
+
+  if (valor.startsWith("+")) {
+    return valor.slice(1).length >= 10;
+  }
+
+  return valor.length >= 10;
 }
 
 export const whatsappInternacionalSchema = z
@@ -31,9 +53,13 @@ export const whatsappInternacionalSchema = z
   // Diferente de `transform`, ele normaliza sem tornar o contrato impossível
   // de representar durante a inicialização do backend.
   .overwrite(normalizarWhatsappInternacional)
+  .refine(
+    possuiDigitosSuficientesBrasil,
+    "Confira o número: faltam dígitos. Use DDD + número.",
+  )
   .regex(
-    FORMATO_WHATSAPP_INTERNACIONAL,
-    "Informe um WhatsApp com DDI e número válidos.",
+    FORMATO_WHATSAPP_BRASILEIRO,
+    "Informe um WhatsApp válido com DDD + número.",
   );
 
 export function formatarWhatsappInternacional(valor: string): string {

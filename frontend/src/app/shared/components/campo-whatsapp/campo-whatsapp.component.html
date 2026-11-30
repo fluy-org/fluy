@@ -1,0 +1,23 @@
+<div class="campo-whatsapp">
+  <ion-input
+    [value]="valorVisual()"
+    [label]="exibirLabel() ? label() : undefined"
+    [labelPlacement]="exibirLabel() ? 'stacked' : undefined"
+    [placeholder]="placeholder()"
+    [disabled]="desabilitado()"
+    autocomplete="tel-national"
+    inputmode="tel"
+    type="tel"
+    (ionInput)="aoDigitar($event)"
+    (ionBlur)="aoSair()"
+    (keydown.enter)="aoSair()"
+  >
+    <ion-text slot="start" class="campo-whatsapp__prefixo" aria-hidden="true">
+      +55
+    </ion-text>
+  </ion-input>
+
+  @if (textoApoio(); as apoio) {
+    <ion-note class="campo-whatsapp__apoio">{{ apoio }}</ion-note>
+  }
+</div>

@@ -1,0 +1,24 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.campo-whatsapp {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.campo-whatsapp__prefixo {
+  font-weight: 600;
+  color: var(--ion-color-medium, #6b7280);
+  padding-inline-end: 6px;
+  user-select: none;
+}
+
+.campo-whatsapp__apoio {
+  display: block;
+  padding-top: 4px;
+  font-size: 0.8rem;
+  color: var(--ion-color-medium, #6b7280);
+}
