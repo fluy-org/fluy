@@ -68,10 +68,5 @@ export const routes: Routes = [
       },
     ],
   },
-  {
-    path: 'clientes',
-    pathMatch: 'full',
-    redirectTo: '/painel/clientes',
-  },
   { path: '**', redirectTo: '/login' },
 ];

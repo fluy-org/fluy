@@ -14,7 +14,7 @@ export const AUTHENTICATED_ROUTES: Routes = [
   {
     path: 'agenda',
     loadChildren: () =>
-      import('../../features/salao/agenda/agenda.routes').then(
+      import('@app/features/salao/agenda/agenda.routes').then(
         (m) => m.AGENDA_ROUTES,
       ),
   },
@@ -23,13 +23,13 @@ export const AUTHENTICATED_ROUTES: Routes = [
     path: 'procedimentos',
     loadComponent: () =>
       import(
-        '../../features/salao/procedimentos/pages/procedimentos/procedimentos.page'
+        '@app/features/salao/procedimentos/pages/procedimentos/procedimentos.page'
       ).then((m) => m.ProcedimentosPage),
   },
   {
     path: 'clientes',
     loadChildren: () =>
-      import('../../features/salao/clientes/clientes.routes').then(
+      import('@app/features/salao/clientes/clientes.routes').then(
         (m) => m.CLIENTES_ROUTES,
       ),
   },
@@ -44,7 +44,7 @@ export const AUTHENTICATED_ROUTES: Routes = [
     // Separada da agenda: o fluxo 12 não mistura atendimento com to-do interno.
     path: 'lembretes',
     loadChildren: () =>
-      import('../../features/salao/lembretes/lembretes.routes').then(
+      import('@app/features/salao/lembretes/lembretes.routes').then(
         (m) => m.LEMBRETES_ROUTES,
       ),
   },
@@ -62,7 +62,8 @@ export const AUTHENTICATED_ROUTES: Routes = [
     path: 'disponibilidade',
     loadComponent: () =>
       import(
-        '../../features/salao/disponibilidade/pages/disponibilidade/disponibilidade.page'
+        '@app/features/salao/disponibilidade/pages/disponibilidade/disponibilidade.page'
       ).then((m) => m.DisponibilidadePage),
   },
+  { path: '**', redirectTo: 'agenda' },
 ];

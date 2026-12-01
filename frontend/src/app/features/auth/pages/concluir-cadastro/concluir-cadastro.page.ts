@@ -10,10 +10,10 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
-import type { TipoErroConclusaoCadastro } from '../../contracts';
-import { ContaService } from '../../services/conta.service';
-import { AuthService } from '../../../../core/services/auth/auth.service';
-import { ApiError } from '../../../../core/errors/api-error';
+import { ApiError } from '@app/core/errors/api-error';
+import { AuthService } from '@app/core/services/auth/auth.service';
+import type { TipoErroConclusaoCadastro } from '@app/features/auth/contracts';
+import { ContaService } from '@app/features/auth/services/conta.service';
 
 type AcaoErroConclusaoCadastro = 'sair_e_entrar' | 'tentar_novamente';
 
@@ -36,21 +36,21 @@ const ERROS_EXIBIVEIS_CONCLUSAO_CADASTRO: Record<
     acao: 'sair_e_entrar',
   },
   conflito_email: {
-    titulo: 'Este e-mail ja pertence a outra conta',
+    titulo: 'Este e-mail já pertence a outra conta',
     descricao: 'Entre com a identidade usada originalmente para acessar essa conta.',
     textoBotao: 'Sair e entrar novamente',
     acao: 'sair_e_entrar',
   },
   perfil_incompleto: {
-    titulo: 'Conclua seu perfil no Clerk',
+    titulo: 'Dados incompletos na sua conta',
     descricao:
-      'Nome, sobrenome e e-mail primario verificado sao necessarios para continuar.',
-    textoBotao: 'Tentar novamente',
-    acao: 'tentar_novamente',
+      'Nome, sobrenome e e-mail primário verificado são necessários para continuar. Verifique esses dados na sua conta antes de entrar novamente.',
+    textoBotao: 'Sair e entrar novamente',
+    acao: 'sair_e_entrar',
   },
   temporario: {
-    titulo: 'Nao foi possivel concluir seu cadastro',
-    descricao: 'Verifique sua conexao e tente novamente.',
+    titulo: 'Não foi possível concluir seu cadastro',
+    descricao: 'Verifique sua conexão e tente novamente.',
     textoBotao: 'Tentar novamente',
     acao: 'tentar_novamente',
   },
@@ -77,6 +77,7 @@ export class ConcluirCadastroPage implements OnInit {
   private router = inject(Router);
 
   readonly submitting = signal(false);
+  readonly saindo = signal(false);
   readonly erroExibivel = signal<ErroExibivelConclusaoCadastro | null>(null);
 
   ngOnInit(): void {
@@ -103,7 +104,19 @@ export class ConcluirCadastroPage implements OnInit {
   }
 
   async sairEEntrar(): Promise<void> {
-    await this.authService.logout();
+    if (this.saindo()) {
+      return;
+    }
+
+    this.saindo.set(true);
+
+    try {
+      await this.authService.logout();
+    } catch {
+      this.erroExibivel.set(ERROS_EXIBIVEIS_CONCLUSAO_CADASTRO.temporario);
+    } finally {
+      this.saindo.set(false);
+    }
   }
 
   async executarAcaoErro(): Promise<void> {

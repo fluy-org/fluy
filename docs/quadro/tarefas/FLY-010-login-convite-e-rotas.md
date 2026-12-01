@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Média |
 | **Área** | Autenticação do salão · Roteamento |
 | **Origem** | Auditoria |
@@ -112,10 +112,10 @@
 
 ## Critérios de conclusão
 
-- [ ] O formulário de login está em português.
-- [ ] Nenhum texto do fluxo de entrada tem acento faltando ou cita "Clerk".
-- [ ] Os três becos sem saída têm uma ação clara de continuar ou sair.
-- [ ] Clicar em "Criar conta" com campo faltando destaca o campo.
-- [ ] A senha pode ser exibida.
-- [ ] `/tabs/tab1` e `/clientes` não existem mais.
-- [ ] Uma URL inexistente não deixa a tela em branco.
+- [x] O formulário de login está em português.
+- [x] Nenhum texto do fluxo de entrada tem acento faltando ou cita "Clerk".
+- [x] Os três becos sem saída têm uma ação clara de continuar ou sair.
+- [x] Clicar em "Criar conta" com campo faltando destaca o campo.
+- [x] A senha pode ser exibida.
+- [x] `/tabs/tab1` e `/clientes` não existem mais.
+- [x] Uma URL inexistente não deixa a tela em branco.

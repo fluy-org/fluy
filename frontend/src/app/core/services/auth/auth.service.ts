@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Clerk } from '@clerk/clerk-js';
+import { ptBR } from '@clerk/localizations';
 import type {
   CadastroPorConvitePreparado,
   ConcluirCadastroPorConviteInput,
@@ -36,6 +37,7 @@ export class AuthService {
         proxyUrl ? { proxyUrl } : undefined,
       );
       await this.clerk.load({
+        localization: ptBR,
         ui: await loadClerkUi({
           publishableKey: environment.clerkPublishableKey,
           proxyUrl,
@@ -86,7 +88,9 @@ export class AuthService {
     const signUpResource = this.getClerk().client?.signUp;
 
     if (!signUpResource) {
-      throw new Error('O Clerk ainda não está pronto para validar o convite.');
+      throw new Error(
+        'O serviço de autenticação ainda não está pronto para validar o convite.',
+      );
     }
 
     const signUp = await signUpResource.create({
@@ -124,9 +128,7 @@ export class AuthService {
     this.validarEmailDoConvite(signUp.emailAddress);
 
     if (signUp.status !== 'complete' || !signUp.createdSessionId) {
-      throw new Error(
-        'O Clerk ainda precisa de informações para concluir o cadastro.',
-      );
+      throw new Error('Ainda faltam informações para concluir o cadastro.');
     }
 
     await clerk.setActive({ session: signUp.createdSessionId });
@@ -134,12 +136,15 @@ export class AuthService {
     this.syncAuthentication();
   }
 
-  async logout(): Promise<void> {
+  async logout(input?: { redirecionarParaLogin?: boolean }): Promise<void> {
     await this.clerk?.signOut();
     this.emailConvitePreparado = null;
     this.contaService.limparCache();
     this.isAuthenticated.set(false);
-    await this.router.navigate(['/login']);
+
+    if (input?.redirecionarParaLogin !== false) {
+      await this.router.navigate(['/login']);
+    }
   }
 
   handleUnauthorized(): void {
@@ -153,7 +158,7 @@ export class AuthService {
 
   private getClerk(): Clerk {
     if (!this.clerk) {
-      throw new Error('Clerk nao esta configurado.');
+      throw new Error('Serviço de autenticação não configurado.');
     }
 
     return this.clerk;

@@ -8,19 +8,48 @@
   <main class="login-main">
     <ion-text>
       <h1>Acesse seu painel</h1>
-      <p>Entre para gerenciar seu salao.</p>
+      <p>Entre para gerenciar seu salão.</p>
     </ion-text>
 
     @if (verificandoConta()) {
       <div class="checking-account">
         <ion-spinner aria-label="Verificando conta"></ion-spinner>
-        <p>Preparando seu painel...</p>
+        <ion-text>
+          <p>Preparando seu painel...</p>
+        </ion-text>
+      </div>
+    } @else if (erroConsultaConta()) {
+      <div class="login-erro-conta">
+        <ion-text color="danger">
+          <p>{{ errorMessage() }}</p>
+        </ion-text>
+        <div class="acoes-erro-conta">
+          <ion-button
+            expand="block"
+            [disabled]="saindo()"
+            (click)="tentarNovamente()"
+          >
+            Tentar novamente
+          </ion-button>
+          <ion-button
+            expand="block"
+            fill="outline"
+            [disabled]="saindo()"
+            (click)="sair()"
+          >
+            @if (saindo()) {
+              <ion-spinner name="crescent" aria-label="Saindo"></ion-spinner>
+            } @else {
+              Sair
+            }
+          </ion-button>
+        </div>
       </div>
     } @else {
       <div #clerkSignInHost class="clerk-signin-host"></div>
     }
 
-    @if (errorMessage()) {
+    @if (!erroConsultaConta() && errorMessage()) {
       <ion-text color="danger">
         <p>{{ errorMessage() }}</p>
       </ion-text>

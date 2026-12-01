@@ -17,18 +17,23 @@ describe('ConvitePage', () => {
     isAuthenticated: WritableSignal<boolean>;
     prepararCadastroPorConvite: jasmine.Spy;
     concluirCadastroPorConvite: jasmine.Spy;
+    logout: jasmine.Spy;
   };
 
   beforeEach(async () => {
     queryParamMap = convertToParamMap({ __clerk_ticket: 'ticket-valido' });
+    const isAuthenticated = signal(false);
     authService = {
-      isAuthenticated: signal(false),
+      isAuthenticated,
       prepararCadastroPorConvite: jasmine
         .createSpy('prepararCadastroPorConvite')
         .and.resolveTo({ email: 'ana@example.com' }),
       concluirCadastroPorConvite: jasmine
         .createSpy('concluirCadastroPorConvite')
         .and.resolveTo(),
+      logout: jasmine.createSpy('logout').and.callFake(async () => {
+        isAuthenticated.set(false);
+      }),
     };
 
     await TestBed.configureTestingModule({
@@ -118,14 +123,52 @@ describe('ConvitePage', () => {
     expect(fixture.componentInstance.estado()).toBe('expirado');
   });
 
-  it('bloqueia o convite enquanto existe uma sessao ativa', async () => {
+  it('bloqueia o convite enquanto existe uma sessao ativa e permite sair para usar o convite', async () => {
     authService.isAuthenticated.set(true);
     fixture = TestBed.createComponent(ConvitePage);
     fixture.detectChanges();
     await fixture.whenStable();
+    fixture.detectChanges();
 
     expect(authService.prepararCadastroPorConvite).not.toHaveBeenCalled();
     expect(fixture.componentInstance.estado()).toBe('sessao_ativa');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Sair e usar este convite',
+    );
+
+    await fixture.componentInstance.sairEUsarConvite();
+
+    expect(authService.logout).toHaveBeenCalledOnceWith({
+      redirecionarParaLogin: false,
+    });
+    expect(authService.prepararCadastroPorConvite).toHaveBeenCalledOnceWith(
+      'ticket-valido',
+    );
+    expect(fixture.componentInstance.estado()).toBe('cadastro');
+  });
+
+  it('mantem botao Criar conta habilitado para exibir erros no submit e inclui toggle de senha', async () => {
+    fixture = TestBed.createComponent(ConvitePage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const botaoCriar = fixture.nativeElement.querySelector(
+      'ion-button[type="submit"]',
+    );
+    const toggleSenha = fixture.nativeElement.querySelector(
+      'ion-input-password-toggle',
+    );
+
+    expect(botaoCriar?.disabled).toBeFalsy();
+    expect(toggleSenha).toBeTruthy();
+
+    await fixture.componentInstance.concluirCadastro();
+    expect(fixture.componentInstance.formulario.controls.nome.touched).toBeTrue();
+    expect(
+      fixture.componentInstance.formulario.controls.sobrenome.touched,
+    ).toBeTrue();
+    expect(fixture.componentInstance.formulario.controls.senha.touched).toBeTrue();
   });
 
   it('envia apenas nome, sobrenome e senha e preserva o onboarding', async () => {

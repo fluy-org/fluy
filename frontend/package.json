@@ -29,6 +29,7 @@
     "@capacitor/keyboard": "8.0.5",
     "@capacitor/status-bar": "8.0.3",
     "@clerk/clerk-js": "^6.29.2",
+    "@clerk/localizations": "^4.28.0",
     "@fluy/schema": "*",
     "@ionic/angular": "^8.0.0",
     "ionicons": "^7.0.0",

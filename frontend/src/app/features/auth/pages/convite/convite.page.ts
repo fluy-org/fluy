@@ -1,8 +1,11 @@
 import { AfterViewInit, Component, inject, signal } from '@angular/core';
 import {
+  AbstractControl,
   FormControl,
   FormGroup,
   ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,6 +14,7 @@ import {
   IonContent,
   IonHeader,
   IonInput,
+  IonInputPasswordToggle,
   IonItem,
   IonList,
   IonNote,
@@ -87,6 +91,7 @@ const MENSAGENS_CONVITE: Record<
     IonContent,
     IonHeader,
     IonInput,
+    IonInputPasswordToggle,
     IonItem,
     IonList,
     IonNote,
@@ -106,16 +111,17 @@ export class ConvitePage implements AfterViewInit {
   readonly estado = signal<EstadoConvite>('carregando');
   readonly emailConvite = signal('');
   readonly enviando = signal(false);
+  readonly saindo = signal(false);
   readonly erroCadastro = signal<string | null>(null);
   readonly tamanhoMinimoSenha = TAMANHO_MINIMO_SENHA;
   readonly formulario = new FormGroup({
     nome: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(2)],
+      validators: [Validators.required, textoMinimoSemEspacos(2)],
     }),
     sobrenome: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(2)],
+      validators: [Validators.required, textoMinimoSemEspacos(2)],
     }),
     senha: new FormControl('', {
       nonNullable: true,
@@ -176,6 +182,24 @@ export class ConvitePage implements AfterViewInit {
     return this.router.navigate(['/login']);
   }
 
+  async sairEUsarConvite(): Promise<void> {
+    if (this.saindo()) {
+      return;
+    }
+
+    this.saindo.set(true);
+
+    try {
+      await this.authService.logout({ redirecionarParaLogin: false });
+      this.estado.set('carregando');
+      await this.carregarConvite();
+    } catch {
+      this.estado.set('indisponivel');
+    } finally {
+      this.saindo.set(false);
+    }
+  }
+
   private async carregarConvite(): Promise<void> {
     if (this.authService.isAuthenticated()) {
       this.estado.set('sessao_ativa');
@@ -197,4 +221,11 @@ export class ConvitePage implements AfterViewInit {
       this.estado.set(identificarEstadoErroConvite(error));
     }
   }
+}
+
+function textoMinimoSemEspacos(minimo: number): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const valor = String(control.value ?? '').trim();
+    return valor.length >= minimo ? null : { minlength: true };
+  };
 }

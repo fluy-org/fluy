@@ -81,7 +81,9 @@
               placeholder="Crie uma senha segura"
               type="password"
               required
-            ></ion-input>
+            >
+              <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+            </ion-input>
           </ion-item>
           <ion-note
             id="senha-ajuda"
@@ -106,7 +108,7 @@
         <ion-button
           expand="block"
           type="submit"
-          [disabled]="formulario.invalid || enviando()"
+          [disabled]="enviando()"
         >
           @if (enviando()) {
           <ion-spinner name="crescent" aria-label="Criando conta"></ion-spinner>
@@ -120,9 +122,21 @@
         <h1>{{ mensagem.titulo }}</h1>
       </ion-text>
       <ion-text class="descricao">{{ mensagem.descricao }}</ion-text>
+      @if (estado() === 'sessao_ativa') {
+      <ion-button
+        expand="block"
+        [disabled]="saindo()"
+        (click)="sairEUsarConvite()"
+      >
+        @if (saindo()) {
+        <ion-spinner name="crescent" aria-label="Saindo"></ion-spinner>
+        } @else { Sair e usar este convite }
+      </ion-button>
+      } @else {
       <ion-button expand="block" (click)="irParaLogin()">
         Ir para o login
       </ion-button>
+      }
     </section>
     }
   </main>

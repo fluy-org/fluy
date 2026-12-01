@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   effect,
@@ -10,6 +11,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  IonButton,
   IonContent,
   IonHeader,
   IonSpinner,
@@ -24,7 +26,15 @@ import { ContaService } from '@app/features/auth/services/conta.service';
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [IonContent, IonHeader, IonSpinner, IonText, IonTitle, IonToolbar],
+  imports: [
+    IonButton,
+    IonContent,
+    IonHeader,
+    IonSpinner,
+    IonText,
+    IonTitle,
+    IonToolbar,
+  ],
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
 })
@@ -33,6 +43,7 @@ export class LoginPage implements AfterViewInit, OnDestroy {
   private readonly contaService = inject(ContaService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   @ViewChild('clerkSignInHost')
   private clerkSignInHost?: ElementRef<HTMLDivElement>;
@@ -41,6 +52,8 @@ export class LoginPage implements AfterViewInit, OnDestroy {
   private direcionandoConta = false;
 
   readonly verificandoConta = signal(false);
+  readonly erroConsultaConta = signal(false);
+  readonly saindo = signal(false);
   readonly errorMessage = signal('');
 
   constructor() {
@@ -59,6 +72,49 @@ export class LoginPage implements AfterViewInit, OnDestroy {
       return;
     }
 
+    this.montarFormularioLogin();
+  }
+
+  ngOnDestroy(): void {
+    this.desmontarFormularioLogin();
+  }
+
+  async tentarNovamente(): Promise<void> {
+    if (this.verificandoConta() || this.saindo()) {
+      return;
+    }
+
+    if (!this.authService.isAuthenticated()) {
+      await this.sair();
+      return;
+    }
+
+    this.direcionandoConta = true;
+    await this.direcionarContaAutenticada();
+  }
+
+  async sair(): Promise<void> {
+    if (this.saindo()) {
+      return;
+    }
+
+    this.saindo.set(true);
+
+    try {
+      await this.authService.logout({ redirecionarParaLogin: false });
+      this.errorMessage.set('');
+      this.erroConsultaConta.set(false);
+      this.direcionandoConta = false;
+      this.cdr.detectChanges();
+      this.montarFormularioLogin();
+    } catch {
+      this.errorMessage.set('Não foi possível encerrar a sessão. Tente novamente.');
+    } finally {
+      this.saindo.set(false);
+    }
+  }
+
+  private montarFormularioLogin(): void {
     const host = this.clerkSignInHost?.nativeElement;
     if (!host) {
       return;
@@ -69,15 +125,11 @@ export class LoginPage implements AfterViewInit, OnDestroy {
       returnUrl: this.returnUrl,
     });
     if (!montado) {
-      this.errorMessage.set('Nao foi possivel carregar o formulario de login.');
+      this.errorMessage.set('Não foi possível carregar o formulário de login.');
       return;
     }
 
     this.loginMontado = true;
-  }
-
-  ngOnDestroy(): void {
-    this.desmontarFormularioLogin();
   }
 
   private desmontarFormularioLogin(): void {
@@ -91,6 +143,7 @@ export class LoginPage implements AfterViewInit, OnDestroy {
 
   private async direcionarContaAutenticada(): Promise<void> {
     this.verificandoConta.set(true);
+    this.erroConsultaConta.set(false);
     this.errorMessage.set('');
 
     try {
@@ -110,11 +163,12 @@ export class LoginPage implements AfterViewInit, OnDestroy {
         return;
       }
 
-      if (!(error instanceof ApiError)) {
-        throw error;
-      }
-
-      this.errorMessage.set(error.message);
+      this.errorMessage.set(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível verificar sua conta. Tente novamente.',
+      );
+      this.erroConsultaConta.set(true);
       this.verificandoConta.set(false);
       this.direcionandoConta = false;
     }
@@ -122,6 +176,8 @@ export class LoginPage implements AfterViewInit, OnDestroy {
 
   private get returnUrl(): string {
     const value = this.route.snapshot.queryParamMap.get('returnUrl');
-    return value?.startsWith('/painel') ? value : '/painel/agenda';
+    return value === '/painel' || value?.startsWith('/painel/')
+      ? value
+      : '/painel/agenda';
   }
 }
