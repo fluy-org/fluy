@@ -60,6 +60,7 @@ export const AUTHENTICATED_ROUTES: Routes = [
   {
     // A disponibilidade contem dados privados e reutiliza o layout autenticado.
     path: 'disponibilidade',
+    canDeactivate: [alteracoesNaoSalvasGuard],
     loadComponent: () =>
       import(
         '@app/features/salao/disponibilidade/pages/disponibilidade/disponibilidade.page'

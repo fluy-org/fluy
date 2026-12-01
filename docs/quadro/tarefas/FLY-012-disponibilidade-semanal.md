@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Alta |
 | **Área** | Painel do salão · Disponibilidade |
 | **Origem** | Teste manual do dono + auditoria |
@@ -148,12 +148,12 @@ Três ações descartam edições sem confirmação:
 
 ## Critérios de conclusão
 
-- [ ] Uma pessoa que nunca viu a tela entende, só pelo texto, que ela define os horários disponíveis para as clientes.
-- [ ] Com um único profissional, não há select de profissional.
-- [ ] "Copiar para…" copia os horários para os dias escolhidos e mostra quais dias mudaram.
-- [ ] "Copiar para…" não aparece em dia fechado.
-- [ ] Adicionar um segundo período não gera sobreposição automaticamente.
-- [ ] As mensagens de erro citam o dia e não usam "janela".
-- [ ] A barra de salvar está sempre visível e indica alterações pendentes.
-- [ ] Sair da tela com alterações pendentes pede confirmação.
-- [ ] Salvar sem profissional ativo nunca falha em silêncio.
+- [x] Uma pessoa que nunca viu a tela entende, só pelo texto, que ela define os horários disponíveis para as clientes.
+- [x] Com um único profissional, não há select de profissional.
+- [x] "Copiar para…" copia os horários para os dias escolhidos e mostra quais dias mudaram.
+- [x] "Copiar para…" não aparece em dia fechado.
+- [x] Adicionar um segundo período não gera sobreposição automaticamente.
+- [x] As mensagens de erro citam o dia e não usam "janela".
+- [x] A barra de salvar está sempre visível e indica alterações pendentes.
+- [x] Sair da tela com alterações pendentes pede confirmação.
+- [x] Salvar sem profissional ativo nunca falha em silêncio.

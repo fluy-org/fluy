@@ -35,7 +35,7 @@ As tarefas nasceram de duas fontes, em 12/11/2026:
 | [FLY-009](./tarefas/FLY-009-configuracoes-e-pix.md) | Configurações: Pix compreensível e regras validadas | Salão · Configurações | Média | Concluída | Agente Orquestrador |
 | [FLY-010](./tarefas/FLY-010-login-convite-e-rotas.md) | Login, convite e rotas sem becos sem saída | Salão · Autenticação | Média | Concluída | Agente Orquestrador |
 | [FLY-011](./tarefas/FLY-011-procedimentos.md) | Procedimentos: duração em horas, valores em reais, sinal claro | Salão · Procedimentos | Alta | Concluída | Agente Orquestrador |
-| [FLY-012](./tarefas/FLY-012-disponibilidade-semanal.md) | Disponibilidade semanal clara, cópia que funciona e salvar visível | Salão · Disponibilidade | Alta | A fazer | — |
+| [FLY-012](./tarefas/FLY-012-disponibilidade-semanal.md) | Disponibilidade semanal clara, cópia que funciona e salvar visível | Salão · Disponibilidade | Alta | Concluída | Agente Orquestrador |
 | [FLY-013](./tarefas/FLY-013-excecoes-e-bloqueios.md) | Exceções e bloqueios (dias especiais) | Salão · Disponibilidade | Alta | A fazer | — |
 | [FLY-014](./tarefas/FLY-014-clientes-notas-e-lembretes.md) | Clientes, ficha e lembretes | Salão · Clientes | Média | A fazer | — |
 | [FLY-015](./tarefas/FLY-015-novo-agendamento-pelo-salao.md) | Novo agendamento com o calendário da cliente e retorno à agenda | Salão · Agenda | Alta | A fazer | — |
