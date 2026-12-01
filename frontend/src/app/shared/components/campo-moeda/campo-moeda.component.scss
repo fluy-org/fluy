@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.campo-moeda {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+ion-input {
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  --background: var(--fluy-color-input);
+  --padding-start: 10px;
+  --padding-end: 10px;
+  border: 1px solid var(--fluy-color-border-soft);
+  border-radius: 10px;
+}
+
+.campo-moeda__input--invalido {
+  border-color: var(--fluy-color-danger);
+}
+
+.campo-moeda__prefixo {
+  color: var(--fluy-color-muted);
+  font-weight: 600;
+  font-size: 13px;
+  margin-right: 4px;
+}
+
+.campo-moeda__erro,
+.campo-moeda__apoio {
+  font-size: 12px;
+  padding-left: 4px;
+  line-height: 1.35;
+}
+
+.campo-moeda__apoio {
+  color: var(--fluy-color-muted);
+}

@@ -22,7 +22,7 @@
             <strong id="titulo-imagem-procedimento">
               Imagem do procedimento
             </strong>
-            <p>JPEG, PNG ou WebP de até 5 MiB.</p>
+            <p>JPEG, PNG ou WebP de até 5 MB.</p>
           </div>
 
           <label class="seletor-imagem">
@@ -40,7 +40,7 @@
 
         @if (urlPreviewImagem(); as urlImagem) {
           <div class="preview-imagem">
-            <img [src]="urlImagem" alt="Previa da imagem do procedimento" />
+            <img [src]="urlImagem" alt="Prévia da imagem do procedimento" />
 
             @if (arquivoImagem()) {
               <ion-button
@@ -69,16 +69,23 @@
         }
 
         @if (erroImagem(); as erro) {
-          <p class="validation-error">{{ erro }}</p>
+          <ion-note color="danger" role="alert" class="campo-erro">{{ erro }}</ion-note>
         }
       </section>
 
-      <ion-input
-        label="Nome"
-        labelPlacement="stacked"
-        placeholder="Ex.: Corte feminino"
-        formControlName="nome"
-      ></ion-input>
+      <div class="campo-bloco campo-inteiro" data-campo="nome">
+        <ion-input
+          [class.campo-invalido]="!!errosCampos()['nome']"
+          [attr.aria-invalid]="!!errosCampos()['nome']"
+          label="Nome"
+          labelPlacement="stacked"
+          placeholder="Ex.: Corte feminino"
+          formControlName="nome"
+        ></ion-input>
+        @if (errosCampos()['nome']; as erro) {
+          <ion-note color="danger" role="alert" class="campo-erro">{{ erro }}</ion-note>
+        }
+      </div>
 
       <ion-textarea
         label="Descrição"
@@ -88,77 +95,158 @@
         formControlName="descricao"
       ></ion-textarea>
 
-      <ion-textarea
-        label="Orientações antes do procedimento"
-        labelPlacement="stacked"
-        placeholder="Ex.: Chegar com o cabelo seco"
-        [autoGrow]="true"
-        formControlName="info_pre_procedimento"
-      ></ion-textarea>
+      <div class="campo-bloco campo-inteiro">
+        <ion-textarea
+          label="Orientações antes do procedimento"
+          labelPlacement="stacked"
+          placeholder="Ex.: Chegar com o cabelo seco"
+          [autoGrow]="true"
+          formControlName="info_pre_procedimento"
+        ></ion-textarea>
+        <ion-note class="campo-apoio">
+          A cliente vê este texto ao confirmar o agendamento.
+        </ion-note>
+      </div>
 
-      <ion-input
-        type="number"
-        label="Duração em minutos"
-        class="campo-metade"
-        labelPlacement="stacked"
-        placeholder="60"
-        formControlName="duracao_min"
-      ></ion-input>
+      <div class="campo-bloco campo-inteiro" data-campo="duracao_min">
+        <span class="campo-grupo-rotulo">Duração</span>
+        <div class="duracao-seletores">
+          <ion-select
+            [class.campo-invalido]="!!errosCampos()['duracao_min']"
+            label="Horas"
+            labelPlacement="stacked"
+            placeholder="0 h"
+            formControlName="duracao_horas"
+          >
+            @for (hora of opcoesHoras(); track hora) {
+              <ion-select-option [value]="hora">{{ hora }} h</ion-select-option>
+            }
+          </ion-select>
 
-      <ion-input
-        type="number"
-        label="Preço"
-        class="campo-metade"
-        labelPlacement="stacked"
-        placeholder="0,00"
-        formControlName="preco"
-      ></ion-input>
+          <ion-select
+            [class.campo-invalido]="!!errosCampos()['duracao_min']"
+            label="Minutos"
+            labelPlacement="stacked"
+            placeholder="0 min"
+            formControlName="duracao_minutos"
+          >
+            @for (minuto of opcoesMinutos(); track minuto) {
+              <ion-select-option [value]="minuto">
+                {{ minuto }} min
+              </ion-select-option>
+            }
+          </ion-select>
+        </div>
+        @if (errosCampos()['duracao_min']; as erro) {
+          <ion-note color="danger" role="alert" class="campo-erro">{{ erro }}</ion-note>
+        }
+      </div>
 
-      <ion-select
-        label="Tipo do sinal"
-        class="campo-metade"
-        labelPlacement="stacked"
-        formControlName="tipo_sinal"
-      >
-        <ion-select-option value="fixo">Valor fixo</ion-select-option>
-        <ion-select-option value="percentual">Percentual</ion-select-option>
-      </ion-select>
+      <div class="campo-bloco campo-metade" data-campo="preco">
+        <app-campo-moeda
+          label="Preço"
+          placeholder="0,00"
+          [erro]="errosCampos()['preco'] ?? null"
+          formControlName="preco"
+        ></app-campo-moeda>
+      </div>
 
-      <ion-input
-        type="number"
-        label="Valor do sinal"
-        class="campo-metade"
-        labelPlacement="stacked"
-        placeholder="0,00"
-        formControlName="valor_sinal"
-      ></ion-input>
+      <div class="campo-bloco campo-metade">
+        <ion-select
+          label="Tipo do sinal"
+          labelPlacement="stacked"
+          formControlName="tipo_sinal"
+          (ionChange)="aoTrocarTipoSinal()"
+        >
+          <ion-select-option value="fixo">Valor fixo</ion-select-option>
+          <ion-select-option value="percentual">Percentual</ion-select-option>
+        </ion-select>
+      </div>
 
-      <ion-select
-        label="Política do sinal"
-        class="campo-metade"
-        labelPlacement="stacked"
-        formControlName="politica_sinal"
-      >
-        <ion-select-option value="obrigatorio">Obrigatório</ion-select-option>
-        <ion-select-option value="opcional">Opcional (cliente pode pagar no salão)</ion-select-option>
-      </ion-select>
+      <div class="campo-bloco campo-metade" data-campo="valor_sinal">
+        @if (tipoSinal() === 'fixo') {
+          <app-campo-moeda
+            label="Valor do sinal"
+            placeholder="0,00"
+            [erro]="errosCampos()['valor_sinal'] ?? null"
+            [textoApoio]="
+              sinalDesabilitado()
+                ? 'Procedimento gratuito: não há cobrança de sinal.'
+                : 'Valor que a cliente paga para garantir o horário. Use 0 para não cobrar sinal.'
+            "
+            formControlName="valor_sinal"
+          ></app-campo-moeda>
+        } @else {
+          <div class="sinal-percentual-linha">
+            <ion-input
+              [class.campo-invalido]="!!errosCampos()['valor_sinal']"
+              [attr.aria-invalid]="!!errosCampos()['valor_sinal']"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="100"
+              step="1"
+              label="Percentual do sinal"
+              labelPlacement="stacked"
+              placeholder="30"
+              formControlName="valor_sinal"
+            >
+              <ion-text slot="end" class="campo-sufixo" aria-hidden="true">
+                %
+              </ion-text>
+            </ion-input>
+            @if (equivalenteSinalTexto(); as equivalente) {
+              <ion-text class="sinal-equivalente">{{ equivalente }}</ion-text>
+            }
+          </div>
+          @if (errosCampos()['valor_sinal']; as erro) {
+            <ion-note color="danger" role="alert" class="campo-erro">{{ erro }}</ion-note>
+          } @else {
+            <ion-note class="campo-apoio">
+              {{
+                sinalDesabilitado()
+                  ? 'Procedimento gratuito: não há cobrança de sinal.'
+                  : 'Valor que a cliente paga para garantir o horário. Use 0 para não cobrar sinal.'
+              }}
+            </ion-note>
+          }
+        }
+      </div>
 
-      <ion-input
-        type="number"
-        label="Periodo de manutenção em dias"
-        labelPlacement="stacked"
-        placeholder="30"
-        formControlName="periodo_manutencao_dias"
-      ></ion-input>
+      <div class="campo-bloco campo-metade">
+        <ion-select
+          label="Política do sinal"
+          labelPlacement="stacked"
+          formControlName="politica_sinal"
+        >
+          <ion-select-option value="obrigatorio">Obrigatório</ion-select-option>
+          <ion-select-option value="opcional">
+            Opcional (cliente pode pagar no salão)
+          </ion-select-option>
+        </ion-select>
+      </div>
+
+      <div class="campo-bloco campo-inteiro" data-campo="periodo_manutencao_dias">
+        <ion-input
+          [class.campo-invalido]="!!errosCampos()['periodo_manutencao_dias']"
+          [attr.aria-invalid]="!!errosCampos()['periodo_manutencao_dias']"
+          type="number"
+          label="Período de manutenção em dias"
+          labelPlacement="stacked"
+          placeholder="30"
+          formControlName="periodo_manutencao_dias"
+        ></ion-input>
+        @if (errosCampos()['periodo_manutencao_dias']; as erro) {
+          <ion-note color="danger" role="alert" class="campo-erro">{{ erro }}</ion-note>
+        }
+      </div>
     </ion-list>
 
-    @if (erroValidacao(); as erro) {
-      <p class="validation-error">{{ erro }}</p>
+    @if (erroExterno(); as erro) {
+      <ion-text color="danger" role="alert"><p class="validation-error">{{ erro }}</p></ion-text>
     }
 
-    @if (erroExterno(); as erro) {
-      <p class="validation-error">{{ erro }}</p>
-    }
+    <button type="submit" class="submit-oculto" tabindex="-1" aria-hidden="true"></button>
   </form>
 </ion-content>
 <div class="formulario-actions">

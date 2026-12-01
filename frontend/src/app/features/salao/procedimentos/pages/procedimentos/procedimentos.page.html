@@ -46,8 +46,8 @@
           >Nenhum procedimento cadastrado</ion-card-title
         ></ion-card-header
       ><ion-card-content
-        >Seu catalogo aparecera aqui quando voce cadastrar o primeiro
-        servico.</ion-card-content
+        >Seu catálogo aparecerá aqui quando você cadastrar o primeiro
+        serviço.</ion-card-content
       ></ion-card
     >
     } @case ('sem-resultados') {
@@ -68,8 +68,7 @@
     >
       <div class="table-header">
         <span>Procedimento</span><span>Descrição</span><span>Duração</span
-        ><span>Preço</span><span>Categoria</span><span>Status</span
-        ><span>Ações</span>
+        ><span>Preço</span><span>Status</span><span>Ações</span>
       </div>
       @for (procedimento of procedimentosFiltrados(); track procedimento.id) {
       <div class="table-row">
@@ -87,8 +86,8 @@
         </div>
         <span class="description"
           >{{ procedimento.descricao || 'Sem descrição' }}</span
-        ><span>{{ procedimento.duracao_min }} min</span
-        ><span>R$ {{ procedimento.preco }}</span><span>Sem categoria</span>
+        ><span>{{ formatarDuracao(procedimento.duracao_min) }}</span
+        ><span>{{ formatarValor(procedimento.preco) }}</span>
         <ion-badge
           class="status-badge"
           [class.active]="procedimento.ativo"
@@ -113,13 +112,7 @@
       </div>
       }
       <footer class="table-footer">
-        <span>{{ procedimentosFiltrados().length }} procedimentos</span>
-        <div class="pagination">
-          <ion-button fill="outline" size="small" disabled>Anterior</ion-button
-          ><ion-button fill="solid" size="small">1</ion-button
-          ><ion-button fill="outline" size="small" disabled>Proxima</ion-button>
-        </div>
-        <span class="page-size">10 por pagina</span>
+        <span>{{ procedimentosFiltrados().length }} procedimento(s)</span>
       </footer>
     </section>
     <section class="mobile-procedure-list" aria-label="Lista de procedimentos">
@@ -159,8 +152,8 @@
             <ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
           </ion-button>
           <div class="mobile-meta">
-            <span>{{ procedimento.duracao_min }} min</span
-            ><span>R$ {{ procedimento.preco }}</span>
+            <span>{{ formatarDuracao(procedimento.duracao_min) }}</span
+            ><span>{{ formatarValor(procedimento.preco) }}</span>
           </div>
           <ion-popover
             [trigger]="'acoes-procedimento-' + procedimento.id"
@@ -189,8 +182,7 @@
       >
       }
       <footer class="mobile-list-footer">
-        <span>{{ procedimentosFiltrados().length }} procedimentos</span
-        ><span>Pagina 1 de 1</span>
+        <span>{{ procedimentosFiltrados().length }} procedimento(s)</span>
       </footer>
     </section>
     } }

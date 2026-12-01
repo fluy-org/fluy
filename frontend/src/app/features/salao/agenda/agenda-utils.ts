@@ -108,17 +108,6 @@ export function agruparPorEncerramento(
   };
 }
 
-export function formatarDuracao(duracaoMin: number): string {
-  const horas = Math.floor(duracaoMin / 60);
-  const minutos = duracaoMin % 60;
-
-  if (horas === 0) {
-    return `${minutos}min`;
-  }
-
-  return minutos === 0 ? `${horas}h` : `${horas}h${minutos}min`;
-}
-
 function separarMes(mes: string): { ano: number; numeroDoMes: number } {
   const [ano, numeroDoMes] = mes.split('-').map(Number);
 

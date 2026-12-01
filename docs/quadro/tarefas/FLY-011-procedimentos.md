@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Alta |
 | **Área** | Painel do salão · Procedimentos |
 | **Origem** | Teste manual do dono (duração, preço, sinal percentual) + auditoria |
@@ -139,10 +139,10 @@ Este ticket cobre o formulário de procedimento (`frontend/src/app/features/sala
 
 ## Critérios de conclusão
 
-- [ ] A dona cadastra um procedimento de 2h30 sem digitar 150, e a lista mostra "2h30".
-- [ ] A dona digita "4990" ou "49,90" no preço e vê "R$ 49,90", e a lista mostra "R$ 49,90".
-- [ ] Com o sinal percentual, o campo mostra "%", aceita só inteiros de 1 a 100 e exibe o equivalente em reais.
-- [ ] Com o preço 0, o sinal fica desabilitado com explicação.
-- [ ] Salvar com campos vazios mostra mensagens em pt-BR nos próprios campos.
-- [ ] A lista não tem paginação fictícia, coluna de categoria nem texto sem acento.
-- [ ] Desativar pede confirmação, e salvar ou desativar mostra aviso de sucesso.
+- [x] A dona cadastra um procedimento de 2h30 sem digitar 150, e a lista mostra "2h30".
+- [x] A dona digita "4990" ou "49,90" no preço e vê "R$ 49,90", e a lista mostra "R$ 49,90".
+- [x] Com o sinal percentual, o campo mostra "%", aceita só inteiros de 1 a 100 e exibe o equivalente em reais.
+- [x] Com o preço 0, o sinal fica desabilitado com explicação.
+- [x] Salvar com campos vazios mostra mensagens em pt-BR nos próprios campos.
+- [x] A lista não tem paginação fictícia, coluna de categoria nem texto sem acento.
+- [x] Desativar pede confirmação, e salvar ou desativar mostra aviso de sucesso.

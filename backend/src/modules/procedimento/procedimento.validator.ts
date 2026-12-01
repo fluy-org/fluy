@@ -53,10 +53,18 @@ export class ProcedimentoValidator {
     tipoSinal,
     valorSinal,
   }: DadosSinalProcedimento) {
-    if (tipoSinal === 'percentual' && valorSinal > 100) {
-      throw new BadRequestException(
-        'O sinal percentual deve ser de no máximo 100%.',
-      );
+    if (tipoSinal === 'percentual') {
+      if (valorSinal > 100) {
+        throw new BadRequestException(
+          'O sinal percentual deve ser de no máximo 100%.',
+        );
+      }
+
+      if (preco > 0 && (!Number.isInteger(valorSinal) || valorSinal < 1)) {
+        throw new BadRequestException(
+          'Informe um percentual inteiro de 1 a 100.',
+        );
+      }
     }
 
     if (tipoSinal === 'fixo' && valorSinal > preco) {

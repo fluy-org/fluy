@@ -44,6 +44,26 @@ describe('ProcedimentoValidator', () => {
 
     expect(dados).toEqual({ preco: 0, valor_sinal: 0 });
   });
+
+  it('rejeita sinal percentual decimal ou menor que 1 quando preço é maior que zero', () => {
+    expect(() =>
+      validator.validarCriacao({
+        nome: 'Escova',
+        duracao_min: 45,
+        preco: 100,
+        tipo_sinal: 'percentual',
+        valor_sinal: 15.5,
+        politica_sinal: 'obrigatorio',
+      }),
+    ).toThrow(BadRequestException);
+
+    expect(() =>
+      validator.validarAtualizacao({
+        dados: { tipo_sinal: 'percentual', valor_sinal: 0 },
+        procedimento: criarProcedimentoPersistido({ preco: '100.00' }),
+      }),
+    ).toThrow(BadRequestException);
+  });
 });
 
 function criarProcedimentoPersistido(

@@ -17,8 +17,7 @@ import {
 } from '@ionic/angular/standalone';
 import { HoraSalaoPipe } from '@app/shared/pipes/hora-salao.pipe';
 import { ESTILO_ESTADO_AGENDAMENTO } from '@app/shared/utils/estado-agendamento';
-import { formatarValor } from '@app/shared/utils/formatacao';
-import { formatarDuracao } from '@app/features/salao/agenda/agenda-utils';
+import { formatarDuracao, formatarValor } from '@app/shared/utils/formatacao';
 
 @Component({
   selector: 'app-agendamento-card',

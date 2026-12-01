@@ -41,8 +41,75 @@ ion-select {
   border-radius: 10px;
 }
 
+.campo-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.campo-inteiro {
+  grid-column: 1 / -1;
+}
+
 .campo-metade {
   grid-column: auto;
+}
+
+.campo-grupo-rotulo {
+  color: var(--fluy-color-title);
+  font-size: 12px;
+  font-weight: 600;
+  padding-left: 2px;
+}
+
+.duracao-seletores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.duracao-seletores ion-select {
+  grid-column: auto;
+}
+
+.sinal-percentual-linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sinal-percentual-linha ion-input {
+  flex: 1;
+}
+
+.sinal-equivalente {
+  color: var(--fluy-color-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.campo-sufixo {
+  color: var(--fluy-color-muted);
+  font-weight: 600;
+  font-size: 13px;
+  margin-left: 4px;
+}
+
+.campo-invalido {
+  border-color: var(--fluy-color-danger);
+}
+
+.campo-erro,
+.campo-apoio {
+  font-size: 12px;
+  padding-left: 4px;
+  line-height: 1.35;
+}
+
+.campo-apoio {
+  color: var(--fluy-color-muted);
 }
 
 .campo-imagem {
@@ -140,12 +207,27 @@ ion-select {
   font-size: var(--fluy-font-size-body);
 }
 
+.submit-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  padding: 0;
+}
+
 @media (max-width: 576px) {
   .formulario-procedimento {
     padding: 4px var(--fluy-space-4) var(--fluy-space-4);
   }
 
+  .campo-metade {
+    grid-column: 1 / -1;
+  }
+
   .formulario-actions {
+    display: flex;
     flex-direction: column-reverse;
   }
 

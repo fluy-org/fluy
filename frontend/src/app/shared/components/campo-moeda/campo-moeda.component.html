@@ -1,0 +1,27 @@
+<div class="campo-moeda">
+  <ion-input
+    [class.campo-moeda__input--invalido]="!!erro()"
+    [attr.aria-invalid]="!!erro()"
+    [value]="valorVisual()"
+    [label]="label()"
+    labelPlacement="stacked"
+    [placeholder]="placeholder()"
+    [disabled]="desabilitado()"
+    type="text"
+    inputmode="decimal"
+    (ionInput)="aoDigitar($event)"
+    (ionBlur)="aoSair()"
+  >
+    @if (prefixo()) {
+      <ion-text slot="start" class="campo-moeda__prefixo" aria-hidden="true">
+        {{ prefixo() }}
+      </ion-text>
+    }
+  </ion-input>
+
+  @if (erro(); as mensagemErro) {
+    <ion-note color="danger" role="alert" class="campo-moeda__erro">{{ mensagemErro }}</ion-note>
+  } @else if (textoApoio(); as apoio) {
+    <ion-note class="campo-moeda__apoio">{{ apoio }}</ion-note>
+  }
+</div>

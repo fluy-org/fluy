@@ -9,12 +9,15 @@ import type { AgendamentoDetalheResponseDto } from '@fluy/schema';
 import { IonBadge } from '@ionic/angular/standalone';
 import { HoraSalaoPipe } from '@app/shared/pipes/hora-salao.pipe';
 import { ESTILO_ESTADO_AGENDAMENTO } from '@app/shared/utils/estado-agendamento';
-import { formatarValor, formatarWhatsapp } from '@app/shared/utils/formatacao';
+import {
+  formatarDuracao,
+  formatarValor,
+  formatarWhatsapp,
+} from '@app/shared/utils/formatacao';
 import {
   extrairDataCivil,
   formatarDataPorExtenso,
 } from '@app/shared/utils/data-civil';
-import { formatarDuracao } from '@app/features/salao/agenda/agenda-utils';
 
 @Component({
   selector: 'app-detalhe-agendamento',

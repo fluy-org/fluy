@@ -3,19 +3,22 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
+  inject,
   input,
   OnDestroy,
   output,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { CampoMoedaComponent } from '@app/shared/components/campo-moeda/campo-moeda.component';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
-import { addIcons } from 'ionicons';
-import { imageOutline } from 'ionicons/icons';
+import { formatarValor } from '@app/shared/utils/formatacao';
 import type {
   CriarProcedimentoDto,
-  ProcedimentoResponseDto,
   PoliticaSinal,
+  ProcedimentoResponseDto,
   TipoSinal,
 } from '@fluy/schema';
 import { criarProcedimentoSchema } from '@fluy/schema';
@@ -23,16 +26,23 @@ import {
   IonButton,
   IonContent,
   IonHeader,
-  IonInput,
   IonIcon,
+  IonInput,
   IonList,
+  IonNote,
   IonSelect,
   IonSelectOption,
+  IonText,
   IonTextarea,
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { imageOutline } from 'ionicons/icons';
+import { startWith } from 'rxjs';
 
 const TAMANHO_MAXIMO_IMAGEM_BYTES = 5 * 1024 * 1024;
 const TIPOS_IMAGEM_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
+const HORAS_PADRAO = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const MINUTOS_PADRAO = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 
 @Component({
   selector: 'app-formulario-procedimento',
@@ -41,20 +51,25 @@ const TIPOS_IMAGEM_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CampoMoedaComponent,
     HeaderComponent,
-    IonIcon,
     IonButton,
     IonContent,
     IonHeader,
+    IonIcon,
     IonInput,
     IonList,
+    IonNote,
     IonSelect,
     IonSelectOption,
+    IonText,
     IonTextarea,
     ReactiveFormsModule,
   ],
 })
 export class FormularioProcedimentoComponent implements OnDestroy {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+
   // Quando recebe um procedimento, o mesmo formulario passa a operar em edicao.
   readonly procedimento = input<ProcedimentoResponseDto | null>(null);
   readonly salvando = input(false);
@@ -64,7 +79,9 @@ export class FormularioProcedimentoComponent implements OnDestroy {
   readonly cancelar = output<void>();
   readonly alterarImagem = output<File | null>();
   readonly solicitarRemocaoImagem = output<void>();
-  readonly erroValidacao = signal<string | null>(null);
+
+  readonly errosCampos = signal<Record<string, string>>({});
+  readonly tentouEnviar = signal(false);
   readonly erroImagem = signal<string | null>(null);
   readonly arquivoImagem = signal<File | null>(null);
   readonly urlPreviewImagem = signal<string | null>(null);
@@ -75,25 +92,86 @@ export class FormularioProcedimentoComponent implements OnDestroy {
     this.procedimento() ? 'Editar procedimento' : 'Novo procedimento',
   );
 
-  readonly formulario = new FormGroup(
-    {
-      nome: new FormControl('', { nonNullable: true }),
-      descricao: new FormControl('', { nonNullable: true }),
-      info_pre_procedimento: new FormControl('', { nonNullable: true }),
-      duracao_min: new FormControl<number | null>(null),
-      preco: new FormControl<number | null>(null),
-      tipo_sinal: new FormControl<TipoSinal>('fixo', { nonNullable: true }),
-      valor_sinal: new FormControl<number | null>(null),
-      politica_sinal: new FormControl<PoliticaSinal>('obrigatorio', {
-        nonNullable: true,
-      }),
-      periodo_manutencao_dias: new FormControl<number | null>(null),
-    },
-    { updateOn: 'blur' },
+  readonly formulario = new FormGroup({
+    nome: new FormControl('', { nonNullable: true }),
+    descricao: new FormControl('', { nonNullable: true }),
+    info_pre_procedimento: new FormControl('', { nonNullable: true }),
+    duracao_horas: new FormControl<number | null>(null),
+    duracao_minutos: new FormControl<number | null>(null),
+    preco: new FormControl<number | null>(null),
+    tipo_sinal: new FormControl<TipoSinal>('fixo', { nonNullable: true }),
+    valor_sinal: new FormControl<number | null>(null),
+    politica_sinal: new FormControl<PoliticaSinal>('obrigatorio', {
+      nonNullable: true,
+    }),
+    periodo_manutencao_dias: new FormControl<number | null>(null),
+  });
+
+  readonly tipoSinal = toSignal(
+    this.formulario.controls.tipo_sinal.valueChanges.pipe(
+      startWith(this.formulario.controls.tipo_sinal.value),
+    ),
+    { initialValue: this.formulario.controls.tipo_sinal.value },
   );
+
+  readonly precoAtual = toSignal(
+    this.formulario.controls.preco.valueChanges.pipe(
+      startWith(this.formulario.controls.preco.value),
+    ),
+    { initialValue: this.formulario.controls.preco.value },
+  );
+
+  readonly valorSinalAtual = toSignal(
+    this.formulario.controls.valor_sinal.valueChanges.pipe(
+      startWith(this.formulario.controls.valor_sinal.value),
+    ),
+    { initialValue: this.formulario.controls.valor_sinal.value },
+  );
+
+  readonly sinalDesabilitado = computed(() => this.precoAtual() === 0);
+
+  readonly equivalenteSinalTexto = computed(() => {
+    if (this.tipoSinal() !== 'percentual' || this.sinalDesabilitado()) {
+      return null;
+    }
+
+    const preco = this.precoAtual();
+    const percentual = Number(this.valorSinalAtual());
+
+    if (
+      preco === null ||
+      preco <= 0 ||
+      !Number.isInteger(percentual) ||
+      percentual < 1 ||
+      percentual > 100
+    ) {
+      return null;
+    }
+
+    return `= ${formatarValor((preco * percentual) / 100)}`;
+  });
+
+  readonly opcoesHoras = computed(() => {
+    const duracao = this.procedimento()?.duracao_min ?? 0;
+    const horasExistentes = Math.floor(duracao / 60);
+    if (horasExistentes <= 8) {
+      return HORAS_PADRAO;
+    }
+    return [...HORAS_PADRAO, horasExistentes];
+  });
+
+  readonly opcoesMinutos = computed(() => {
+    const duracao = this.procedimento()?.duracao_min ?? 0;
+    const minutosExistentes = duracao % 60;
+    if (MINUTOS_PADRAO.includes(minutosExistentes)) {
+      return MINUTOS_PADRAO;
+    }
+    return [...MINUTOS_PADRAO, minutosExistentes].sort((a, b) => a - b);
+  });
 
   constructor() {
     addIcons({ imageOutline });
+
     // Mantem o mesmo formulario preparado tanto para criacao quanto para edicao.
     effect(() => {
       const procedimento = this.procedimento();
@@ -101,10 +179,51 @@ export class FormularioProcedimentoComponent implements OnDestroy {
       this.preencherFormulario(procedimento);
       this.limparSelecaoImagem(procedimento?.imagem_url ?? null);
     });
+
+    // Desabilita e zera o sinal quando o procedimento e gratuito (preco = 0).
+    effect(() => {
+      const desabilitado = this.sinalDesabilitado();
+      const controleSinal = this.formulario.controls.valor_sinal;
+
+      if (desabilitado) {
+        if (controleSinal.value !== 0) {
+          controleSinal.setValue(0, { emitEvent: true });
+        }
+        if (controleSinal.enabled) {
+          controleSinal.disable({ emitEvent: false });
+        }
+      } else if (controleSinal.disabled) {
+        controleSinal.enable({ emitEvent: false });
+        if (
+          this.formulario.controls.tipo_sinal.value === 'percentual' &&
+          controleSinal.value === 0
+        ) {
+          controleSinal.setValue(null, { emitEvent: false });
+        }
+      }
+    });
+
+    this.formulario.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.tentouEnviar()) {
+        this.atualizarErrosCampos();
+      }
+    });
   }
 
   ngOnDestroy(): void {
     this.revogarUrlTemporaria();
+  }
+
+  aoTrocarTipoSinal(): void {
+    const controleSinal = this.formulario.controls.valor_sinal;
+    if (!this.sinalDesabilitado()) {
+      controleSinal.setValue(null, { emitEvent: true });
+    }
+    controleSinal.markAsTouched();
+    controleSinal.updateValueAndValidity();
+    if (this.tentouEnviar()) {
+      this.atualizarErrosCampos();
+    }
   }
 
   selecionarImagem(evento: Event): void {
@@ -124,7 +243,7 @@ export class FormularioProcedimentoComponent implements OnDestroy {
     }
 
     if (arquivo.size > TAMANHO_MAXIMO_IMAGEM_BYTES) {
-      this.erroImagem.set('A imagem deve ter no maximo 5 MiB.');
+      this.erroImagem.set('A imagem deve ter no máximo 5 MB.');
       inputArquivo.value = '';
       return;
     }
@@ -153,19 +272,22 @@ export class FormularioProcedimentoComponent implements OnDestroy {
       return;
     }
 
+    this.tentouEnviar.set(true);
     this.formulario.markAllAsTouched();
-    this.erroValidacao.set(null);
 
-    // O schema compartilhado garante que o frontend envie o contrato da API.
     const resultado = criarProcedimentoSchema.safeParse(this.dadosFormulario());
 
     if (!resultado.success) {
-      this.erroValidacao.set(
-        resultado.error.issues[0]?.message ?? 'Revise os dados informados.',
-      );
+      const mapa = this.mapearErros(resultado.error.issues);
+      this.errosCampos.set(mapa);
+      const primeiroCampo = Object.keys(mapa)[0];
+      if (primeiroCampo) {
+        this.rolarParaCampo(primeiroCampo);
+      }
       return;
     }
 
+    this.errosCampos.set({});
     this.salvar.emit(resultado.data);
   }
 
@@ -174,21 +296,59 @@ export class FormularioProcedimentoComponent implements OnDestroy {
       return;
     }
 
-    this.erroValidacao.set(null);
+    this.tentouEnviar.set(false);
+    this.errosCampos.set({});
     this.cancelar.emit();
+  }
+
+  private atualizarErrosCampos(): void {
+    const resultado = criarProcedimentoSchema.safeParse(this.dadosFormulario());
+    if (resultado.success) {
+      this.errosCampos.set({});
+      return;
+    }
+    this.errosCampos.set(this.mapearErros(resultado.error.issues));
+  }
+
+  private mapearErros(
+    issues: ReadonlyArray<{ path: PropertyKey[]; message: string }>,
+  ): Record<string, string> {
+    const mapa: Record<string, string> = {};
+    for (const issue of issues) {
+      const campo = String(issue.path[0] ?? '');
+      if (campo && !mapa[campo]) {
+        mapa[campo] = issue.message;
+      }
+    }
+    return mapa;
+  }
+
+  private rolarParaCampo(campo: string): void {
+    const alvo = this.elementRef.nativeElement.querySelector(
+      `[data-campo="${campo}"]`,
+    );
+    alvo?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   private preencherFormulario(
     procedimento: ProcedimentoResponseDto | null,
   ): void {
-    this.erroValidacao.set(null);
+    this.tentouEnviar.set(false);
+    this.errosCampos.set({});
+
+    const duracaoHoras = procedimento
+      ? Math.floor(procedimento.duracao_min / 60)
+      : null;
+    const duracaoMinutos = procedimento ? procedimento.duracao_min % 60 : null;
+
     this.formulario.reset(
       procedimento
         ? {
             nome: procedimento.nome,
             descricao: procedimento.descricao ?? '',
             info_pre_procedimento: procedimento.info_pre_procedimento ?? '',
-            duracao_min: procedimento.duracao_min,
+            duracao_horas: duracaoHoras,
+            duracao_minutos: duracaoMinutos,
             preco: procedimento.preco,
             tipo_sinal: procedimento.tipo_sinal,
             valor_sinal: procedimento.valor_sinal,
@@ -199,7 +359,8 @@ export class FormularioProcedimentoComponent implements OnDestroy {
             nome: '',
             descricao: '',
             info_pre_procedimento: '',
-            duracao_min: null,
+            duracao_horas: null,
+            duracao_minutos: null,
             preco: null,
             tipo_sinal: 'fixo',
             valor_sinal: null,
@@ -227,11 +388,34 @@ export class FormularioProcedimentoComponent implements OnDestroy {
 
   private dadosFormulario(): unknown {
     const dados = this.formulario.getRawValue();
+    const temDuracao =
+      dados.duracao_horas !== null || dados.duracao_minutos !== null;
+    const duracaoMin = temDuracao
+      ? (dados.duracao_horas ?? 0) * 60 + (dados.duracao_minutos ?? 0)
+      : null;
+
+    const valorSinalBruto = dados.valor_sinal as number | string | null;
+    const valorSinalNormalizado =
+      valorSinalBruto === null || valorSinalBruto === ''
+        ? null
+        : Number(valorSinalBruto);
+
+    const periodoBruto = dados.periodo_manutencao_dias as number | string | null;
+    const periodoNormalizado =
+      periodoBruto === null || periodoBruto === ''
+        ? undefined
+        : Number(periodoBruto);
 
     return {
-      ...dados,
-      // Campo vazio vira undefined porque a manutencao e opcional na API.
-      periodo_manutencao_dias: dados.periodo_manutencao_dias ?? undefined,
+      nome: dados.nome,
+      descricao: dados.descricao,
+      info_pre_procedimento: dados.info_pre_procedimento,
+      duracao_min: duracaoMin,
+      preco: dados.preco,
+      tipo_sinal: dados.tipo_sinal,
+      valor_sinal: dados.preco === 0 ? 0 : valorSinalNormalizado,
+      politica_sinal: dados.politica_sinal,
+      periodo_manutencao_dias: periodoNormalizado,
     };
   }
 }

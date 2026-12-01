@@ -25,7 +25,7 @@ import {
   IonText,
 } from '@ionic/angular/standalone';
 import { ESTILO_ESTADO_AGENDAMENTO } from '@app/shared/utils/estado-agendamento';
-import { formatarValor } from '@app/shared/utils/formatacao';
+import { formatarDuracao, formatarValor } from '@app/shared/utils/formatacao';
 import { HoraSalaoPipe } from '@app/shared/pipes/hora-salao.pipe';
 import type { ReferenciaAgendamentoVisual } from '@app/features/pagina-cliente/contracts';
 import {
@@ -206,12 +206,7 @@ export class MeusAgendamentosComponent implements OnDestroy {
   }
 
   formatarDuracao(duracaoMin: number): string {
-    const horas = Math.floor(duracaoMin / 60);
-    const minutos = duracaoMin % 60;
-
-    if (horas === 0) return `${minutos} min`;
-    if (minutos === 0) return `${horas}h`;
-    return `${horas}h ${minutos}min`;
+    return formatarDuracao(duracaoMin);
   }
 
   formatarPreco(valor: number): string {

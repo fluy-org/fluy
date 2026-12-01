@@ -6,6 +6,7 @@ import {
   output,
 } from '@angular/core';
 import type { ProcedimentoPublicoResponseDto } from '@fluy/schema';
+import { formatarDuracao, formatarValor } from '@app/shared/utils/formatacao';
 import {
   IonButton,
   IonCard,
@@ -60,19 +61,10 @@ export class CatalogoProcedimentosComponent {
   });
 
   formatarPreco(preco: number): string {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    }).format(preco);
+    return formatarValor(preco);
   }
 
   formatarDuracao(duracaoMin: number): string {
-    const horas = Math.floor(duracaoMin / 60);
-    const minutos = duracaoMin % 60;
-
-    if (horas === 0) return `${minutos} min`;
-    if (minutos === 0) return `${horas}h`;
-
-    return `${horas}h ${minutos}min`;
+    return formatarDuracao(duracaoMin);
   }
 }

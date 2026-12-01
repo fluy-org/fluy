@@ -1,13 +1,27 @@
 import { NavegacaoPainelComponent } from '@app/shared/components/navegacao-painel/navegacao-painel.component';
 import { addIcons } from 'ionicons';
 import { cutOutline, ellipsisVertical, addOutline } from 'ionicons/icons';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ApiError } from '@app/core/errors/api-error';
+import { FormularioProcedimentoComponent } from '@app/features/salao/procedimentos/components/formulario-procedimento/formulario-procedimento.component';
+import { ProcedimentosService } from '@app/features/salao/procedimentos/services/procedimentos.service';
+import { HeaderComponent } from '@app/shared/components/header/header.component';
+import { ToastService } from '@app/shared/services/toast.service';
+import { formatarDuracao, formatarValor } from '@app/shared/utils/formatacao';
 import type {
   CriarProcedimentoDto,
   ProcedimentoResponseDto,
 } from '@fluy/schema';
 import {
+  AlertController,
   IonBadge,
   IonButton,
   IonCard,
@@ -25,16 +39,13 @@ import {
   IonSpinner,
   IonText,
 } from '@ionic/angular/standalone';
-import { ApiError } from '../../../../../core/errors/api-error';
-import { HeaderComponent } from '../../../../../shared/components/header/header.component';
-import { FormularioProcedimentoComponent } from '../../components/formulario-procedimento/formulario-procedimento.component';
-import { ProcedimentosService } from '../../services/procedimentos.service';
 
 @Component({
   selector: 'app-procedimentos',
   templateUrl: './procedimentos.page.html',
   styleUrls: ['./procedimentos.page.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NavegacaoPainelComponent,
     HeaderComponent,
@@ -64,6 +75,11 @@ export class ProcedimentosPage implements OnInit {
   private procedimentosService = inject(ProcedimentosService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private alertController = inject(AlertController);
+  private toastService = inject(ToastService);
+
+  readonly formatarDuracao = formatarDuracao;
+  readonly formatarValor = formatarValor;
 
   readonly procedimentos = this.procedimentosService.procedimentos;
   readonly carregando = signal(true);
@@ -75,6 +91,7 @@ export class ProcedimentosPage implements OnInit {
   readonly salvandoFormulario = signal(false);
   readonly erroFormulario = signal<string | null>(null);
   readonly procedimentoAlterandoStatusId = signal<string | null>(null);
+  private confirmandoAlteracaoStatus = false;
   readonly erroAcao = signal<string | null>(null);
   readonly termoPesquisa = signal('');
   readonly filtroStatus = signal<'todos' | 'ativos' | 'inativos'>('todos');
@@ -199,10 +216,6 @@ export class ProcedimentosPage implements OnInit {
       const imagem = this.imagemSelecionada();
       let dadosComImagem: CriarProcedimentoDto = dados;
 
-      if (procedimento && this.removerImagemAoSalvar()) {
-        await this.procedimentosService.removerImagem(procedimento.id);
-      }
-
       if (imagem) {
         // Primeiro envia o binario; depois vincula o arquivo ao procedimento.
         const arquivo = await this.procedimentosService.enviarImagem(imagem);
@@ -217,6 +230,9 @@ export class ProcedimentosPage implements OnInit {
           procedimento.id,
           dadosComImagem,
         );
+        if (this.removerImagemAoSalvar()) {
+          await this.procedimentosService.removerImagem(procedimento.id);
+        }
       } else {
         await this.procedimentosService.setEntidade(dadosComImagem);
       }
@@ -224,6 +240,7 @@ export class ProcedimentosPage implements OnInit {
       this.imagemSelecionada.set(null);
       this.removerImagemAoSalvar.set(false);
       this.formularioAberto.set(false);
+      await this.toastService.sucesso('Procedimento salvo');
     } catch (error) {
       if (!(error instanceof ApiError)) {
         throw error;
@@ -236,10 +253,44 @@ export class ProcedimentosPage implements OnInit {
   }
 
   async alterarStatus(procedimento: ProcedimentoResponseDto): Promise<void> {
-    if (this.procedimentoAlterandoStatusId()) {
+    if (
+      this.procedimentoAlterandoStatusId() ||
+      this.confirmandoAlteracaoStatus
+    ) {
       return;
     }
 
+    if (procedimento.ativo) {
+      this.confirmandoAlteracaoStatus = true;
+      try {
+        const alerta = await this.alertController.create({
+          header: 'Desativar procedimento?',
+          message: 'Ele deixará de aparecer na sua página de agendamento.',
+          buttons: [
+            { text: 'Cancelar', role: 'cancel' },
+            {
+              text: 'Desativar',
+              role: 'destructive',
+              handler: () => {
+                void this.executarAlteracaoStatus(procedimento);
+              },
+            },
+          ],
+        });
+        await alerta.present();
+        await alerta.onDidDismiss();
+      } finally {
+        this.confirmandoAlteracaoStatus = false;
+      }
+      return;
+    }
+
+    await this.executarAlteracaoStatus(procedimento);
+  }
+
+  private async executarAlteracaoStatus(
+    procedimento: ProcedimentoResponseDto,
+  ): Promise<void> {
     this.procedimentoAlterandoStatusId.set(procedimento.id);
     this.erroAcao.set(null);
 
@@ -247,10 +298,12 @@ export class ProcedimentosPage implements OnInit {
       if (procedimento.ativo) {
         // DELETE representa inativacao no dominio; o registro nao e removido.
         await this.procedimentosService.deleteEntidade(procedimento.id);
+        await this.toastService.sucesso('Procedimento desativado');
       } else {
         await this.procedimentosService.updateEntidade(procedimento.id, {
           ativo: true,
         });
+        await this.toastService.sucesso('Procedimento reativado');
       }
     } catch (error) {
       if (!(error instanceof ApiError)) {

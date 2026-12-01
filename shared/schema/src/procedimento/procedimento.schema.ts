@@ -8,36 +8,37 @@ const MENSAGEM_VALOR_INVALIDO = "Informe um valor com até duas casas decimais."
 const LIMITE_INTEIRO_POSTGRES = 2_147_483_647;
 
 const textoObrigatorioSchema = z
-  .string()
+  .string({ error: MENSAGEM_NOME_INVALIDO })
   .refine((valor) => valor.trim().length > 0, MENSAGEM_NOME_INVALIDO);
 
-const valorMonetarioSchema = z
-  .number()
-  .nonnegative("Informe um valor maior ou igual a zero.")
-  .refine(
-    (valor) => valor === Number(valor.toFixed(2)),
-    MENSAGEM_VALOR_INVALIDO,
-  );
+const criarValorMonetarioSchema = (mensagemObrigatorio: string) =>
+  z
+    .number({ error: mensagemObrigatorio })
+    .nonnegative("Informe um valor maior ou igual a zero.")
+    .refine(
+      (valor) => valor === Number(valor.toFixed(2)),
+      MENSAGEM_VALOR_INVALIDO,
+    );
 
 const camposCriarProcedimento = {
   nome: textoObrigatorioSchema.max(200, MENSAGEM_NOME_INVALIDO),
   descricao: z.string().optional(),
   info_pre_procedimento: z.string().optional(),
   duracao_min: z
-    .number()
+    .number({ error: "Informe a duração do procedimento." })
     .int("Informe a duração em minutos inteiros.")
     .positive("Informe uma duração maior que zero.")
     .max(
       LIMITE_INTEIRO_POSTGRES,
       "Informe uma duração dentro do limite aceito.",
     ),
-  preco: valorMonetarioSchema,
+  preco: criarValorMonetarioSchema("Informe o preço do procedimento."),
   tipo_sinal: z.enum(TIPO_SINAL),
-  valor_sinal: valorMonetarioSchema,
+  valor_sinal: criarValorMonetarioSchema("Informe o valor do sinal."),
   politica_sinal: z.enum(POLITICA_SINAL).default("obrigatorio"),
   imagem: imagemProcedimentoInputSchema.optional(),
   periodo_manutencao_dias: z
-    .number()
+    .number({ error: "Informe o período de manutenção em dias." })
     .int("Informe o período em dias inteiros.")
     .positive("Informe um período maior que zero.")
     .max(
@@ -59,7 +60,7 @@ export const atualizarProcedimentoSchema = z
     descricao: z.string().nullable().optional(),
     info_pre_procedimento: z.string().nullable().optional(),
     periodo_manutencao_dias: z
-      .number()
+      .number({ error: "Informe o período de manutenção em dias." })
       .int("Informe o período em dias inteiros.")
       .positive("Informe um período maior que zero.")
       .max(
@@ -73,6 +74,22 @@ export const atualizarProcedimentoSchema = z
   .partial()
   .refine((dados) => Object.keys(dados).length > 0, {
     message: "Informe ao menos um campo para atualizar o procedimento.",
+  })
+  .superRefine((dados, contexto) => {
+    if (
+      dados.tipo_sinal !== undefined &&
+      dados.valor_sinal !== undefined &&
+      dados.preco !== undefined
+    ) {
+      validarSinal(
+        {
+          tipo_sinal: dados.tipo_sinal,
+          valor_sinal: dados.valor_sinal,
+          preco: dados.preco,
+        },
+        contexto,
+      );
+    }
   })
   .meta({ id: "AtualizarProcedimento" });
 
@@ -110,15 +127,29 @@ export const procedimentoPublicoResponseSchema = z
   .meta({ id: "ProcedimentoPublicoResponse" });
 
 function validarSinal(
-  dados: z.infer<typeof dadosCriarProcedimentoSchema>,
+  dados: Pick<
+    z.infer<typeof dadosCriarProcedimentoSchema>,
+    "tipo_sinal" | "valor_sinal" | "preco"
+  >,
   contexto: z.RefinementCtx,
 ) {
-  if (dados.tipo_sinal === "percentual" && dados.valor_sinal > 100) {
-    contexto.addIssue({
-      code: "custom",
-      path: ["valor_sinal"],
-      message: "O sinal percentual deve ser de no máximo 100%.",
-    });
+  if (dados.tipo_sinal === "percentual") {
+    if (dados.valor_sinal > 100) {
+      contexto.addIssue({
+        code: "custom",
+        path: ["valor_sinal"],
+        message: "O sinal percentual deve ser de no máximo 100%.",
+      });
+    } else if (
+      dados.preco > 0 &&
+      (!Number.isInteger(dados.valor_sinal) || dados.valor_sinal < 1)
+    ) {
+      contexto.addIssue({
+        code: "custom",
+        path: ["valor_sinal"],
+        message: "Informe um percentual inteiro de 1 a 100.",
+      });
+    }
   }
 
   if (
