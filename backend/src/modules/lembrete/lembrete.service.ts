@@ -141,6 +141,30 @@ export class LembreteService {
     return { ...lembreteConcluido, cliente: lembreteAtivo.cliente };
   }
 
+  async reabrir({
+    id,
+    salaoId,
+  }: BuscarLembreteInput): Promise<LembreteComClientePersistido> {
+    const lembreteEncontrado = await this.buscarPorId({ id, salaoId });
+
+    if (lembreteEncontrado.status === 'ativo') {
+      throw new ConflictException('Este lembrete já está ativo.');
+    }
+
+    const lembreteReaberto = await this.lembreteRepository.reabrir({
+      id,
+      salaoId,
+    });
+
+    if (!lembreteReaberto) {
+      throw new ConflictException('Este lembrete já está ativo.');
+    }
+
+    await this.lembreteNotificacaoService.processarVencidosDoSalao(salaoId);
+
+    return { ...lembreteReaberto, cliente: lembreteEncontrado.cliente };
+  }
+
   async remover({ id, salaoId }: BuscarLembreteInput): Promise<void> {
     await this.buscarPorId({ id, salaoId });
     await this.lembreteRepository.remover({ id, salaoId });

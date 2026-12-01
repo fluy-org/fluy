@@ -6,6 +6,7 @@ import {
   type ExceptionFilter,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { clienteDuplicadoSchema, type ClienteDuplicadoDto } from '@fluy/schema';
 import { PinoLogger } from 'nestjs-pino';
 import { ZodValidationException } from 'nestjs-zod';
 
@@ -15,6 +16,7 @@ export interface ErrorResponseBody {
   messages: string[];
   codigo?: string;
   sugestoes?: string[];
+  cliente?: ClienteDuplicadoDto;
   requestId?: string;
 }
 
@@ -32,7 +34,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
 
-    const { statusCode, error, messages, codigo, sugestoes } =
+    const { statusCode, error, messages, codigo, sugestoes, cliente } =
       this.buildErrorPayload(exception);
 
     // Respostas 4xx são esperadas (validação, autenticação, recurso ausente)
@@ -59,6 +61,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     };
     if (codigo) body.codigo = codigo;
     if (sugestoes) body.sugestoes = sugestoes;
+    if (cliente) body.cliente = cliente;
     const requestId = this.extractRequestId(request);
     if (requestId) {
       body.requestId = requestId;
@@ -80,6 +83,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     messages: string[];
     codigo?: string;
     sugestoes?: string[];
+    cliente?: ClienteDuplicadoDto;
   } {
     if (exception instanceof ZodValidationException) {
       return this.buildZodPayload(exception);
@@ -127,6 +131,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     messages: string[];
     codigo?: string;
     sugestoes?: string[];
+    cliente?: ClienteDuplicadoDto;
   } {
     const statusCode = exception.getStatus();
     const responseData = exception.getResponse();
@@ -142,6 +147,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         error?: unknown;
         codigo?: unknown;
         sugestoes?: unknown;
+        cliente?: unknown;
       };
 
       if (Array.isArray(data.message)) {
@@ -154,6 +160,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
         error = data.error;
       }
 
+      const cliente = this.extrairClienteErro(data.cliente);
+
       return {
         statusCode,
         error,
@@ -164,10 +172,18 @@ export class AllExceptionsFilter implements ExceptionFilter {
               (sugestao): sugestao is string => typeof sugestao === 'string',
             )
           : undefined,
+        ...(cliente ? { cliente } : {}),
       };
     }
 
     return { statusCode, error, messages };
+  }
+
+  private extrairClienteErro(
+    valor: unknown,
+  ): ClienteDuplicadoDto | undefined {
+    const resultado = clienteDuplicadoSchema.safeParse(valor);
+    return resultado.success ? resultado.data : undefined;
   }
 
   private errorNameFromStatus(status: number): string {

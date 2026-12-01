@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Média |
 | **Área** | Painel do salão · Clientes · Ficha da cliente · Lembretes |
 | **Origem** | Teste manual do dono (cadastro de clientes) + auditoria |
@@ -164,13 +164,13 @@ Os demais estão abaixo.
 
 ## Critérios de conclusão
 
-- [ ] Digitar na busca não faz a lista sumir.
-- [ ] Erro em "carregar mais" não apaga a lista.
-- [ ] Criar uma cliente abre a ficha dela com aviso de sucesso.
-- [ ] Tentar cadastrar um WhatsApp já existente oferece "Abrir ficha" ou "Reativar".
-- [ ] A ficha usa o cabeçalho padrão com o nome da cliente.
-- [ ] O WhatsApp da ficha abre a conversa.
-- [ ] O histórico carrega com "Ver mais".
-- [ ] Nenhum texto da área usa "No-shows" ou mistura gênero.
-- [ ] Os lembretes têm atalhos de data e mensagem amigável.
-- [ ] Concluir um lembrete pode ser desfeito.
+- [x] Digitar na busca não faz a lista sumir.
+- [x] Erro em "carregar mais" não apaga a lista.
+- [x] Criar uma cliente abre a ficha dela com aviso de sucesso.
+- [x] Tentar cadastrar um WhatsApp já existente oferece "Abrir ficha" ou "Reativar".
+- [x] A ficha usa o cabeçalho padrão com o nome da cliente.
+- [x] O WhatsApp da ficha abre a conversa.
+- [x] O histórico carrega com "Ver mais".
+- [x] Nenhum texto da área usa "No-shows" ou mistura gênero.
+- [x] Os lembretes têm atalhos de data e mensagem amigável.
+- [x] Concluir um lembrete pode ser desfeito.

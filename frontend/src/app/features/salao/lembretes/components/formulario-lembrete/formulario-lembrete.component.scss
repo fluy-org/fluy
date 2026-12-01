@@ -27,6 +27,16 @@ ion-input {
   font-size: var(--fluy-font-size-small);
 }
 
+.atalhos-data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fluy-space-2);
+}
+
+.atalhos-data ion-chip {
+  margin: 0;
+}
+
 .acoes-formulario {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

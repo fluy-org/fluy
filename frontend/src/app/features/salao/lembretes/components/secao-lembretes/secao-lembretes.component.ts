@@ -21,6 +21,7 @@ import { ItemLembreteComponent } from '@app/features/salao/lembretes/components/
 import { LembretesService } from '@app/features/salao/lembretes/services/lembretes.service';
 import type { EscopoAnotacao } from '@app/shared/contracts';
 import { VerMaisComponent } from '@app/shared/components/ver-mais/ver-mais.component';
+import { ToastService } from '@app/shared/services/toast.service';
 import { extrairDataCivil } from '@app/shared/utils/data-civil';
 
 // Bloco embutível (exceção registrada no CLAUDE.md do frontend): a ficha e o
@@ -44,6 +45,7 @@ import { extrairDataCivil } from '@app/shared/utils/data-civil';
 export class SecaoLembretesComponent {
   private readonly lembretesService = inject(LembretesService);
   private readonly alertController = inject(AlertController);
+  private readonly toastService = inject(ToastService);
 
   readonly clienteId = input.required<string>();
   // Presente no detalhe do agendamento: restringe a lista a ele.
@@ -113,11 +115,27 @@ export class SecaoLembretesComponent {
 
     try {
       await this.lembretesService.concluir(id);
+      void this.toastService.sucessoComDesfazer({
+        mensagem: 'Lembrete concluído',
+        aoDesfazer: () => this.desfazerConclusao(id),
+      });
     } catch (error) {
       this.tratarErro({
         error,
         mensagemOffline: 'Sem conexão. O lembrete não foi concluído.',
       });
+    }
+  }
+
+  private async desfazerConclusao(id: string): Promise<void> {
+    try {
+      await this.lembretesService.reabrir(id);
+    } catch (error) {
+      const mensagem =
+        error instanceof ApiError && error.status !== 0
+          ? error.message
+          : 'Não foi possível reabrir o lembrete.';
+      void this.toastService.erro(mensagem);
     }
   }
 

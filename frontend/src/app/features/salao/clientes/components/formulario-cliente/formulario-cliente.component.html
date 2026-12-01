@@ -2,14 +2,14 @@
   <app-header [titulo]="titulo()" [fechavel]="true" (fechar)="cancelarFormulario()"></app-header>
 </ion-header>
 
-<ion-content class="fluy-page-safe fluy-formulario ion-padding">
+<ion-content class="fluy-page-safe ion-padding">
   <form [formGroup]="formulario" (ngSubmit)="enviarFormulario()">
     <ion-input
       formControlName="nome"
       label="Nome"
       labelPlacement="stacked"
       maxlength="200"
-      placeholder="Nome do cliente"
+      placeholder="Nome da cliente"
     ></ion-input>
 
     <app-campo-whatsapp formControlName="whatsapp"></app-campo-whatsapp>
@@ -19,7 +19,7 @@
       label="Observações"
       labelPlacement="stacked"
       autoGrow="true"
-      placeholder="Informações relevantes sobre o cliente"
+      placeholder="Informações relevantes sobre a cliente"
     ></ion-textarea>
 
     @if (erroValidacao()) {
@@ -28,6 +28,37 @@
 
     @if (erroExterno()) {
       <ion-text class="mensagem-erro" color="danger">{{ erroExterno() }}</ion-text>
+    }
+
+    @if (clienteDuplicado(); as duplicada) {
+      <div class="aviso-duplicada">
+        <ion-text color="warning">
+          <p class="aviso-duplicada__texto">
+            Esta cliente já está cadastrada{{ duplicada.status === 'inativa' ? ' (inativa)' : '' }}.
+          </p>
+        </ion-text>
+        <div class="aviso-duplicada__acoes">
+          <ion-button
+            type="button"
+            size="small"
+            fill="outline"
+            [disabled]="salvando()"
+            (click)="abrirDuplicada.emit(duplicada.id)"
+          >
+            Abrir ficha
+          </ion-button>
+          @if (duplicada.status === 'inativa') {
+            <ion-button
+              type="button"
+              size="small"
+              [disabled]="salvando()"
+              (click)="reativarDuplicada.emit(duplicada.id)"
+            >
+              Reativar
+            </ion-button>
+          }
+        </div>
+      </div>
     }
 
     <div class="acoes-formulario">

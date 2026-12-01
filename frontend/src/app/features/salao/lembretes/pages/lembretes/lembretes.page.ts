@@ -36,6 +36,7 @@ import { FormularioLembreteComponent } from '@app/features/salao/lembretes/compo
 import { ItemLembreteComponent } from '@app/features/salao/lembretes/components/item-lembrete/item-lembrete.component';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { NavegacaoPainelComponent } from '@app/shared/components/navegacao-painel/navegacao-painel.component';
+import { ToastService } from '@app/shared/services/toast.service';
 import { extrairDataCivil } from '@app/shared/utils/data-civil';
 
 @Component({
@@ -66,6 +67,7 @@ export class LembretesPage implements OnInit {
   private readonly lembretesService = inject(LembretesService);
   private readonly alertController = inject(AlertController);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   readonly periodos = PERIODO_LEMBRETE;
   readonly origens = ORIGEM_LEMBRETE;
@@ -74,6 +76,7 @@ export class LembretesPage implements OnInit {
 
   readonly lembretes = this.lembretesService.lembretes;
   readonly proximoCursor = this.lembretesService.proximoCursor;
+  readonly fusoHorario = this.lembretesService.fusoHorario;
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly erroAcao = signal<string | null>(null);
@@ -157,11 +160,27 @@ export class LembretesPage implements OnInit {
 
     try {
       await this.lembretesService.concluir(id);
+      void this.toastService.sucessoComDesfazer({
+        mensagem: 'Lembrete concluído',
+        aoDesfazer: () => this.desfazerConclusao(id),
+      });
     } catch (error) {
       this.tratarErroAcao({
         error,
         mensagemPadrao: 'Não foi possível concluir o lembrete.',
       });
+    }
+  }
+
+  private async desfazerConclusao(id: string): Promise<void> {
+    try {
+      await this.lembretesService.reabrir(id);
+    } catch (error) {
+      const mensagem =
+        error instanceof ApiError && error.status !== 0
+          ? error.message
+          : 'Não foi possível reabrir o lembrete.';
+      void this.toastService.erro(mensagem);
     }
   }
 

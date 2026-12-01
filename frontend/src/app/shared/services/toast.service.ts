@@ -17,6 +17,31 @@ export class ToastService {
     await this.exibir({ mensagem, color: 'primary' });
   }
 
+  async sucessoComDesfazer({
+    mensagem,
+    aoDesfazer,
+  }: {
+    mensagem: string;
+    aoDesfazer: () => void | Promise<void>;
+  }): Promise<void> {
+    const toast = await this.toastController.create({
+      message: mensagem,
+      duration: 5000,
+      position: 'top',
+      color: 'success',
+      buttons: [
+        {
+          text: 'Desfazer',
+          handler: () => {
+            void aoDesfazer();
+          },
+        },
+      ],
+    });
+
+    await toast.present();
+  }
+
   private async exibir({
     mensagem,
     color,

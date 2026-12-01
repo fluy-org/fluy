@@ -139,17 +139,40 @@ export class ClienteService {
         try {
             return await this.clienteRepository.criar(input);
         } catch (error) {
-            this.rethrowWhatsappConflict(error);
+            return await this.rethrowWhatsappConflict(error, {
+                salaoId: input.salaoId,
+                whatsapp: input.dados.whatsapp,
+            });
         }
     }
 
-    private rethrowWhatsappConflict(error: unknown): never {
+    private async rethrowWhatsappConflict(
+        error: unknown,
+        escopo: { salaoId: string; whatsapp?: string },
+    ): Promise<never> {
         if (
             ehConflitoUnicidade({ error, constraint: 'cliente_salao_whatsapp_uq' })
         ) {
-            throw new ConflictException(
-                'Já existe um cliente com este WhatsApp.',
-            );
+            const existente = escopo.whatsapp
+                ? await this.clienteRepository.buscarPorWhatsapp({
+                      salaoId: escopo.salaoId,
+                      whatsapp: escopo.whatsapp,
+                  })
+                : undefined;
+
+            throw new ConflictException({
+                message: 'Já existe uma cliente com este WhatsApp.',
+                ...(existente
+                    ? {
+                          cliente: {
+                              id: existente.id,
+                              status: existente.removido_em
+                                  ? 'inativa'
+                                  : 'ativa',
+                          },
+                      }
+                    : {}),
+            });
         }
 
         throw error;
@@ -161,7 +184,10 @@ export class ClienteService {
         try {
             clienteAtualizado = await this.clienteRepository.atualizar(input);
         } catch (error) {
-            this.rethrowWhatsappConflict(error);
+            return await this.rethrowWhatsappConflict(error, {
+                salaoId: input.salaoId,
+                whatsapp: input.dados.whatsapp,
+            });
         }
 
         if (!clienteAtualizado) {

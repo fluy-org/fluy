@@ -178,6 +178,25 @@ export class LembreteRepository {
     return lembretesConcluidos[0];
   }
 
+  async reabrir({
+    id,
+    salaoId,
+  }: BuscarLembreteInput): Promise<LembretePersistido | undefined> {
+    const lembretesReabertos = await this.database
+      .update(lembrete)
+      .set({ status: 'ativo', concluido_em: null })
+      .where(
+        and(
+          eq(lembrete.id, id),
+          eq(lembrete.status, 'concluido'),
+          this.pertenceACliente({ salaoId }),
+        ),
+      )
+      .returning();
+
+    return lembretesReabertos[0];
+  }
+
   async remover({ id, salaoId }: BuscarLembreteInput): Promise<void> {
     await this.database
       .delete(lembrete)

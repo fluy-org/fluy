@@ -11,6 +11,7 @@ import {
   IonInfiniteScroll,
   IonInfiniteScrollContent,
   IonModal,
+  IonProgressBar,
   IonSearchbar,
   IonSelect,
   IonSelectOption,
@@ -21,6 +22,7 @@ import {
   ORDENACAO_CLIENTE,
   SEGMENTO_CLIENTE,
   STATUS_FILTRO_CLIENTE,
+  type ClienteDuplicadoDto,
   type CriarClienteDto,
 } from '@fluy/schema';
 import { ApiError } from '@app/core/errors/api-error';
@@ -30,6 +32,7 @@ import {
   ROTULO_SEGMENTO_CLIENTE,
   ROTULO_STATUS_FILTRO_CLIENTE,
 } from '@app/features/salao/clientes/clientes-data';
+import { extrairClienteDuplicado } from '@app/features/salao/clientes/clientes-utils';
 import { FormularioClienteComponent } from '@app/features/salao/clientes/components/formulario-cliente/formulario-cliente.component';
 import { ResumoClienteComponent } from '@app/features/salao/clientes/components/resumo-cliente/resumo-cliente.component';
 import type {
@@ -38,6 +41,7 @@ import type {
 } from '@app/features/salao/clientes/contracts';
 import { ClientesService } from '@app/features/salao/clientes/services/clientes.service';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
+import { ToastService } from '@app/shared/services/toast.service';
 
 @Component({
   selector: 'app-clientes',
@@ -56,6 +60,7 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
     IonInfiniteScroll,
     IonInfiniteScrollContent,
     IonModal,
+    IonProgressBar,
     IonSearchbar,
     IonSelect,
     IonSelectOption,
@@ -67,6 +72,9 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
 export class ClientesPage implements OnInit {
   private readonly clientesService = inject(ClientesService);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
+  private requisicaoAtual = 0;
+  private carregouUmaVez = false;
 
   readonly statusFiltro = STATUS_FILTRO_CLIENTE;
   readonly segmentos = SEGMENTO_CLIENTE;
@@ -78,7 +86,8 @@ export class ClientesPage implements OnInit {
   readonly clientes = this.clientesService.clientes;
   readonly proximoCursor = this.clientesService.proximoCursor;
   readonly fusoHorario = this.clientesService.fusoHorario;
-  readonly carregando = signal(true);
+  readonly carregandoInicial = signal(true);
+  readonly atualizando = signal(false);
   readonly erro = signal<string | null>(null);
   readonly filtros = signal<FiltrosListaClientes>(
     FILTROS_PADRAO_LISTA_CLIENTES,
@@ -86,9 +95,10 @@ export class ClientesPage implements OnInit {
   readonly formularioAberto = signal(false);
   readonly salvandoCliente = signal(false);
   readonly erroFormulario = signal<string | null>(null);
+  readonly clienteDuplicado = signal<ClienteDuplicadoDto | null>(null);
 
   readonly estadoPagina = computed<EstadoPaginaClientes>(() => {
-    if (this.carregando()) {
+    if (this.carregandoInicial()) {
       return 'carregando';
     }
 
@@ -130,7 +140,7 @@ export class ClientesPage implements OnInit {
         throw error;
       }
 
-      this.erro.set(error.message);
+      void this.toastService.erro(error.message);
     } finally {
       await evento.target.complete();
     }
@@ -142,6 +152,7 @@ export class ClientesPage implements OnInit {
 
   abrirFormulario(): void {
     this.erroFormulario.set(null);
+    this.clienteDuplicado.set(null);
     this.formularioAberto.set(true);
   }
 
@@ -152,21 +163,60 @@ export class ClientesPage implements OnInit {
 
     this.formularioAberto.set(false);
     this.erroFormulario.set(null);
+    this.clienteDuplicado.set(null);
   }
 
   async salvarCliente(dados: CriarClienteDto): Promise<void> {
     this.salvandoCliente.set(true);
     this.erroFormulario.set(null);
+    this.clienteDuplicado.set(null);
 
     try {
-      await this.clientesService.setEntidade(dados);
+      const criada = await this.clientesService.setEntidade(dados);
       this.formularioAberto.set(false);
-      void this.carregar();
+      void this.toastService.sucesso('Cliente cadastrada.');
+      await this.carregar();
+      this.abrirFicha(criada.id);
+    } catch (error) {
+      const duplicada = extrairClienteDuplicado(error);
+
+      if (duplicada) {
+        this.clienteDuplicado.set(duplicada);
+      } else {
+        this.erroFormulario.set(
+          error instanceof ApiError
+            ? error.message
+            : 'Não foi possível cadastrar a cliente.',
+        );
+      }
+    } finally {
+      this.salvandoCliente.set(false);
+    }
+  }
+
+  abrirClienteDuplicada(id: string): void {
+    this.formularioAberto.set(false);
+    this.erroFormulario.set(null);
+    this.clienteDuplicado.set(null);
+    this.abrirFicha(id);
+  }
+
+  async reativarClienteDuplicada(id: string): Promise<void> {
+    this.salvandoCliente.set(true);
+    this.erroFormulario.set(null);
+
+    try {
+      await this.clientesService.reativarEntidade(id);
+      this.formularioAberto.set(false);
+      this.clienteDuplicado.set(null);
+      void this.toastService.sucesso('Cliente reativada.');
+      await this.carregar();
+      this.abrirFicha(id);
     } catch (error) {
       this.erroFormulario.set(
         error instanceof ApiError
           ? error.message
-          : 'Não foi possível cadastrar o cliente.',
+          : 'Não foi possível reativar a cliente.',
       );
     } finally {
       this.salvandoCliente.set(false);
@@ -174,19 +224,41 @@ export class ClientesPage implements OnInit {
   }
 
   private async carregar(): Promise<void> {
-    this.carregando.set(true);
+    const requisicao = ++this.requisicaoAtual;
+    const inicial = !this.carregouUmaVez;
+
+    if (inicial) {
+      this.carregandoInicial.set(true);
+    } else {
+      this.atualizando.set(true);
+    }
+
     this.erro.set(null);
 
     try {
       await this.clientesService.getLista(this.filtros());
+      if (requisicao === this.requisicaoAtual) {
+        this.carregouUmaVez = true;
+      }
     } catch (error) {
+      if (requisicao !== this.requisicaoAtual) {
+        return;
+      }
+
       if (!(error instanceof ApiError)) {
         throw error;
       }
 
-      this.erro.set(error.message);
+      if (inicial) {
+        this.erro.set(error.message);
+      } else {
+        void this.toastService.erro(error.message);
+      }
     } finally {
-      this.carregando.set(false);
+      if (requisicao === this.requisicaoAtual) {
+        this.carregandoInicial.set(false);
+        this.atualizando.set(false);
+      }
     }
   }
 

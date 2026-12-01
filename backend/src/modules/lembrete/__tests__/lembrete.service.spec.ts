@@ -32,6 +32,7 @@ describe('LembreteService', () => {
     criar: jest.fn(),
     atualizar: jest.fn(),
     concluir: jest.fn(),
+    reabrir: jest.fn(),
     remover: jest.fn(),
   } as unknown as LembreteRepository;
   const clienteService = {
@@ -245,6 +246,39 @@ describe('LembreteService', () => {
     expect(repository.concluir).toHaveBeenCalledWith({
       ...escopo,
       concluidoEm: new Date('2026-06-10T15:00:00.000Z'),
+    });
+  });
+
+  describe('reabrir', () => {
+    it('recusa lembrete que já está ativo', async () => {
+      jest
+        .spyOn(repository, 'buscarPorId')
+        .mockResolvedValue(criarLembrete({ status: 'ativo' }));
+
+      await expect(service.reabrir(escopo)).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+    });
+
+    it('reabre lembrete concluído mantendo a cliente', async () => {
+      jest
+        .spyOn(repository, 'buscarPorId')
+        .mockResolvedValue(criarLembrete({ status: 'concluido' }));
+      jest
+        .spyOn(repository, 'reabrir')
+        .mockResolvedValue({
+          id: 'lembrete-ana',
+          status: 'ativo',
+          concluido_em: null,
+        } as never);
+
+      await expect(service.reabrir(escopo)).resolves.toEqual({
+        id: 'lembrete-ana',
+        status: 'ativo',
+        concluido_em: null,
+        cliente: { id: 'cliente-ana', nome: 'Ana' },
+      });
+      expect(repository.reabrir).toHaveBeenCalledWith(escopo);
     });
   });
 });

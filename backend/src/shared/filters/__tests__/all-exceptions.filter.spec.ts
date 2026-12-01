@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   NotFoundException,
   type ArgumentsHost,
 } from '@nestjs/common';
@@ -88,6 +89,27 @@ describe('AllExceptionsFilter', () => {
     filter.catch(new BadRequestException('Entrada inválida'), host);
 
     expect(logger.error).not.toHaveBeenCalled();
+  });
+
+  it('preserva metadados de cliente em exceções HTTP quando informados', () => {
+    const { host, status, json } = criarContexto();
+    const clienteId = '11111111-1111-4111-8111-111111111111';
+
+    filter.catch(
+      new ConflictException({
+        message: 'Já existe uma cliente com este WhatsApp.',
+        cliente: { id: clienteId, status: 'inativa' },
+      }),
+      host,
+    );
+
+    expect(status).toHaveBeenCalledWith(409);
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 409,
+      error: 'Conflict',
+      messages: ['Já existe uma cliente com este WhatsApp.'],
+      cliente: { id: clienteId, status: 'inativa' },
+    });
   });
 });
 

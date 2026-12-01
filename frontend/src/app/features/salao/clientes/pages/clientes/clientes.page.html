@@ -1,5 +1,8 @@
 <ion-header>
   <app-header titulo="Clientes"></app-header>
+  @if (atualizando()) {
+    <ion-progress-bar type="indeterminate" aria-label="Atualizando lista de clientes"></ion-progress-bar>
+  }
 </ion-header>
 
 <ion-content class="clientes-page fluy-page-safe">
@@ -44,30 +47,27 @@
         }
       </ion-select>
 
-      <details class="ordenacao-clientes">
-        <summary>Ordenação</summary>
-        <ion-select
-          aria-label="Ordenar clientes"
-          label="Ordenar por"
-          label-placement="stacked"
-          interface="popover"
-          [value]="filtros().ordenacao"
-          (ionChange)="alterarFiltro('ordenacao', $event.detail.value)"
-        >
-          @for (ordenacao of ordenacoes; track ordenacao) {
-          <ion-select-option [value]="ordenacao">
-            {{ rotuloOrdenacao[ordenacao] }}
-          </ion-select-option>
-          }
-        </ion-select>
-      </details>
+      <ion-select
+        aria-label="Ordenar clientes"
+        label="Ordenação"
+        label-placement="stacked"
+        interface="popover"
+        [value]="filtros().ordenacao"
+        (ionChange)="alterarFiltro('ordenacao', $event.detail.value)"
+      >
+        @for (ordenacao of ordenacoes; track ordenacao) {
+        <ion-select-option [value]="ordenacao">
+          {{ rotuloOrdenacao[ordenacao] }}
+        </ion-select-option>
+        }
+      </ion-select>
     </div>
 
     <ion-button
       class="adicionar-cliente"
       expand="block"
       (click)="abrirFormulario()"
-      >+ Adicionar cliente</ion-button
+      >+ Cadastrar cliente</ion-button
     >
     @switch (estadoPagina()) { @case ('carregando') {
     <div class="feedback">
@@ -80,12 +80,20 @@
     </div>
     } @case ('vazio') {
     <ion-card class="feedback-card">
-      <ion-card-content> Nenhum cliente cadastrado. </ion-card-content>
+      <ion-card-content class="estado-vazio">
+        <ion-text>
+          <p>
+            Suas clientes aparecem aqui quando agendam pelo seu link ou quando
+            você as cadastra.
+          </p>
+        </ion-text>
+        <ion-button (click)="abrirFormulario()">Cadastrar cliente</ion-button>
+      </ion-card-content>
     </ion-card>
     } @case ('sem-resultados') {
     <ion-card class="feedback-card">
       <ion-card-content>
-        Nenhum cliente encontrado para esta pesquisa.
+        Nenhuma cliente encontrada para esta pesquisa.
       </ion-card-content>
     </ion-card>
     } @case ('lista') { @if (fusoHorario(); as fuso) {
@@ -118,7 +126,10 @@
     <app-formulario-cliente
       [salvando]="salvandoCliente()"
       [erroExterno]="erroFormulario()"
+      [clienteDuplicado]="clienteDuplicado()"
       (salvar)="salvarCliente($event)"
+      (abrirDuplicada)="abrirClienteDuplicada($event)"
+      (reativarDuplicada)="reativarClienteDuplicada($event)"
       (cancelar)="fecharFormulario()"
     ></app-formulario-cliente>
   </ng-template>

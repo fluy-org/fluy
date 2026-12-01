@@ -235,6 +235,27 @@ export class ClienteRepository {
     return resultados[0];
   }
 
+  async buscarPorWhatsapp(input: {
+    salaoId: string;
+    whatsapp: string;
+  }): Promise<Pick<ClientePersistido, 'id' | 'removido_em'> | undefined> {
+    const resultados = await this.database
+      .select({
+        id: cliente.id,
+        removido_em: cliente.removido_em,
+      })
+      .from(cliente)
+      .where(
+        and(
+          eq(cliente.salao_id, input.salaoId),
+          eq(cliente.whatsapp, input.whatsapp),
+        ),
+      )
+      .limit(1);
+
+    return resultados[0];
+  }
+
   async criar(input: CriarClienteInput): Promise<ClientePersistido> {
     const clientesCriados = await this.database
       .insert(cliente)

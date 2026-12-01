@@ -178,6 +178,22 @@ export class LembretesService {
     return lembreteConcluido;
   }
 
+  async reabrir(id: string): Promise<LembreteResponseDto> {
+    const lembreteReaberto = await firstValueFrom(
+      this.http.patch<LembreteResponseDto>(`/lembretes/${id}/reabrir`, {}),
+    );
+
+    await Promise.allSettled([
+      this.recarregarListas({
+        clienteId: lembreteReaberto.cliente.id,
+        agendamentoId: lembreteReaberto.agendamento_id,
+      }),
+      ...(this._fusoHorario() ? [this.getLista(this.filtrosConsulta)] : []),
+    ]);
+
+    return lembreteReaberto;
+  }
+
   async deleteEntidade(id: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`/lembretes/${id}`));
 

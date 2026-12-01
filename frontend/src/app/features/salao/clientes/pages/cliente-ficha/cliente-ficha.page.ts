@@ -1,23 +1,23 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import type { ClienteFichaResponseDto, CriarClienteDto } from '@fluy/schema';
+import type {
+  ClienteDuplicadoDto,
+  ClienteFichaResponseDto,
+  CriarClienteDto,
+} from '@fluy/schema';
 import { normalizarWhatsappInternacional } from '@fluy/schema';
 import {
   AlertController,
-  InfiniteScrollCustomEvent,
-  IonBackButton,
   IonBadge,
   IonButton,
-  IonButtons,
   IonContent,
   IonHeader,
   IonModal,
   IonSpinner,
   IonText,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular/standalone';
 import { ApiError } from '@app/core/errors/api-error';
+import { extrairClienteDuplicado } from '@app/features/salao/clientes/clientes-utils';
 import { FormularioClienteComponent } from '@app/features/salao/clientes/components/formulario-cliente/formulario-cliente.component';
 import { HistoricoAgendamentosComponent } from '@app/features/salao/clientes/components/historico-agendamentos/historico-agendamentos.component';
 import { MetricasClienteComponent } from '@app/features/salao/clientes/components/metricas-cliente/metricas-cliente.component';
@@ -25,6 +25,9 @@ import type { EstadoPaginaFicha } from '@app/features/salao/clientes/contracts';
 import { ClientesService } from '@app/features/salao/clientes/services/clientes.service';
 import { SecaoLembretesComponent } from '@app/features/salao/lembretes/components/secao-lembretes/secao-lembretes.component';
 import { SecaoNotasComponent } from '@app/features/salao/notas/components/secao-notas/secao-notas.component';
+import { HeaderComponent } from '@app/shared/components/header/header.component';
+import { NavegacaoPainelComponent } from '@app/shared/components/navegacao-painel/navegacao-painel.component';
+import { ToastService } from '@app/shared/services/toast.service';
 import { formatarWhatsapp } from '@app/shared/utils/formatacao';
 import { GaleriaClienteComponent } from '@app/features/salao/anexos/components/galeria-cliente/galeria-cliente.component';
 
@@ -36,19 +39,17 @@ import { GaleriaClienteComponent } from '@app/features/salao/anexos/components/g
   imports: [
     FormularioClienteComponent,
     GaleriaClienteComponent,
+    HeaderComponent,
     HistoricoAgendamentosComponent,
-    IonBackButton,
     IonBadge,
     IonButton,
-    IonButtons,
     IonContent,
     IonHeader,
     IonModal,
     IonSpinner,
     IonText,
-    IonTitle,
-    IonToolbar,
     MetricasClienteComponent,
+    NavegacaoPainelComponent,
     SecaoLembretesComponent,
     SecaoNotasComponent,
   ],
@@ -58,17 +59,20 @@ export class ClienteFichaPage implements OnInit {
   private readonly alertController = inject(AlertController);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   readonly ficha = this.clientesService.ficha;
   readonly agendamentos = this.clientesService.agendamentos;
   readonly proximoCursorAgendamentos =
     this.clientesService.proximoCursorAgendamentos;
   readonly carregando = signal(true);
+  readonly carregandoMaisAgendamentos = signal(false);
   readonly erro = signal<string | null>(null);
   readonly erroAcao = signal<string | null>(null);
   readonly formularioAberto = signal(false);
   readonly salvando = signal(false);
   readonly erroFormulario = signal<string | null>(null);
+  readonly clienteDuplicado = signal<ClienteDuplicadoDto | null>(null);
 
   readonly estadoPagina = computed<EstadoPaginaFicha>(() => {
     if (this.carregando()) {
@@ -84,6 +88,17 @@ export class ClienteFichaPage implements OnInit {
     return ficha ? formatarWhatsapp(ficha.whatsapp) : '';
   });
 
+  readonly linkWhatsapp = computed(() => {
+    const ficha = this.ficha();
+
+    if (!ficha) {
+      return '';
+    }
+
+    const digitos = ficha.whatsapp.replace(/\D/g, '');
+    return digitos ? `https://wa.me/${digitos}` : '';
+  });
+
   ngOnInit(): void {
     void this.carregar();
   }
@@ -92,20 +107,22 @@ export class ClienteFichaPage implements OnInit {
     void this.carregar();
   }
 
-  async carregarMaisAgendamentos(
-    evento: InfiniteScrollCustomEvent,
-  ): Promise<void> {
+  async carregarMaisAgendamentos(): Promise<void> {
     const ficha = this.ficha();
     const cursor = this.proximoCursorAgendamentos();
 
+    if (!ficha || !cursor || this.carregandoMaisAgendamentos()) {
+      return;
+    }
+
+    this.carregandoMaisAgendamentos.set(true);
+
     try {
-      if (ficha && cursor) {
-        await this.clientesService.getAgendamentos(ficha.id, cursor);
-      }
+      await this.clientesService.getAgendamentos(ficha.id, cursor);
     } catch (error) {
       this.tratarErroAcao(error, 'Não foi possível carregar o histórico.');
     } finally {
-      await evento.target.complete();
+      this.carregandoMaisAgendamentos.set(false);
     }
   }
 
@@ -127,6 +144,7 @@ export class ClienteFichaPage implements OnInit {
 
   abrirFormulario(): void {
     this.erroFormulario.set(null);
+    this.clienteDuplicado.set(null);
     this.formularioAberto.set(true);
   }
 
@@ -137,6 +155,7 @@ export class ClienteFichaPage implements OnInit {
 
     this.formularioAberto.set(false);
     this.erroFormulario.set(null);
+    this.clienteDuplicado.set(null);
   }
 
   async salvarCliente(dados: CriarClienteDto): Promise<void> {
@@ -164,6 +183,7 @@ export class ClienteFichaPage implements OnInit {
 
     this.salvando.set(true);
     this.erroFormulario.set(null);
+    this.clienteDuplicado.set(null);
 
     try {
       await this.clientesService.updateEntidade(ficha.id, {
@@ -173,11 +193,46 @@ export class ClienteFichaPage implements OnInit {
         ...(whatsappMudou ? { whatsapp: dados.whatsapp } : {}),
       });
       this.formularioAberto.set(false);
+      void this.toastService.sucesso('Cliente atualizada.');
+    } catch (error) {
+      const duplicada = extrairClienteDuplicado(error);
+
+      if (duplicada) {
+        this.clienteDuplicado.set(duplicada);
+      } else {
+        this.erroFormulario.set(
+          error instanceof ApiError
+            ? error.message
+            : 'Não foi possível salvar a cliente.',
+        );
+      }
+    } finally {
+      this.salvando.set(false);
+    }
+  }
+
+  abrirClienteDuplicada(id: string): void {
+    this.formularioAberto.set(false);
+    this.erroFormulario.set(null);
+    this.clienteDuplicado.set(null);
+    void this.router.navigate(['/painel/clientes', id]);
+  }
+
+  async reativarClienteDuplicada(id: string): Promise<void> {
+    this.salvando.set(true);
+    this.erroFormulario.set(null);
+
+    try {
+      await this.clientesService.reativarEntidade(id);
+      this.formularioAberto.set(false);
+      this.clienteDuplicado.set(null);
+      void this.toastService.sucesso('Cliente reativada.');
+      void this.router.navigate(['/painel/clientes', id]);
     } catch (error) {
       this.erroFormulario.set(
         error instanceof ApiError
           ? error.message
-          : 'Não foi possível salvar o cliente.',
+          : 'Não foi possível reativar a cliente.',
       );
     } finally {
       this.salvando.set(false);
@@ -211,8 +266,9 @@ export class ClienteFichaPage implements OnInit {
 
     try {
       await this.clientesService.inativarEntidade(ficha.id);
+      void this.toastService.sucesso('Cliente inativada.');
     } catch (error) {
-      this.tratarErroAcao(error, 'Não foi possível inativar o cliente.');
+      this.tratarErroAcao(error, 'Não foi possível inativar a cliente.');
     }
   }
 
@@ -227,8 +283,9 @@ export class ClienteFichaPage implements OnInit {
 
     try {
       await this.clientesService.reativarEntidade(ficha.id);
+      void this.toastService.sucesso('Cliente reativada.');
     } catch (error) {
-      this.tratarErroAcao(error, 'Não foi possível reativar o cliente.');
+      this.tratarErroAcao(error, 'Não foi possível reativar a cliente.');
     }
   }
 

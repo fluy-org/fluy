@@ -12,13 +12,13 @@ import type { LembreteResponseDto } from '@fluy/schema';
 import { criarLembreteSchema } from '@fluy/schema';
 import {
   IonButton,
+  IonChip,
   IonContent,
   IonHeader,
   IonInput,
   IonTextarea,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular/standalone';
+import { extrairDataCivil } from '@app/shared/utils/data-civil';
 import { zodValidator } from '@app/shared/utils/zod-validator';
 
 // Criar e editar pedem os mesmos dois campos; o vínculo com cliente e
@@ -39,24 +39,26 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
   imports: [
     HeaderComponent,
     IonButton,
+    IonChip,
     IonContent,
     IonHeader,
     IonInput,
     IonTextarea,
-    IonTitle,
-    IonToolbar,
     ReactiveFormsModule,
   ],
 })
 export class FormularioLembreteComponent {
   // Nulo cria; preenchido edita o lembrete informado.
   readonly lembrete = input<LembreteResponseDto | null>(null);
+  readonly fusoHorario = input<string | null>(null);
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
 
   readonly salvar = output<{ texto: string; data_alvo: string }>();
   readonly cancelar = output<void>();
   readonly erroValidacao = signal<string | null>(null);
+  readonly dataSelecionada = signal('');
+  readonly modoData = signal<'semana' | 'mes' | 'personalizada' | null>(null);
 
   readonly titulo = computed(() =>
     this.lembrete() ? 'Editar lembrete' : 'Adicionar lembrete',
@@ -78,7 +80,22 @@ export class FormularioLembreteComponent {
   }
 
   mudarData(valor: string | number | null | undefined): void {
-    this.formulario.controls.data_alvo.setValue(valor ? String(valor) : '');
+    const data = valor ? String(valor) : '';
+    this.dataSelecionada.set(data);
+    this.formulario.controls.data_alvo.setValue(data);
+  }
+
+  selecionarAtalho(atalho: 'semana' | 'mes'): void {
+    this.modoData.set(atalho);
+    const data =
+      atalho === 'semana'
+        ? this.calcularDataFutura({ dias: 7 })
+        : this.calcularDataFutura({ meses: 1 });
+    this.mudarData(data);
+  }
+
+  abrirSeletorData(): void {
+    this.modoData.set('personalizada');
   }
 
   enviarFormulario(): void {
@@ -113,10 +130,57 @@ export class FormularioLembreteComponent {
   }
 
   private preencherFormulario(lembrete: LembreteResponseDto | null): void {
+    const data = lembrete?.data_alvo ?? '';
     this.erroValidacao.set(null);
+    this.dataSelecionada.set(data);
+    if (!data) {
+      this.modoData.set(null);
+    } else if (data === this.calcularDataFutura({ dias: 7 })) {
+      this.modoData.set('semana');
+    } else if (data === this.calcularDataFutura({ meses: 1 })) {
+      this.modoData.set('mes');
+    } else {
+      this.modoData.set('personalizada');
+    }
     this.formulario.reset({
       texto: lembrete?.texto ?? '',
-      data_alvo: lembrete?.data_alvo ?? '',
+      data_alvo: data,
     });
+  }
+
+  private calcularDataFutura({
+    dias = 0,
+    meses = 0,
+  }: {
+    dias?: number;
+    meses?: number;
+  }): string {
+    const hoje = extrairDataCivil({
+      instante: new Date().toISOString(),
+      fusoHorario: this.fusoHorario() ?? 'America/Sao_Paulo',
+    });
+    const [ano, mes, dia] = hoje.split('-').map(Number);
+
+    if (meses > 0) {
+      const mesDestinoZeroBased = mes - 1 + meses;
+      const anoDestino = ano + Math.floor(mesDestinoZeroBased / 12);
+      const mesDestino = mesDestinoZeroBased % 12;
+      const ultimoDiaDoMes = new Date(
+        Date.UTC(anoDestino, mesDestino + 1, 0),
+      ).getUTCDate();
+      const diaDestino = Math.min(dia, ultimoDiaDoMes);
+      return [
+        String(anoDestino),
+        String(mesDestino + 1).padStart(2, '0'),
+        String(diaDestino).padStart(2, '0'),
+      ].join('-');
+    }
+
+    const alvo = new Date(Date.UTC(ano, mes - 1, dia + dias));
+    return [
+      String(alvo.getUTCFullYear()),
+      String(alvo.getUTCMonth() + 1).padStart(2, '0'),
+      String(alvo.getUTCDate()).padStart(2, '0'),
+    ].join('-');
   }
 }

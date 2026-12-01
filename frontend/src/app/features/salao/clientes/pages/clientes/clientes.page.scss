@@ -97,7 +97,17 @@ ion-searchbar {
 }
 .clientes-filtros ion-select {
   min-width: 0;
-  font-size: 12px;
+  font-size: 14px;
+}
+
+.estado-vazio {
+  display: grid;
+  justify-items: center;
+  gap: var(--fluy-space-3);
+}
+
+.estado-vazio p {
+  margin: 0;
 }
 
 @media (min-width: 768px) {

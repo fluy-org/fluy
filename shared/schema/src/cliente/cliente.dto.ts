@@ -2,6 +2,7 @@ import type { z } from "zod";
 import type {
   agendamentoClienteResponseSchema,
   atualizarClienteSchema,
+  clienteDuplicadoSchema,
   clienteFichaResponseSchema,
   clienteListaItemResponseSchema,
   clienteResponseSchema,
@@ -36,3 +37,4 @@ export type AgendamentoClienteResponseDto = z.infer<
 export type ListaAgendamentosClienteResponseDto = z.infer<
   typeof listaAgendamentosClienteResponseSchema
 >;
+export type ClienteDuplicadoDto = z.infer<typeof clienteDuplicadoSchema>;

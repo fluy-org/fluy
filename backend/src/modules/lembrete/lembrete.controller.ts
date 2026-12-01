@@ -124,6 +124,27 @@ export class LembreteController {
     );
   }
 
+  @Patch(':id/reabrir')
+  @ApiOperation({ summary: 'Reabre um lembrete concluído' })
+  @ApiOkResponse({
+    description: 'Lembrete reaberto.',
+    type: LembreteResponseDto.Output,
+  })
+  @ApiBadRequestResponse({ description: 'ID do lembrete inválido.' })
+  @ApiUnauthorizedResponse({
+    description: 'Bearer token ausente ou inválido.',
+  })
+  @ApiNotFoundResponse({ description: 'Lembrete não encontrado.' })
+  @ApiConflictResponse({ description: 'Lembrete já está ativo.' })
+  async reabrir(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @TenantFromOwner() tenant: TenantContext,
+  ) {
+    return toLembreteResponse(
+      await this.lembreteService.reabrir({ id, salaoId: tenant.salaoId }),
+    );
+  }
+
   @Put(':id')
   @ApiOperation({ summary: 'Atualiza o texto ou a data alvo de um lembrete' })
   @ApiOkResponse({

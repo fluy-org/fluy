@@ -8,9 +8,7 @@ import {
 } from './lembrete.enums.js';
 
 // Data civil no fuso do salão, sem conversão UTC.
-const dataAlvoSchema = z.iso.date(
-  'Informe uma data válida no formato YYYY-MM-DD.',
-);
+const dataAlvoSchema = z.iso.date('Escolha a data do lembrete.');
 
 const clienteIdSchema = z.uuid('Informe uma cliente válida.');
 

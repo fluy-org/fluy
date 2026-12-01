@@ -101,6 +101,7 @@
   <ng-template>
     <app-formulario-lembrete
       [lembrete]="lembreteEmEdicao()"
+      [fusoHorario]="fusoHorario()"
       [salvando]="salvando()"
       [erroExterno]="erroFormulario()"
       (salvar)="salvarEdicao($event)"

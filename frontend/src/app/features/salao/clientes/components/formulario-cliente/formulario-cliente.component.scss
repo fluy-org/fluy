@@ -33,3 +33,23 @@ ion-textarea {
   gap: var(--fluy-space-3);
   margin-top: var(--fluy-space-2);
 }
+
+.aviso-duplicada {
+  display: grid;
+  gap: var(--fluy-space-2);
+  padding: var(--fluy-space-3);
+  border: 1px solid var(--ion-color-warning);
+  border-radius: var(--fluy-radius-md);
+  background: rgba(var(--ion-color-warning-rgb), 0.08);
+}
+
+.aviso-duplicada__texto {
+  margin: 0;
+  font-size: var(--fluy-font-size-small);
+}
+
+.aviso-duplicada__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fluy-space-2);
+}

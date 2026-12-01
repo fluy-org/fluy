@@ -1,13 +1,11 @@
 <ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/painel/clientes"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Cliente</ion-title>
-  </ion-toolbar>
+  <app-header
+    [titulo]="ficha()?.nome ?? 'Cliente'"
+    voltarPara="/painel/clientes"
+  ></app-header>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content class="fluy-page-safe ion-padding">
   @switch (estadoPagina()) {
     @case ('carregando') {
       <div class="estado">
@@ -37,7 +35,20 @@
                 <ion-badge color="medium">Inativa</ion-badge>
               }
             </div>
-            <p class="whatsapp">{{ whatsapp() }}</p>
+            <p class="whatsapp">
+              @if (linkWhatsapp(); as link) {
+                <a
+                  class="whatsapp-link"
+                  [href]="link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {{ whatsapp() }}
+                </a>
+              } @else {
+                {{ whatsapp() }}
+              }
+            </p>
 
             @if (dados.observacoes) {
               <p class="observacoes">{{ dados.observacoes }}</p>
@@ -77,6 +88,11 @@
                 </ion-button>
               }
             </div>
+            @if (!dados.ativo) {
+              <ion-text color="medium">
+                <p class="aviso-inativa">Reative a cliente para editar ou agendar.</p>
+              </ion-text>
+            }
           </section>
 
           <!-- Métricas -->
@@ -108,8 +124,9 @@
                 [agendamentos]="agendamentos()"
                 [fusoHorario]="dados.fuso_horario"
                 [temMais]="!!proximoCursorAgendamentos()"
+                [carregandoMais]="carregandoMaisAgendamentos()"
                 (abrir)="abrirAgendamento($event)"
-                (carregarMais)="carregarMaisAgendamentos($event)"
+                (carregarMais)="carregarMaisAgendamentos()"
               ></app-historico-agendamentos>
             } @else {
               <div class="vazio">
@@ -127,7 +144,7 @@
             <app-galeria-cliente
               [clienteId]="dados.id"
               titulo="Imagens de referência"
-              mensagemVazia="Nenhuma imagem de referência."
+              mensagemVazia="As fotos que a cliente envia ao agendar aparecem aqui."
               visibilidade="publica_para_cliente"
             ></app-galeria-cliente>
           </section>
@@ -136,7 +153,7 @@
             <app-galeria-cliente
               [clienteId]="dados.id"
               titulo="Anexos internos"
-              mensagemVazia="Nenhum anexo interno."
+              mensagemVazia="Os anexos que você adiciona num atendimento aparecem aqui."
               visibilidade="interna_do_salao"
             ></app-galeria-cliente>
           </section>
@@ -145,6 +162,7 @@
     }
   }
 </ion-content>
+<app-navegacao-painel></app-navegacao-painel>
 
 <ion-modal [isOpen]="formularioAberto()" (didDismiss)="fecharFormulario()">
   <ng-template>
@@ -152,7 +170,10 @@
       [cliente]="ficha()"
       [salvando]="salvando()"
       [erroExterno]="erroFormulario()"
+      [clienteDuplicado]="clienteDuplicado()"
       (salvar)="salvarCliente($event)"
+      (abrirDuplicada)="abrirClienteDuplicada($event)"
+      (reativarDuplicada)="reativarClienteDuplicada($event)"
       (cancelar)="fecharFormulario()"
     ></app-formulario-cliente>
   </ng-template>

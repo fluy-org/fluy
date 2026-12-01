@@ -28,6 +28,7 @@ describe('ClienteService', () => {
     atualizar: jest.fn(),
     listar: jest.fn(),
     buscarPorId: jest.fn(),
+    buscarPorWhatsapp: jest.fn(),
     buscarFicha: jest.fn(),
     possuiCliente: jest.fn(),
     listarAgendamentos: jest.fn(),
@@ -63,7 +64,7 @@ describe('ClienteService', () => {
       };
 
       it.each([false, true])(
-        'retorna 409 com erro encapsulado=%s',
+        'retorna 409 com erro encapsulado=%s e dados da cliente existente',
         async (encapsulado) => {
           const origem = Object.assign(
             new Error('Detalhes privados do banco'),
@@ -76,10 +77,21 @@ describe('ClienteService', () => {
             ? new DrizzleQueryError('insert', [], origem)
             : origem;
           jest.spyOn(repository, operacao).mockRejectedValue(error);
+          jest.spyOn(repository, 'buscarPorWhatsapp').mockResolvedValue({
+            id: 'cliente-existente',
+            removido_em: new Date('2026-01-01T00:00:00Z'),
+          } as never);
 
           await expect(service[operacao](input)).rejects.toMatchObject({
             status: 409,
-            message: 'Já existe um cliente com este WhatsApp.',
+            response: {
+              message: 'Já existe uma cliente com este WhatsApp.',
+              cliente: { id: 'cliente-existente', status: 'inativa' },
+            },
+          });
+          expect(repository.buscarPorWhatsapp).toHaveBeenCalledWith({
+            salaoId: 'salao-ana',
+            whatsapp: '+5511999999999',
           });
         },
       );

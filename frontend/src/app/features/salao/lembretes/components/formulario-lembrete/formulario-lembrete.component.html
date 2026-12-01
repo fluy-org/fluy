@@ -13,13 +13,39 @@
       placeholder="Ex.: ligar para agendar a manutenção"
     ></ion-textarea>
 
-    <ion-input
-      type="date"
-      label="Data do lembrete"
-      labelPlacement="stacked"
-      [value]="formulario.controls.data_alvo.value"
-      (ionChange)="mudarData($event.detail.value)"
-    ></ion-input>
+    <div class="atalhos-data">
+      <ion-chip
+        [outline]="modoData() !== 'semana'"
+        [color]="modoData() === 'semana' ? 'primary' : 'medium'"
+        (click)="selecionarAtalho('semana')"
+      >
+        Em 1 semana
+      </ion-chip>
+      <ion-chip
+        [outline]="modoData() !== 'mes'"
+        [color]="modoData() === 'mes' ? 'primary' : 'medium'"
+        (click)="selecionarAtalho('mes')"
+      >
+        Em 1 mês
+      </ion-chip>
+      <ion-chip
+        [outline]="modoData() !== 'personalizada'"
+        [color]="modoData() === 'personalizada' ? 'primary' : 'medium'"
+        (click)="abrirSeletorData()"
+      >
+        Escolher data
+      </ion-chip>
+    </div>
+
+    @if (modoData() !== null) {
+      <ion-input
+        type="date"
+        label="Data do lembrete"
+        labelPlacement="stacked"
+        [value]="dataSelecionada()"
+        (ionChange)="mudarData($event.detail.value)"
+      ></ion-input>
+    }
 
     @if (erroValidacao()) {
       <p class="mensagem-erro">{{ erroValidacao() }}</p>

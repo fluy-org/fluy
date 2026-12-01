@@ -8,7 +8,11 @@ import {
   signal,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import type { ClienteResponseDto, CriarClienteDto } from '@fluy/schema';
+import type {
+  ClienteDuplicadoDto,
+  ClienteResponseDto,
+  CriarClienteDto,
+} from '@fluy/schema';
 import { criarClienteSchema } from '@fluy/schema';
 import {
   IonButton,
@@ -17,8 +21,6 @@ import {
   IonInput,
   IonText,
   IonTextarea,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular/standalone';
 import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
 import { zodValidator } from '@app/shared/utils/zod-validator';
@@ -40,8 +42,6 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
     IonInput,
     IonText,
     IonTextarea,
-    IonTitle,
-    IonToolbar,
     ReactiveFormsModule,
   ],
 })
@@ -49,13 +49,16 @@ export class FormularioClienteComponent {
   readonly cliente = input<ClienteResponseDto | null>(null);
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
+  readonly clienteDuplicado = input<ClienteDuplicadoDto | null>(null);
 
   readonly salvar = output<CriarClienteDto>();
   readonly cancelar = output<void>();
+  readonly abrirDuplicada = output<string>();
+  readonly reativarDuplicada = output<string>();
   readonly erroValidacao = signal<string | null>(null);
 
   readonly titulo = computed(() =>
-    this.cliente() ? 'Editar cliente' : 'Novo cliente',
+    this.cliente() ? 'Editar cliente' : 'Nova cliente',
   );
 
   readonly formulario = new FormGroup(

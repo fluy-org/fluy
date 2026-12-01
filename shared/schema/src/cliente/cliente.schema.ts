@@ -131,3 +131,10 @@ export const listaAgendamentosClienteResponseSchema = z
     proximo_cursor: z.string().nullable(),
   })
   .meta({ id: "ListaAgendamentosClienteResponse" });
+
+export const clienteDuplicadoSchema = z
+  .object({
+    id: z.uuid(),
+    status: z.enum(["ativa", "inativa"]),
+  })
+  .meta({ id: "ClienteDuplicado" });

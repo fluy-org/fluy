@@ -13,9 +13,9 @@ export const FILTROS_PADRAO_LISTA_CLIENTES: FiltrosListaClientes = {
 
 export const ROTULO_STATUS_FILTRO_CLIENTE: Record<StatusFiltroCliente, string> =
   {
-    ativos: 'Ativos',
-    inativos: 'Inativos',
-    todos: 'Todos',
+    ativos: 'Ativas',
+    inativos: 'Inativas',
+    todos: 'Todas',
   };
 
 export const ROTULO_SEGMENTO_CLIENTE: Record<SegmentoCliente, string> = {
