@@ -33,6 +33,17 @@ export type OverrideDisponibilidadePersistido =
     janelas: JanelaOverridePersistida[];
   };
 
+export type OverrideDisponibilidadeAtualizado =
+  OverrideDisponibilidadePersistido & {
+    agendamentos_ativos_no_dia?: number;
+  };
+
+export type ContarAgendamentosAtivosNoDiaInput = {
+  salaoId: string;
+  profissionalId: string;
+  data: string;
+};
+
 export type BuscarProfissionalInput = {
   profissionalId: string;
   salaoId: string;

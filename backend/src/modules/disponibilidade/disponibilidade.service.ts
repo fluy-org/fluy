@@ -102,11 +102,31 @@ export class DisponibilidadeService {
     );
     const data = this.disponibilidadeValidator.validarData(input.data);
 
-    return this.disponibilidadeRepository.substituirOverride({
+    const override = await this.disponibilidadeRepository.substituirOverride({
       ...input,
       dados,
       data,
     });
+
+    if (!dados.fechado) {
+      return override;
+    }
+
+    try {
+      const agendamentosAtivos =
+        await this.disponibilidadeRepository.contarAgendamentosAtivosNoDia({
+          salaoId: input.salaoId,
+          profissionalId: input.profissionalId,
+          data,
+        });
+
+      return {
+        ...override,
+        agendamentos_ativos_no_dia: agendamentosAtivos,
+      };
+    } catch {
+      return override;
+    }
   }
 
   async removerOverride(input: RemoverOverrideDisponibilidadeInput) {

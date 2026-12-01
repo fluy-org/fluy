@@ -1,17 +1,24 @@
-import { and, asc, eq, gte, inArray, lte } from 'drizzle-orm';
+import { and, asc, count, eq, gt, gte, inArray, lt, lte, or, sql } from 'drizzle-orm';
 import {
+  agendamento,
   janelaOverride,
   janelaSemanal,
   overrideDisponibilidade,
   profissional,
+  salao,
 } from '@fluy/schema';
 import { Injectable } from '@nestjs/common';
 import { InjectDatabase } from '@/database/inject-database.decorator';
 import type { Database } from '@/database/database.provider';
+import {
+  adicionarDiasNaData,
+  dataHoraCivilParaUtc,
+} from '@/shared/horario-salao/horario-salao.utils';
 import type {
   AtualizarDisponibilidadeSemanalInput,
   AtualizarOverrideDisponibilidadeInput,
   BuscarProfissionalInput,
+  ContarAgendamentosAtivosNoDiaInput,
   JanelaOverridePersistida,
   JanelaSemanalPersistida,
   ListarOverridesDisponibilidadeInput,
@@ -246,6 +253,53 @@ export class DisponibilidadeRepository {
           eq(overrideDisponibilidade.data, input.data),
         ),
       );
+  }
+
+  async contarAgendamentosAtivosNoDia(
+    input: ContarAgendamentosAtivosNoDiaInput,
+  ): Promise<number> {
+    const saloes = await this.database
+      .select({ fuso_horario: salao.fuso_horario })
+      .from(salao)
+      .where(eq(salao.id, input.salaoId))
+      .limit(1);
+
+    const fusoHorario = saloes[0]?.fuso_horario;
+    if (!fusoHorario) {
+      return 0;
+    }
+
+    const inicioDia = dataHoraCivilParaUtc({
+      data: input.data,
+      hora: '00:00',
+      fusoHorario,
+    });
+    const fimDia = dataHoraCivilParaUtc({
+      data: adicionarDiasNaData({ data: input.data, dias: 1 }),
+      hora: '00:00',
+      fusoHorario,
+    });
+
+    const [resultado] = await this.database
+      .select({ total: count() })
+      .from(agendamento)
+      .where(
+        and(
+          eq(agendamento.salao_id, input.salaoId),
+          eq(agendamento.profissional_id, input.profissionalId),
+          or(
+            eq(agendamento.estado, 'agendado'),
+            and(
+              eq(agendamento.estado, 'reservado'),
+              gt(agendamento.expira_em, sql`now()`),
+            ),
+          ),
+          gte(agendamento.inicio_em, inicioDia),
+          lt(agendamento.inicio_em, fimDia),
+        ),
+      );
+
+    return Number(resultado?.total ?? 0);
   }
 }
 

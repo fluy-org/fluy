@@ -1,5 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
-import { atualizarDisponibilidadeSemanalSchema } from '@fluy/schema';
+import {
+  atualizarDisponibilidadeSemanalSchema,
+  atualizarOverrideDisponibilidadeSchema,
+  dataDisponibilidadeSchema,
+} from '@fluy/schema';
 import { DisponibilidadeValidator } from '@/modules/disponibilidade/disponibilidade.validator';
 
 describe('DisponibilidadeValidator', () => {
@@ -89,9 +93,38 @@ describe('DisponibilidadeValidator', () => {
     ).toThrow(BadRequestException);
   });
 
-  it('rejeita data de override inválida', () => {
+  it('rejeita data de dia especial inválida sem citar YYYY-MM-DD', () => {
+    const resultado = dataDisponibilidadeSchema.safeParse('2026-02-30');
+    expect(resultado.success).toBe(false);
+    if (!resultado.success) {
+      expect(resultado.error.issues[0]?.message).toBe('Escolha uma data válida.');
+    }
+
     expect(() => validator.validarData('2026-02-30')).toThrow(
-      BadRequestException,
+      'Escolha uma data válida.',
     );
+  });
+
+  it('usa "dia especial" e não "override" nas mensagens de validação', () => {
+    const semJanelas = atualizarOverrideDisponibilidadeSchema.safeParse({
+      fechado: false,
+    });
+    expect(semJanelas.success).toBe(false);
+    if (!semJanelas.success) {
+      const msg = semJanelas.error.issues[0]?.message ?? '';
+      expect(msg.toLowerCase()).toContain('dia especial');
+      expect(msg.toLowerCase()).not.toContain('override');
+    }
+
+    const fechadoComJanelas = atualizarOverrideDisponibilidadeSchema.safeParse({
+      fechado: true,
+      janelas: [{ hora_inicio: '09:00', hora_fim: '12:00' }],
+    });
+    expect(fechadoComJanelas.success).toBe(false);
+    if (!fechadoComJanelas.success) {
+      const msg = fechadoComJanelas.error.issues[0]?.message ?? '';
+      expect(msg.toLowerCase()).toContain('dia especial');
+      expect(msg.toLowerCase()).not.toContain('override');
+    }
   });
 });

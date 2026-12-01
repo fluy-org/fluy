@@ -23,6 +23,7 @@ describe('DisponibilidadeService', () => {
     listarOverrides: jest.fn(),
     substituirOverride: jest.fn(),
     removerOverride: jest.fn(),
+    contarAgendamentosAtivosNoDia: jest.fn(),
   } as unknown as DisponibilidadeRepository;
   const validator = {
     validarAtualizacaoSemanal: jest.fn(),
@@ -183,12 +184,48 @@ describe('DisponibilidadeService', () => {
         data: '2026-12-25',
         dados,
       }),
-    ).toBe(override);
+    ).toEqual(override);
+    expect(repository.contarAgendamentosAtivosNoDia).not.toHaveBeenCalled();
     expect(repository.substituirOverride).toHaveBeenCalledWith({
       profissionalId: profissional.id,
       salaoId: profissional.salao_id,
       data: '2026-12-25',
       dados,
+    });
+  });
+
+  it('conta agendamentos ativos no dia ao fechar um dia especial', async () => {
+    const dados = { fechado: true as const };
+    const override = {
+      ...criarOverride(),
+      fechado: true,
+      janelas: [],
+    };
+    jest
+      .spyOn(repository, 'buscarProfissional')
+      .mockResolvedValue(profissional);
+    jest.spyOn(validator, 'validarAtualizacaoOverride').mockReturnValue(dados);
+    jest.spyOn(validator, 'validarData').mockReturnValue('2026-12-25');
+    jest.spyOn(repository, 'substituirOverride').mockResolvedValue(override);
+    jest
+      .spyOn(repository, 'contarAgendamentosAtivosNoDia')
+      .mockResolvedValue(2);
+
+    expect(
+      await service.atualizarOverride({
+        profissionalId: profissional.id,
+        salaoId: profissional.salao_id,
+        data: '2026-12-25',
+        dados,
+      }),
+    ).toEqual({
+      ...override,
+      agendamentos_ativos_no_dia: 2,
+    });
+    expect(repository.contarAgendamentosAtivosNoDia).toHaveBeenCalledWith({
+      salaoId: profissional.salao_id,
+      profissionalId: profissional.id,
+      data: '2026-12-25',
     });
   });
 

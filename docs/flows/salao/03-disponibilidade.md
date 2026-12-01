@@ -15,15 +15,15 @@ Permitir que o salão defina quando está disponível para atendimentos, atravé
    - Uma ou mais **janelas de trabalho** (ex.: "09:00-12:00" e "14:00-18:00")
 4. Salão salva.
 
-### Configurar override para data específica
+### Configurar dia especial para data específica
 
-1. Salão seleciona uma data no calendário.
-2. Sistema mostra a configuração atual da data (template padrão OU override existente).
-3. Salão pode:
-   - **Marcar como fechado** (feriado, folga).
-   - **Definir janelas específicas** (ex.: "sábado com horário estendido 09:00-20:00" quando o padrão de sábado é 09:00-14:00).
-   - **Reverter para o padrão** (remove o override).
-4. Salão salva.
+1. Salão acessa a seção **"Dias especiais"** na tela de Disponibilidade e clica em **"Adicionar dia especial"** (ou edita um dia especial já listado).
+2. Salão seleciona uma data no calendário.
+3. Salão escolhe:
+   - **Fechado o dia todo** (feriado, folga).
+   - **Horário diferente** com um ou mais períodos (ex.: "sábado com horário estendido 09:00-20:00").
+   - **Voltar ao horário normal** (remove o dia especial após confirmação).
+4. Salão salva. Se o dia for marcado como fechado e houver agendamentos ativos naquela data, o sistema exibe um aviso com a quantidade de agendamentos, informando que eles não serão cancelados automaticamente.
 
 ## Variações
 

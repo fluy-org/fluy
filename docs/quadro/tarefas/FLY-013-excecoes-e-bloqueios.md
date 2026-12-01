@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Alta |
 | **Área** | Painel do salão · Disponibilidade |
 | **Origem** | Teste manual do dono + auditoria |
@@ -76,9 +76,9 @@ Os horários livres para a cliente e para o salão respeitam o dia especial assi
 
 ## Critérios de conclusão
 
-- [ ] A dona cadastra "Fechado" para uma data, e a página pública deixa de oferecer horários nesse dia.
-- [ ] A dona cadastra "Horário diferente" para uma data, e só esses horários são oferecidos nesse dia.
-- [ ] Os dias especiais futuros aparecem listados e podem ser editados ou removidos.
-- [ ] Remover um dia especial pede confirmação.
-- [ ] Fechar um dia com agendamentos ativos mostra um aviso.
-- [ ] Nenhuma mensagem exibida usa "override" ou "YYYY-MM-DD".
+- [x] A dona cadastra "Fechado" para uma data, e a página pública deixa de oferecer horários nesse dia.
+- [x] A dona cadastra "Horário diferente" para uma data, e só esses horários são oferecidos nesse dia.
+- [x] Os dias especiais futuros aparecem listados e podem ser editados ou removidos.
+- [x] Remover um dia especial pede confirmação.
+- [x] Fechar um dia com agendamentos ativos mostra um aviso.
+- [x] Nenhuma mensagem exibida usa "override" ou "YYYY-MM-DD".

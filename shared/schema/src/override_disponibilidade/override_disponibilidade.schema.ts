@@ -5,7 +5,7 @@ import {
 } from '../janela_override/janela_override.schema.js';
 
 export const dataDisponibilidadeSchema = z.iso.date(
-  'Informe uma data válida no formato YYYY-MM-DD.',
+  'Escolha uma data válida.',
 );
 
 export const atualizarOverrideDisponibilidadeSchema = z
@@ -20,7 +20,7 @@ export const atualizarOverrideDisponibilidadeSchema = z
         contexto.addIssue({
           code: 'custom',
           path: ['janelas'],
-          message: 'Override fechado não pode ter janelas.',
+          message: 'Dia especial fechado não pode ter janelas.',
         });
       }
 
@@ -31,7 +31,7 @@ export const atualizarOverrideDisponibilidadeSchema = z
       contexto.addIssue({
         code: 'custom',
         path: ['janelas'],
-        message: 'Informe ao menos uma janela para um override aberto.',
+        message: 'Informe ao menos uma janela para um dia especial aberto.',
       });
       return;
     }
@@ -39,7 +39,7 @@ export const atualizarOverrideDisponibilidadeSchema = z
     validarSobreposicao({
       contexto,
       janelas: override.janelas,
-      mensagem: 'Janelas do override não podem se sobrepor.',
+      mensagem: 'Janelas do dia especial não podem se sobrepor.',
     });
   })
   .meta({ id: 'AtualizarOverrideDisponibilidade' });
@@ -78,13 +78,14 @@ export const overrideDisponibilidadeResponseSchema = z
     data: dataDisponibilidadeSchema,
     fechado: z.boolean(),
     janelas: z.array(janelaOverrideResponseSchema),
+    agendamentos_ativos_no_dia: z.number().int().nonnegative().optional(),
   })
   .superRefine((override, contexto) => {
     if (override.fechado && override.janelas.length > 0) {
       contexto.addIssue({
         code: 'custom',
         path: ['janelas'],
-        message: 'Override fechado não pode ter janelas.',
+        message: 'Dia especial fechado não pode ter janelas.',
       });
     }
 
@@ -92,7 +93,7 @@ export const overrideDisponibilidadeResponseSchema = z
       contexto.addIssue({
         code: 'custom',
         path: ['janelas'],
-        message: 'Override aberto deve ter ao menos uma janela.',
+        message: 'Dia especial aberto deve ter ao menos uma janela.',
       });
     }
   })

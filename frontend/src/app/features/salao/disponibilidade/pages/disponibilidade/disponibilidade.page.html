@@ -197,14 +197,75 @@
 
     <ion-card class="exceptions-card">
       <ion-card-content>
-        <div class="exceptions-heading">
-          <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
-          <div>
-            <strong>Exceções e bloqueios</strong>
-            <span>Cadastre folgas, feriados e horários especiais.</span>
+        <div class="exceptions-header">
+          <div class="exceptions-heading">
+            <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+            <div>
+              <strong>Dias especiais</strong>
+              <ion-text>Folgas, feriados e horários diferentes.</ion-text>
+            </div>
           </div>
+          <ion-button
+            class="add-special-day-button"
+            fill="outline"
+            size="small"
+            (click)="abrirNovoDiaEspecial()"
+          >
+            <ion-icon slot="start" name="add-outline"></ion-icon>
+            Adicionar dia especial
+          </ion-button>
         </div>
-        <div class="exceptions-empty">Nenhuma exceção cadastrada.</div>
+
+        @if (diasEspeciaisFuturos().length === 0) {
+        <div class="exceptions-empty">
+          <ion-text>Nenhum dia especial cadastrado neste período.</ion-text>
+        </div>
+        } @else {
+        <ion-list class="exceptions-list" lines="none">
+          @for (item of diasEspeciaisFuturos(); track item.data) {
+          <ion-item class="exception-item">
+            <div class="exception-info">
+              <ion-text>
+                <strong>{{ item.dataFormatada }} · {{ item.resumo }}</strong>
+              </ion-text>
+            </div>
+            <div class="exception-actions" slot="end">
+              <ion-button
+                fill="clear"
+                size="small"
+                (click)="editarDiaEspecial(item)"
+              >
+                Editar
+              </ion-button>
+              <ion-button
+                fill="clear"
+                size="small"
+                color="danger"
+                [disabled]="removendoDataEspecial() === item.data"
+                (click)="confirmarRemocaoDiaEspecial(item)"
+              >
+                Voltar ao horário normal
+              </ion-button>
+            </div>
+          </ion-item>
+          }
+        </ion-list>
+        }
+
+        @if (podeCarregarMaisOverrides()) {
+        <div class="exceptions-more">
+          <ion-button
+            fill="clear"
+            size="small"
+            [disabled]="carregandoMaisOverrides()"
+            (click)="carregarMaisDiasEspeciais()"
+          >
+            @if (carregandoMaisOverrides()) {
+            <ion-spinner name="lines-small"></ion-spinner>
+            } @else { Ver mais }
+          </ion-button>
+        </div>
+        }
       </ion-card-content>
     </ion-card>
 
@@ -308,3 +369,14 @@
     </ion-footer>
   </ng-template>
 </ion-modal>
+
+<app-modal-dia-especial
+  [aberto]="modalDiaEspecialAberto()"
+  [overrideEmEdicao]="overrideEmEdicao()"
+  [dataMinima]="dataHoje()"
+  [salvando]="salvandoDiaEspecial()"
+  [erroExterno]="erroModalDiaEspecial()"
+  (fechar)="aoDispensarModalDiaEspecial()"
+  (limparErroExterno)="erroModalDiaEspecial.set(null)"
+  (salvar)="salvarDiaEspecial($event)"
+></app-modal-dia-especial>

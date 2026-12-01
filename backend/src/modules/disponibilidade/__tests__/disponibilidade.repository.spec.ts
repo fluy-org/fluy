@@ -18,6 +18,17 @@ jest.mock(
       profissional_id: 'override_disponibilidade.profissional_id',
       data: 'override_disponibilidade.data',
     },
+    salao: {
+      id: 'salao.id',
+      fuso_horario: 'salao.fuso_horario',
+    },
+    agendamento: {
+      salao_id: 'agendamento.salao_id',
+      profissional_id: 'agendamento.profissional_id',
+      estado: 'agendamento.estado',
+      expira_em: 'agendamento.expira_em',
+      inicio_em: 'agendamento.inicio_em',
+    },
   }),
   {},
 );
@@ -26,9 +37,13 @@ jest.mock('drizzle-orm', () => ({
   ...jest.requireActual<typeof import('drizzle-orm')>('drizzle-orm'),
   and: jest.fn(),
   asc: jest.fn(),
+  count: jest.fn(() => 'count(*)'),
   eq: jest.fn(),
+  gt: jest.fn(),
   gte: jest.fn(),
+  lt: jest.fn(),
   lte: jest.fn(),
+  or: jest.fn(),
 }));
 
 jest.mock('@/database/database.provider', () => ({
@@ -42,7 +57,7 @@ import { DisponibilidadeRepository } from '@/modules/disponibilidade/disponibili
 
 describe('DisponibilidadeRepository', () => {
   const limit = jest.fn();
-  const whereBuscar = jest.fn(() => ({ limit }));
+  const whereBuscar: jest.Mock = jest.fn(() => ({ limit }));
   const fromBuscar = jest.fn(() => ({ where: whereBuscar }));
   const select = jest.fn(() => ({ from: fromBuscar }));
   const whereExcluir = jest.fn();
@@ -116,5 +131,22 @@ describe('DisponibilidadeRepository', () => {
         hora_fim: '18:00',
       },
     ]);
+  });
+
+  it('conta agendamentos ativos no dia filtrando por salao_id e profissional_id', async () => {
+    limit.mockResolvedValueOnce([{ fuso_horario: 'America/Sao_Paulo' }]);
+    whereBuscar
+      .mockReturnValueOnce({ limit })
+      .mockResolvedValueOnce([{ total: 2 }]);
+
+    const total = await repository.contarAgendamentosAtivosNoDia({
+      salaoId: 'salao-ana',
+      profissionalId: 'profissional-ana',
+      data: '2026-12-25',
+    });
+
+    expect(total).toBe(2);
+    esperaComparacao('salao_id', 'salao-ana');
+    esperaComparacao('profissional_id', 'profissional-ana');
   });
 });

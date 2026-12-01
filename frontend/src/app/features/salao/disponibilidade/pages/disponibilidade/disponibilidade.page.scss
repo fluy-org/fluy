@@ -244,11 +244,62 @@
   padding: var(--fluy-space-4);
 }
 
+.exceptions-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fluy-space-3);
+}
+
 .exceptions-heading {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: var(--fluy-space-3);
+}
+
+.add-special-day-button {
+  margin: 0;
+  --border-color: var(--fluy-color-primary);
+  --color: var(--fluy-color-primary-hover);
+  font-weight: var(--fluy-font-weight-semibold);
+}
+
+.exceptions-list {
+  margin-top: var(--fluy-space-3);
+  padding: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fluy-space-2);
+}
+
+.exception-item {
+  --background: var(--fluy-color-surface-subtle);
+  --padding-start: var(--fluy-space-3);
+  --padding-end: var(--fluy-space-2);
+  border: 1px solid var(--fluy-color-border-soft);
+  border-radius: var(--fluy-radius-md);
+}
+
+.exception-info strong {
+  color: var(--fluy-color-title);
+  font-size: 14px;
+  font-weight: var(--fluy-font-weight-semibold);
+}
+
+.exception-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fluy-space-1);
+}
+
+.exceptions-more {
+  margin-top: var(--fluy-space-2);
+  display: flex;
+  justify-content: center;
 }
 
 .exceptions-heading > ion-icon {

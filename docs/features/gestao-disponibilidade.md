@@ -11,8 +11,9 @@ Permitir que o salão defina quando está aberto para atendimentos, através de 
 ## Capacidades entregues
 
 - Definir template semanal com, para cada dia da semana: "sem atendimento" ou uma ou mais janelas de trabalho (hora_inicio, hora_fim).
-- Criar override para data específica (feriado, folga, horário estendido pontual).
-- Reverter override e voltar uma data para o comportamento do template semanal.
+- Criar e editar **dias especiais** (`override_disponibilidade`) para data específica (feriado, folga, horário diferente).
+- Reverter um dia especial e voltar uma data para o comportamento do template semanal (mediante confirmação).
+- Alertar o salão quando um dia for fechado com agendamentos ativos existentes na data, sem cancelá-los automaticamente.
 - Validar consistência das janelas (hora_inicio < hora_fim, sem sobreposição no mesmo dia).
 - Bloquear criação de janelas cruzando meia-noite (fora do MVP).
 

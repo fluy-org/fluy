@@ -6,6 +6,7 @@ import type {
 } from '@fluy/schema';
 import type {
   JanelaSemanalPersistida,
+  OverrideDisponibilidadeAtualizado,
   OverrideDisponibilidadePersistido,
   ProfissionalResumoPersistido,
 } from '@/modules/disponibilidade/contracts';
@@ -35,7 +36,7 @@ export function toDisponibilidadeSemanalResponse(
 }
 
 export function toOverrideDisponibilidadeResponse(
-  override: OverrideDisponibilidadePersistido,
+  override: OverrideDisponibilidadeAtualizado,
 ): OverrideDisponibilidadeResponseDto {
   return {
     data: override.data,
@@ -46,6 +47,9 @@ export function toOverrideDisponibilidadeResponse(
         hora_inicio: formatarHora(hora_inicio),
         hora_fim: formatarHora(hora_fim),
       })),
+    ...(override.agendamentos_ativos_no_dia !== undefined
+      ? { agendamentos_ativos_no_dia: override.agendamentos_ativos_no_dia }
+      : {}),
   };
 }
 

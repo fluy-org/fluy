@@ -14,7 +14,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
   atualizarDisponibilidadeSemanalSchema,
+  type AtualizarOverrideDisponibilidadeDto,
   type DisponibilidadeSemanalResponseDto,
+  type OverrideDisponibilidadeResponseDto,
 } from '@fluy/schema';
 import {
   AlertController,
@@ -53,11 +55,16 @@ import { ApiError } from '@app/core/errors/api-error';
 import type { PodeDesativarPagina } from '@app/core/guards/alteracoes-nao-salvas.guard';
 import type { JanelaSemanalFormulario } from '@app/features/salao/disponibilidade/contracts';
 import { DIAS_SEMANA } from '@app/features/salao/disponibilidade/disponibilidade.data';
+import { ModalDiaEspecialComponent } from '@app/features/salao/disponibilidade/components/modal-dia-especial/modal-dia-especial.component';
 import { DisponibilidadeService } from '@app/features/salao/disponibilidade/services/disponibilidade.service';
 import {
+  adicionarDiasIso,
   calcularProximoIntervalo,
   extrairDiasComErro,
+  formatarDataDiaEspecial,
   formatarListaDias,
+  formatarResumoDiaEspecial,
+  obterDataHojeIso,
   serializarJanelas,
 } from '@app/features/salao/disponibilidade/utils/disponibilidade-utils';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
@@ -72,6 +79,7 @@ import { ToastService } from '@app/shared/services/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     HeaderComponent,
+    ModalDiaEspecialComponent,
     NavegacaoPainelComponent,
     IonButton,
     IonButtons,
@@ -119,6 +127,34 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
   );
   readonly disponibilidadeSemanal =
     this.disponibilidadeService.disponibilidadeSemanal;
+  readonly overrides = this.disponibilidadeService.overrides;
+  readonly dataHoje = signal(obterDataHojeIso());
+  readonly fimJanelaOverrides = signal(
+    adicionarDiasIso({ data: this.dataHoje(), dias: 30 }),
+  );
+  readonly carregandoMaisOverrides = signal(false);
+  readonly podeCarregarMaisOverrides = computed(
+    () =>
+      this.fimJanelaOverrides() <
+      adicionarDiasIso({ data: this.dataHoje(), dias: 365 }),
+  );
+  readonly modalDiaEspecialAberto = signal(false);
+  readonly overrideEmEdicao = signal<OverrideDisponibilidadeResponseDto | null>(
+    null,
+  );
+  readonly salvandoDiaEspecial = signal(false);
+  readonly erroModalDiaEspecial = signal<string | null>(null);
+  readonly removendoDataEspecial = signal<string | null>(null);
+  readonly diasEspeciaisFuturos = computed(() => {
+    const hoje = this.dataHoje();
+    return this.overrides()
+      .filter((item) => item.data >= hoje)
+      .map((item) => ({
+        ...item,
+        dataFormatada: formatarDataDiaEspecial(item.data),
+        resumo: formatarResumoDiaEspecial(item),
+      }));
+  });
   readonly profissionalSelecionadoId = signal<string | null>(null);
   readonly carregando = signal(true);
   readonly salvando = signal(false);
@@ -524,13 +560,22 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
       );
 
       if (primeiroProfissionalAtivo) {
+        const hoje = obterDataHojeIso();
+        this.dataHoje.set(hoje);
         this.profissionalSelecionadoId.set(primeiroProfissionalAtivo.id);
-        const disponibilidade = await this.disponibilidadeService.getEntidade(
-          primeiroProfissionalAtivo.id,
-        );
+        const fimInicial = adicionarDiasIso({ data: hoje, dias: 30 });
+        this.fimJanelaOverrides.set(fimInicial);
+        const [disponibilidade] = await Promise.all([
+          this.disponibilidadeService.getEntidade(primeiroProfissionalAtivo.id),
+          this.disponibilidadeService.getListaOverrides(
+            primeiroProfissionalAtivo.id,
+            { data_inicio: hoje, data_fim: fimInicial },
+          ),
+        ]);
         this.preencherFormulario(disponibilidade);
       } else {
         this.profissionalSelecionadoId.set(null);
+        this.disponibilidadeService.limparOverrides();
         this.janelasFormulario.set([]);
         this.snapshotSalvo.set('[]');
       }
@@ -541,14 +586,188 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
     }
   }
 
+  abrirNovoDiaEspecial(): void {
+    this.dataHoje.set(obterDataHojeIso());
+    this.overrideEmEdicao.set(null);
+    this.erroModalDiaEspecial.set(null);
+    this.modalDiaEspecialAberto.set(true);
+  }
+
+  editarDiaEspecial(override: OverrideDisponibilidadeResponseDto): void {
+    this.dataHoje.set(obterDataHojeIso());
+    this.overrideEmEdicao.set(override);
+    this.erroModalDiaEspecial.set(null);
+    this.modalDiaEspecialAberto.set(true);
+  }
+
+  fecharModalDiaEspecial(): void {
+    if (this.salvandoDiaEspecial()) {
+      return;
+    }
+
+    this.aoDispensarModalDiaEspecial();
+  }
+
+  aoDispensarModalDiaEspecial(): void {
+    this.modalDiaEspecialAberto.set(false);
+    this.overrideEmEdicao.set(null);
+    this.erroModalDiaEspecial.set(null);
+  }
+
+  async salvarDiaEspecial({
+    data,
+    dados,
+  }: {
+    data: string;
+    dados: AtualizarOverrideDisponibilidadeDto;
+  }): Promise<void> {
+    const profissionalId = this.profissionalSelecionadoId();
+    if (!profissionalId || this.salvandoDiaEspecial()) {
+      return;
+    }
+
+    this.salvandoDiaEspecial.set(true);
+    this.erroModalDiaEspecial.set(null);
+
+    try {
+      const resposta = await this.disponibilidadeService.setOverride(
+        profissionalId,
+        data,
+        dados,
+      );
+      this.modalDiaEspecialAberto.set(false);
+      this.overrideEmEdicao.set(null);
+      void this.toastService
+        .sucesso('Dia especial salvo com sucesso.')
+        .catch(() => {});
+
+      const agendamentosAtivos = resposta.agendamentos_ativos_no_dia ?? 0;
+      if (agendamentosAtivos > 0) {
+        await this.exibirAvisoAgendamentosNoDia(agendamentosAtivos);
+      }
+    } catch (error) {
+      const mensagem =
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível salvar o dia especial. Tente novamente.';
+      this.erroModalDiaEspecial.set(mensagem);
+    } finally {
+      this.salvandoDiaEspecial.set(false);
+    }
+  }
+
+  async confirmarRemocaoDiaEspecial(
+    override: OverrideDisponibilidadeResponseDto,
+  ): Promise<void> {
+    const profissionalId = this.profissionalSelecionadoId();
+    if (!profissionalId || this.removendoDataEspecial()) {
+      return;
+    }
+
+    const alerta = await this.alertController.create({
+      header: 'Voltar ao horário normal',
+      message: `Deseja remover o dia especial de ${formatarDataDiaEspecial(override.data)} e voltar ao horário semanal?`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Remover', role: 'confirm' },
+      ],
+    });
+
+    await alerta.present();
+    const { role } = await alerta.onDidDismiss();
+
+    if (role !== 'confirm') {
+      return;
+    }
+
+    this.removendoDataEspecial.set(override.data);
+
+    try {
+      await this.disponibilidadeService.deleteOverride(
+        profissionalId,
+        override.data,
+      );
+      void this.toastService
+        .sucesso('Dia especial removido.')
+        .catch(() => {});
+    } catch (error) {
+      const mensagem =
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível remover o dia especial.';
+      void this.toastService.erro(mensagem).catch(() => {});
+    } finally {
+      this.removendoDataEspecial.set(null);
+    }
+  }
+
+  async carregarMaisDiasEspeciais(): Promise<void> {
+    const profissionalId = this.profissionalSelecionadoId();
+    if (!profissionalId || this.carregandoMaisOverrides()) {
+      return;
+    }
+
+    this.carregandoMaisOverrides.set(true);
+    const proximoInicio = adicionarDiasIso({
+      data: this.fimJanelaOverrides(),
+      dias: 1,
+    });
+    const proximoFim = adicionarDiasIso({
+      data: proximoInicio,
+      dias: 30,
+    });
+
+    try {
+      await this.disponibilidadeService.carregarMaisOverrides({
+        profissionalId,
+        periodo: { data_inicio: proximoInicio, data_fim: proximoFim },
+      });
+      if (this.profissionalSelecionadoId() === profissionalId) {
+        this.fimJanelaOverrides.set(proximoFim);
+      }
+    } catch (error) {
+      const mensagem =
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível carregar mais dias especiais.';
+      void this.toastService.erro(mensagem).catch(() => {});
+    } finally {
+      this.carregandoMaisOverrides.set(false);
+    }
+  }
+
+  private async exibirAvisoAgendamentosNoDia(total: number): Promise<void> {
+    const mensagem =
+      total === 1
+        ? 'Você tem 1 agendamento neste dia. Ele não será cancelado automaticamente.'
+        : `Você tem ${total} agendamentos neste dia. Eles não serão cancelados automaticamente.`;
+
+    const alerta = await this.alertController.create({
+      header: 'Agendamentos neste dia',
+      message: mensagem,
+      buttons: ['Entendi'],
+    });
+
+    await alerta.present();
+  }
+
   private async carregarDisponibilidade(profissionalId: string): Promise<void> {
     this.carregando.set(true);
     this.erro.set(null);
     this.limparEstadoTransitorio();
 
     try {
-      const disponibilidade =
-        await this.disponibilidadeService.getEntidade(profissionalId);
+      const hoje = obterDataHojeIso();
+      this.dataHoje.set(hoje);
+      const fimInicial = adicionarDiasIso({ data: hoje, dias: 30 });
+      this.fimJanelaOverrides.set(fimInicial);
+      const [disponibilidade] = await Promise.all([
+        this.disponibilidadeService.getEntidade(profissionalId),
+        this.disponibilidadeService.getListaOverrides(profissionalId, {
+          data_inicio: hoje,
+          data_fim: fimInicial,
+        }),
+      ]);
       this.preencherFormulario(disponibilidade);
     } catch (error) {
       this.tratarErro(error);
@@ -569,6 +788,10 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
     this.erroFormulario.set(null);
     this.mensagemSucesso.set(null);
     this.mensagemCopia.set(null);
+    this.modalDiaEspecialAberto.set(false);
+    this.overrideEmEdicao.set(null);
+    this.erroModalDiaEspecial.set(null);
+    this.removendoDataEspecial.set(null);
     this.janelasGuardadasPorDia.clear();
   }
 

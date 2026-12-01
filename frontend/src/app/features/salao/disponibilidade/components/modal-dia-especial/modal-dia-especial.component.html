@@ -1,0 +1,137 @@
+<ion-modal
+  [isOpen]="aberto()"
+  [backdropDismiss]="!salvando()"
+  (didDismiss)="fechar.emit()"
+>
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>{{ tituloModal() }}</ion-title>
+        <ion-buttons slot="end">
+          <ion-button [disabled]="salvando()" (click)="fechar.emit()">
+            Fechar
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="special-day-modal-content">
+      <div class="modal-section">
+        <strong class="section-label">Data</strong>
+        @if (editando()) {
+        <div class="selected-date-badge">
+          <ion-text>{{ dataFormatadaEdicao() }}</ion-text>
+        </div>
+        } @else {
+        <ion-datetime
+          presentation="date"
+          locale="pt-BR"
+          [min]="dataMinima()"
+          [value]="dataSelecionada()"
+          (ionChange)="aoAlterarData($event.detail.value)"
+        ></ion-datetime>
+        }
+      </div>
+
+      <div class="modal-section">
+        <strong class="section-label">Funcionamento neste dia</strong>
+        <ion-radio-group
+          [value]="fechado()"
+          (ionChange)="aoAlterarTipo($event.detail.value)"
+        >
+          <ion-item lines="none">
+            <ion-radio [value]="true" justify="space-between">
+              Fechado o dia todo
+            </ion-radio>
+          </ion-item>
+          <ion-item lines="none">
+            <ion-radio [value]="false" justify="space-between">
+              Horário diferente
+            </ion-radio>
+          </ion-item>
+        </ion-radio-group>
+      </div>
+
+      @if (!fechado()) {
+      <div class="modal-section">
+        <strong class="section-label">Horários de atendimento</strong>
+
+        <div class="periods-list">
+          @for (janela of janelas(); track $index) {
+          <div class="period-row">
+            <div class="time-field">
+              <label class="time-label" [attr.for]="'especial-inicio-' + $index">
+                Das
+              </label>
+              <ion-input
+                type="time"
+                fill="outline"
+                [id]="'especial-inicio-' + $index"
+                [aria-label]="'Horário inicial do período ' + ($index + 1)"
+                [formControl]="janela.controls.hora_inicio"
+                (ionInput)="limparErros()"
+              ></ion-input>
+            </div>
+
+            <div class="time-field">
+              <label class="time-label" [attr.for]="'especial-fim-' + $index">
+                Às
+              </label>
+              <ion-input
+                type="time"
+                fill="outline"
+                [id]="'especial-fim-' + $index"
+                [aria-label]="'Horário final do período ' + ($index + 1)"
+                [formControl]="janela.controls.hora_fim"
+                (ionInput)="limparErros()"
+              ></ion-input>
+            </div>
+
+            <ion-button
+              class="remove-period-button"
+              fill="outline"
+              size="small"
+              [aria-label]="'Remover período ' + ($index + 1)"
+              (click)="removerPeriodo(janela)"
+            >
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </div>
+          }
+        </div>
+
+        <ion-button
+          class="add-period-button"
+          fill="clear"
+          size="small"
+          (click)="adicionarPeriodo()"
+        >
+          <ion-icon slot="start" name="add-outline"></ion-icon>
+          Adicionar período
+        </ion-button>
+      </div>
+      }
+
+      @if (erroExibido()) {
+      <div class="modal-error" role="alert">
+        <ion-text color="danger">{{ erroExibido() }}</ion-text>
+      </div>
+      }
+    </ion-content>
+
+    <ion-footer class="special-day-modal-footer">
+      <ion-button
+        fill="outline"
+        [disabled]="salvando()"
+        (click)="fechar.emit()"
+      >
+        Cancelar
+      </ion-button>
+      <ion-button [disabled]="salvando()" (click)="confirmar()">
+        @if (salvando()) {
+        <ion-spinner name="lines-small"></ion-spinner>
+        } @else { Salvar }
+      </ion-button>
+    </ion-footer>
+  </ng-template>
+</ion-modal>

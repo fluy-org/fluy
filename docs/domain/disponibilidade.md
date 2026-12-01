@@ -62,8 +62,9 @@ Marca que **uma data específica é uma exceção ao template semanal** de uma p
 
 ### Observações
 
+- Na interface do painel, um `override_disponibilidade` é apresentado como **"Dia especial"** (folgas, feriados e horários diferentes).
 - **Reverter para o template** = deletar o `override_disponibilidade`. As `janela_override` associadas caem em cascata.
-- **Alterar disponibilidade não cancela agendamentos conflitantes** — o salão trata caso a caso.
+- **Alterar disponibilidade não cancela agendamentos conflitantes** — o salão trata caso a caso. Ao marcar uma data como fechada (`fechado = true`), o sistema verifica quantos agendamentos ativos (`agendado` ou `reservado` não expirado) existem naquele dia (no fuso do salão) e devolve `agendamentos_ativos_no_dia` para exibir um aviso ao salão (ex.: `"Você tem 2 agendamentos neste dia. Eles não serão cancelados automaticamente."`).
 - **Recorrência de override** (ex.: "toda última sexta é folga") fica fora do MVP.
 
 ---

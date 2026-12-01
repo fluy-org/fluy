@@ -18,6 +18,7 @@ export class DisponibilidadeService {
   private readonly _disponibilidadeSemanal =
     signal<DisponibilidadeSemanalResponseDto | null>(null);
   private readonly _overrides = signal<OverrideDisponibilidadeResponseDto[]>([]);
+  private profissionalOverridesId: string | null = null;
 
   readonly profissionais = this._profissionais.asReadonly();
   readonly disponibilidadeSemanal = this._disponibilidadeSemanal.asReadonly();
@@ -64,6 +65,61 @@ export class DisponibilidadeService {
     profissionalId: string,
     periodo: ListarOverridesDisponibilidadeQueryDto,
   ): Promise<OverrideDisponibilidadeResponseDto[]> {
+    this.profissionalOverridesId = profissionalId;
+    const overrides = await this.buscarOverridesPorPeriodo({
+      profissionalId,
+      periodo,
+    });
+
+    if (this.profissionalOverridesId === profissionalId) {
+      this._overrides.set(overrides);
+    }
+
+    return overrides;
+  }
+
+  async carregarMaisOverrides({
+    profissionalId,
+    periodo,
+  }: {
+    profissionalId: string;
+    periodo: ListarOverridesDisponibilidadeQueryDto;
+  }): Promise<OverrideDisponibilidadeResponseDto[]> {
+    const novos = await this.buscarOverridesPorPeriodo({
+      profissionalId,
+      periodo,
+    });
+
+    if (this.profissionalOverridesId !== profissionalId) {
+      return [];
+    }
+
+    this._overrides.update((atuais) => {
+      const porData = new Map(atuais.map((item) => [item.data, item]));
+      for (const item of novos) {
+        porData.set(item.data, item);
+      }
+
+      return Array.from(porData.values()).sort((a, b) =>
+        a.data.localeCompare(b.data),
+      );
+    });
+
+    return novos;
+  }
+
+  limparOverrides(): void {
+    this.profissionalOverridesId = null;
+    this._overrides.set([]);
+  }
+
+  private async buscarOverridesPorPeriodo({
+    profissionalId,
+    periodo,
+  }: {
+    profissionalId: string;
+    periodo: ListarOverridesDisponibilidadeQueryDto;
+  }): Promise<OverrideDisponibilidadeResponseDto[]> {
     const params = new HttpParams()
       .set('data_inicio', periodo.data_inicio)
       .set('data_fim', periodo.data_fim);
@@ -74,7 +130,6 @@ export class DisponibilidadeService {
       ),
     );
 
-    this._overrides.set(resposta.overrides);
     return resposta.overrides;
   }
 

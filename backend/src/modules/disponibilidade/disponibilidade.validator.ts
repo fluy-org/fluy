@@ -23,7 +23,9 @@ export class DisponibilidadeValidator {
   ): AtualizarOverrideDisponibilidadeDto {
     if (dados.fechado) {
       if (dados.janelas) {
-        throw new BadRequestException('Override fechado não pode ter janelas.');
+        throw new BadRequestException(
+          'Dia especial fechado não pode ter janelas.',
+        );
       }
 
       return dados;
@@ -31,7 +33,7 @@ export class DisponibilidadeValidator {
 
     if (!dados.janelas || dados.janelas.length === 0) {
       throw new BadRequestException(
-        'Informe ao menos uma janela para um override aberto.',
+        'Informe ao menos uma janela para um dia especial aberto.',
       );
     }
 
@@ -47,9 +49,7 @@ export class DisponibilidadeValidator {
     const resultado = dataDisponibilidadeSchema.safeParse(data);
 
     if (!resultado.success) {
-      throw new BadRequestException(
-        'Informe uma data válida no formato YYYY-MM-DD.',
-      );
+      throw new BadRequestException('Escolha uma data válida.');
     }
 
     return resultado.data;

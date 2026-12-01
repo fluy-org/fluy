@@ -1,4 +1,7 @@
-import type { DisponibilidadeSemanalResponseDto } from '@fluy/schema';
+import type {
+  DisponibilidadeSemanalResponseDto,
+  OverrideDisponibilidadeResponseDto,
+} from '@fluy/schema';
 import type { z } from 'zod';
 import { DIAS_SEMANA } from '@app/features/salao/disponibilidade/disponibilidade.data';
 
@@ -115,4 +118,51 @@ export function extrairDiasComErro({
   }
 
   return Array.from(dias);
+}
+
+export function obterDataHojeIso(): string {
+  const agora = new Date();
+  const ano = agora.getFullYear();
+  const mes = String(agora.getMonth() + 1).padStart(2, '0');
+  const dia = String(agora.getDate()).padStart(2, '0');
+  return `${ano}-${mes}-${dia}`;
+}
+
+export function adicionarDiasIso({
+  data,
+  dias,
+}: {
+  data: string;
+  dias: number;
+}): string {
+  const [ano, mes, dia] = data.split('-').map(Number);
+  const resultado = new Date(Date.UTC(ano, mes - 1, dia + dias));
+  const mesResultado = resultado.getUTCMonth() + 1;
+
+  return `${String(resultado.getUTCFullYear()).padStart(4, '0')}-${String(
+    mesResultado,
+  ).padStart(2, '0')}-${String(resultado.getUTCDate()).padStart(2, '0')}`;
+}
+
+export function formatarDataDiaEspecial(data: string): string {
+  const [ano, mes, dia] = data.split('-').map(Number);
+  const dataUtc = new Date(Date.UTC(ano, mes - 1, dia));
+  const diaSemana = dataUtc.getUTCDay();
+  const nomeCurto =
+    DIAS_SEMANA.find((item) => item.valor === diaSemana)?.nomeCurto ?? '';
+  const base = `${nomeCurto}, ${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}`;
+
+  return ano !== new Date().getFullYear() ? `${base}/${ano}` : base;
+}
+
+export function formatarResumoDiaEspecial(
+  override: OverrideDisponibilidadeResponseDto,
+): string {
+  if (override.fechado) {
+    return 'Fechado';
+  }
+
+  return override.janelas
+    .map((janela) => `${janela.hora_inicio}–${janela.hora_fim}`)
+    .join(', ');
 }
