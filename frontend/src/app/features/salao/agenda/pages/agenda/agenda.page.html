@@ -159,6 +159,7 @@
     class="novo-agendamento"
     expand="block"
     routerLink="/painel/agenda/novo"
+    [queryParams]="agendaDoDia()?.data ? { data: agendaDoDia()!.data } : null"
   >
     <ion-icon slot="start" name="add-outline" aria-hidden="true"></ion-icon>
     Novo agendamento

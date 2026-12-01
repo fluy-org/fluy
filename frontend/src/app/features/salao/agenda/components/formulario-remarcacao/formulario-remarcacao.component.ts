@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   output,
   signal,
@@ -15,17 +16,15 @@ import type {
 } from '@fluy/schema';
 import { remarcarAgendamentoSchema } from '@fluy/schema';
 import {
+  AlertController,
   IonButton,
   IonContent,
   IonHeader,
-  IonInput,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular/standalone';
-import { ConfirmacaoEncaixeComponent } from '@app/shared/components/confirmacao-encaixe/confirmacao-encaixe.component';
+import type { GradeDoMes } from '@app/shared/contracts/calendario.types';
+import { EscolhaHorarioComponent } from '@app/shared/components/escolha-horario/escolha-horario.component';
 import { HoraSalaoPipe } from '@app/shared/pipes/hora-salao.pipe';
 import { RotuloAvaliacaoPipe } from '@app/shared/pipes/rotulo-avaliacao.pipe';
-import { SeletorHorarioComponent } from '@app/shared/components/seletor-horario/seletor-horario.component';
 import { zodValidator } from '@app/shared/utils/zod-validator';
 import {
   extrairDataCivil,
@@ -42,35 +41,40 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     HeaderComponent,
-    ConfirmacaoEncaixeComponent,
+    EscolhaHorarioComponent,
     HoraSalaoPipe,
     IonButton,
     IonContent,
     IonHeader,
-    IonInput,
-    IonTitle,
-    IonToolbar,
     ReactiveFormsModule,
     RotuloAvaliacaoPipe,
-    SeletorHorarioComponent,
   ],
 })
 export class FormularioRemarcacaoComponent {
+  private readonly alertController = inject(AlertController);
+  private readonly rotuloAvaliacao = new RotuloAvaliacaoPipe();
+
   readonly agendamento = input.required<AgendamentoDetalheResponseDto>();
+  readonly mes = input.required<string>();
+  readonly grade = input.required<GradeDoMes>();
+  readonly carregandoDias = input(false);
+  readonly erroDias = input<string | null>(null);
   readonly horarios = input<HorariosLivresResponseDto['horarios']>([]);
   readonly carregandoHorarios = input(false);
+  readonly avaliando = input(false);
   readonly avaliacao = input<AvaliacaoHorarioAgendamentoResponseDto | null>(
     null,
   );
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
 
+  readonly mudarMes = output<string>();
+  readonly tentarNovamenteDias = output<void>();
   readonly escolherData = output<string>();
   readonly escolherHorario = output<string>();
   readonly confirmar = output<RemarcarAgendamentoDto>();
   readonly cancelar = output<void>();
 
-  readonly confirmacaoExigida = signal(false);
   readonly erroValidacao = signal<string | null>(null);
 
   readonly formulario = new FormGroup(
@@ -121,8 +125,8 @@ export class FormularioRemarcacaoComponent {
     return formatarDataPorExtenso(data);
   }
 
-  enviarFormulario(): void {
-    if (this.salvando()) {
+  async enviarFormulario(): Promise<void> {
+    if (this.salvando() || this.avaliando()) {
       return;
     }
 
@@ -152,22 +156,41 @@ export class FormularioRemarcacaoComponent {
       avaliacao.status === 'requer_confirmacao' &&
       !resultado.data.confirmar_excecoes
     ) {
-      this.confirmacaoExigida.set(true);
+      await this.confirmarEncaixeNoAlerta(avaliacao);
       return;
     }
 
     this.confirmar.emit(resultado.data);
   }
 
-  confirmarExcecoes(): void {
-    this.formulario.controls.confirmar_excecoes.setValue(true);
-    this.confirmacaoExigida.set(false);
-    this.enviarFormulario();
-  }
+  private async confirmarEncaixeNoAlerta(
+    avaliacao: AvaliacaoHorarioAgendamentoResponseDto,
+  ): Promise<void> {
+    const mensagens = avaliacao.avisos
+      .map((aviso) => this.rotuloAvaliacao.transform(aviso))
+      .join(' ');
+    const alerta = await this.alertController.create({
+      header: 'Confirmar encaixe',
+      message: mensagens || 'Este horário requer confirmação para remarcar.',
+      buttons: [
+        {
+          text: 'Voltar',
+          role: 'cancel',
+          handler: () => {
+            this.formulario.controls.confirmar_excecoes.setValue(false);
+          },
+        },
+        {
+          text: 'Confirmar e remarcar',
+          handler: () => {
+            this.formulario.controls.confirmar_excecoes.setValue(true);
+            void this.enviarFormulario();
+          },
+        },
+      ],
+    });
 
-  cancelarConfirmacao(): void {
-    this.formulario.controls.confirmar_excecoes.setValue(false);
-    this.confirmacaoExigida.set(false);
+    await alerta.present();
   }
 
   cancelarFormulario(): void {
@@ -180,7 +203,6 @@ export class FormularioRemarcacaoComponent {
 
   private limparConfirmacao(): void {
     this.formulario.controls.confirmar_excecoes.setValue(false);
-    this.confirmacaoExigida.set(false);
     this.erroValidacao.set(null);
   }
 }

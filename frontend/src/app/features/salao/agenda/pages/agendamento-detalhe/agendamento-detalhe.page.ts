@@ -28,6 +28,11 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { ApiError } from '@app/core/errors/api-error';
+import {
+  extrairMesDaData,
+  gerarGradeDoMes,
+} from '@app/shared/utils/calendario';
+import { extrairDataCivil } from '@app/shared/utils/data-civil';
 import { DetalheAgendamentoComponent } from '@app/features/salao/agenda/components/detalhe-agendamento/detalhe-agendamento.component';
 import { ConfirmacaoFaltaComponent } from '@app/features/salao/agenda/components/confirmacao-falta/confirmacao-falta.component';
 import { FormularioCancelamentoComponent } from '@app/features/salao/agenda/components/formulario-cancelamento/formulario-cancelamento.component';
@@ -94,8 +99,34 @@ export class AgendamentoDetalhePage implements OnInit {
     [],
   );
   readonly carregandoHorarios = signal(false);
+  readonly avaliandoRemarcacao = signal(false);
+  readonly mesDaRemarcacao = signal(extrairMesDaData(new Date().toISOString()));
+  readonly diasDisponiveisRemarcacao = signal<string[]>([]);
+  readonly diasBloqueadosRemarcacao = signal<string[]>([]);
+  readonly carregandoDiasRemarcacao = signal(false);
+  readonly erroDiasRemarcacao = signal<string | null>(null);
+  readonly gradeDaRemarcacao = computed(() => {
+    const fusoHorario = this.agendamento()?.fuso_horario;
+    const dataMinima = fusoHorario
+      ? extrairDataCivil({
+          instante: new Date().toISOString(),
+          fusoHorario,
+        })
+      : null;
+
+    return gerarGradeDoMes({
+      mes: this.mesDaRemarcacao(),
+      diasDisponiveis: this.diasDisponiveisRemarcacao(),
+      diasBloqueados: this.diasBloqueadosRemarcacao(),
+      modoSalao: true,
+      dataMinima,
+    });
+  });
   readonly avaliacaoDaRemarcacao =
     signal<AvaliacaoHorarioAgendamentoResponseDto | null>(null);
+  private requisicaoDiasRemarcacaoId = 0;
+  private requisicaoHorariosRemarcacaoId = 0;
+  private requisicaoAvaliacaoRemarcacaoId = 0;
 
   readonly estadoPagina = computed<EstadoPaginaDetalhe>(() => {
     if (this.carregando()) {
@@ -137,9 +168,15 @@ export class AgendamentoDetalhePage implements OnInit {
 
   acionar(acao: AcaoAgendamento): void {
     if (acao === 'remarcar') {
+      const fusoHorario = this.agendamento()?.fuso_horario;
+      const hoje = fusoHorario
+        ? extrairDataCivil({ instante: new Date().toISOString(), fusoHorario })
+        : new Date().toISOString().slice(0, 10);
+      this.mesDaRemarcacao.set(extrairMesDaData(hoje));
       this.dataDaRemarcacao.set('');
       this.horariosDaRemarcacao.set([]);
       this.avaliacaoDaRemarcacao.set(null);
+      void this.carregarDiasDaRemarcacao();
     }
 
     this.erroAcao.set(null);
@@ -223,12 +260,14 @@ export class AgendamentoDetalhePage implements OnInit {
 
   async carregarHorariosDaRemarcacao(data: string): Promise<void> {
     const id = this.agendamento()?.id;
+    const requisicaoId = ++this.requisicaoHorariosRemarcacaoId;
 
     this.dataDaRemarcacao.set(data);
     this.horariosDaRemarcacao.set([]);
     this.avaliacaoDaRemarcacao.set(null);
 
-    if (!id) {
+    if (!id || !data) {
+      this.carregandoHorarios.set(false);
       return;
     }
 
@@ -240,44 +279,103 @@ export class AgendamentoDetalhePage implements OnInit {
         { id, dados: { data } },
       );
 
-      this.horariosDaRemarcacao.set(resposta.horarios);
+      if (requisicaoId === this.requisicaoHorariosRemarcacaoId) {
+        this.horariosDaRemarcacao.set(resposta.horarios);
+      }
     } catch (error) {
-      this.tratarErroDaAcao({
-        error,
-        mensagemOffline: 'Sem conexão. Os horários não foram carregados.',
-      });
+      if (requisicaoId === this.requisicaoHorariosRemarcacaoId) {
+        this.tratarErroDaAcao({
+          error,
+          mensagemOffline: 'Sem conexão. Os horários não foram carregados.',
+        });
+      }
     } finally {
-      this.carregandoHorarios.set(false);
+      if (requisicaoId === this.requisicaoHorariosRemarcacaoId) {
+        this.carregandoHorarios.set(false);
+      }
+    }
+  }
+
+  mudarMesDaRemarcacao(mes: string): void {
+    this.mesDaRemarcacao.set(mes);
+    void this.carregarDiasDaRemarcacao();
+  }
+
+  async carregarDiasDaRemarcacao(): Promise<void> {
+    const procedimentoId = this.agendamento()?.procedimento.id;
+    const mes = this.mesDaRemarcacao();
+    const requisicaoId = ++this.requisicaoDiasRemarcacaoId;
+
+    if (!procedimentoId) {
+      this.carregandoDiasRemarcacao.set(false);
+      return;
+    }
+
+    this.carregandoDiasRemarcacao.set(true);
+    this.erroDiasRemarcacao.set(null);
+
+    try {
+      const resposta = await this.agendaService.getDiasDisponiveis({
+        procedimento_id: procedimentoId,
+        mes,
+      });
+
+      if (requisicaoId === this.requisicaoDiasRemarcacaoId) {
+        this.diasDisponiveisRemarcacao.set(resposta.dias);
+        this.diasBloqueadosRemarcacao.set(resposta.dias_bloqueados ?? []);
+      }
+    } catch (error) {
+      if (requisicaoId === this.requisicaoDiasRemarcacaoId) {
+        if (!(error instanceof ApiError)) {
+          throw error;
+        }
+
+        this.erroDiasRemarcacao.set(error.message);
+      }
+    } finally {
+      if (requisicaoId === this.requisicaoDiasRemarcacaoId) {
+        this.carregandoDiasRemarcacao.set(false);
+      }
     }
   }
 
   async avaliarHorarioDaRemarcacao(horaInicio: string): Promise<void> {
     const id = this.agendamento()?.id;
     const data = this.dataDaRemarcacao();
+    const requisicaoId = ++this.requisicaoAvaliacaoRemarcacaoId;
 
     this.avaliacaoDaRemarcacao.set(null);
 
     if (!id || !data || !horaInicio) {
+      this.avaliandoRemarcacao.set(false);
       return;
     }
 
     this.erroAcao.set(null);
+    this.avaliandoRemarcacao.set(true);
 
     try {
-      this.avaliacaoDaRemarcacao.set(
-        await this.agendaService.avaliarHorarioParaRemarcacao({
-          id,
-          dados: {
-            data,
-            hora_inicio: horaInicio,
-          },
-        }),
-      );
-    } catch (error) {
-      this.tratarErroDaAcao({
-        error,
-        mensagemOffline: 'Sem conexão. O horário não foi avaliado.',
+      const avaliacao = await this.agendaService.avaliarHorarioParaRemarcacao({
+        id,
+        dados: {
+          data,
+          hora_inicio: horaInicio,
+        },
       });
+      if (requisicaoId === this.requisicaoAvaliacaoRemarcacaoId) {
+        this.avaliacaoDaRemarcacao.set(avaliacao);
+      }
+    } catch (error) {
+      if (requisicaoId === this.requisicaoAvaliacaoRemarcacaoId) {
+        this.tratarErroDaAcao({
+          error,
+          mensagemOffline: 'Sem conexão. O horário não foi avaliado.',
+        });
+      }
+    } finally {
+      if (requisicaoId === this.requisicaoAvaliacaoRemarcacaoId) {
+        this.avaliandoRemarcacao.set(false);
+      }
     }
   }
 

@@ -7,7 +7,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { addIcons } from 'ionicons';
 import {
   calendarOutline,
@@ -34,7 +34,7 @@ import { ApiError } from '@app/core/errors/api-error';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { LinkPublicoComponent } from '@app/shared/components/link-publico/link-publico.component';
 import { AgendamentoCardComponent } from '@app/features/salao/agenda/components/agendamento-card/agendamento-card.component';
-import { CalendarioMesComponent } from '@app/features/salao/agenda/components/calendario-mes/calendario-mes.component';
+import { CalendarioMesComponent } from '@app/shared/components/calendario-mes/calendario-mes.component';
 import { NavegacaoDiaComponent } from '@app/features/salao/agenda/components/navegacao-dia/navegacao-dia.component';
 import { AgendaService } from '@app/features/salao/agenda/services/agenda.service';
 import { PrimeirosPassosService } from '@app/features/salao/primeiros-passos/services/primeiros-passos.service';
@@ -86,6 +86,7 @@ export class AgendaPage implements OnInit, OnDestroy {
   private readonly agendaService = inject(AgendaService);
   private readonly primeirosPassosService = inject(PrimeirosPassosService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly agendaDoDia = this.agendaService.agendaDoDia;
   readonly resumoDoPeriodo = this.agendaService.resumoDoPeriodo;
@@ -100,6 +101,7 @@ export class AgendaPage implements OnInit, OnDestroy {
   readonly carregandoResumo = signal(false);
   readonly erroResumo = signal<string | null>(null);
   private pollingId: ReturnType<typeof setInterval> | null = null;
+  private carregadoNaCriacao = false;
 
   readonly grupos = computed(() =>
     agruparPorEncerramento(this.agendaDoDia()?.agendamentos ?? []),
@@ -135,7 +137,9 @@ export class AgendaPage implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    void this.carregar();
+    this.carregadoNaCriacao = true;
+    const dataInicial = this.route.snapshot.queryParamMap.get('data');
+    void this.carregar(dataInicial ?? undefined);
     void this.primeirosPassosService
       .carregar()
       .then((setup) => {
@@ -180,6 +184,16 @@ export class AgendaPage implements OnInit, OnDestroy {
     this.pararPolling();
   }
 
+  ionViewWillEnter(): void {
+    if (this.carregadoNaCriacao) {
+      this.carregadoNaCriacao = false;
+      return;
+    }
+
+    const dataParam = this.route.snapshot.queryParamMap.get('data');
+    void this.carregar(dataParam ?? this.agendaDoDia()?.data);
+  }
+
   ionViewDidEnter(): void {
     this.iniciarPolling();
     void this.primeirosPassosService
@@ -193,6 +207,7 @@ export class AgendaPage implements OnInit, OnDestroy {
   }
 
   ionViewDidLeave(): void {
+    this.carregadoNaCriacao = false;
     this.pararPolling();
   }
 

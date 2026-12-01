@@ -187,33 +187,41 @@
 
           @if (etapaAberta() === 3) {
           <div class="section-content">
-            <ion-input
-              formControlName="data"
-              type="date"
-              label="Data"
-              labelPlacement="stacked"
-              (ionChange)="carregarHorarios()"
-            ></ion-input>
-
-            <app-seletor-horario
+            <app-escolha-horario
+              [mes]="mesCalendario()"
+              [grade]="gradeCalendario()"
+              [data]="formulario.controls.data.value"
               [horarios]="horarios()"
-              [horarioSelecionado]="formulario.controls.hora_inicio.value"
-              [carregando]="carregandoHorarios()"
-              [desabilitado]="!formulario.controls.procedimento_id.value || !formulario.controls.data.value"
-              (escolher)="selecionarHorario($event)"
-            ></app-seletor-horario>
+              [horaSelecionada]="formulario.controls.hora_inicio.value || null"
+              [carregandoHorarios]="carregandoHorarios()"
+              [carregandoDias]="carregandoDias()"
+              [erro]="erroDias()"
+              [mostrarCabecalho]="false"
+              [permitirEncaixe]="true"
+              [desabilitado]="!formulario.controls.procedimento_id.value"
+              (mudarMes)="mudarMesCalendario($event)"
+              (selecionarData)="selecionarDataCalendario($event)"
+              (selecionarHora)="selecionarHorario($event)"
+              (tentarNovamente)="carregarDiasDisponiveis()"
+            ></app-escolha-horario>
 
             @if (avaliacao(); as resultado) {
             <div
               class="avaliacao"
               [class.avaliacao-alerta]="resultado.status === 'requer_confirmacao'"
+              [class.avaliacao-erro]="resultado.status === 'indisponivel'"
             >
-              <ion-badge
-                [color]="resultado.status === 'disponivel' ? 'success' : 'warning'"
-              >
-                {{ resultado.status === 'disponivel' ? 'Horário disponível' :
-                'Requer confirmação' }}
-              </ion-badge>
+              @switch (resultado.status) {
+                @case ('disponivel') {
+                  <ion-badge color="success">Horário disponível</ion-badge>
+                }
+                @case ('requer_confirmacao') {
+                  <ion-badge color="warning">Requer confirmação</ion-badge>
+                }
+                @case ('indisponivel') {
+                  <ion-badge color="danger">Horário indisponível</ion-badge>
+                }
+              }
 
               @for (aviso of resultado.avisos; track aviso) {
               <p>{{ aviso | rotuloAvaliacao }}</p>
@@ -231,19 +239,6 @@
       <ion-text color="danger"
         ><p class="mensagem-erro">{{ erro() }}</p></ion-text
       >
-      } @if (agendamentoCriado()) {
-      <ion-text color="success">
-        <p class="mensagem-sucesso">
-          Agendamento criado para {{ inicioAgendamentoFormatado() }}.
-        </p>
-      </ion-text>
-      } @if (confirmacaoExigida()) {
-      <app-confirmacao-encaixe
-        acao="continuar"
-        [avisos]="avaliacao()?.avisos ?? []"
-        (confirmar)="confirmarExcecoes()"
-        (voltar)="cancelarConfirmacao()"
-      ></app-confirmacao-encaixe>
       }
     </form>
     }
@@ -257,10 +252,10 @@
   </ion-button>
   <ion-button
     type="button"
-    [disabled]="salvando() || formulario.invalid"
+    [disabled]="salvando() || avaliandoHorario() || formulario.invalid"
     (click)="enviarFormulario()"
   >
-    {{ salvando() ? 'Salvando...' : 'Agendar' }}
+    {{ avaliandoHorario() ? 'Verificando horário…' : salvando() ? 'Salvando...' : 'Agendar' }}
   </ion-button>
 </div>
 }

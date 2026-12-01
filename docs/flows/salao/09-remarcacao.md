@@ -8,8 +8,8 @@ Permitir que o salão mova um agendamento existente para outra data/horário (a 
 
 1. Salão abre o agendamento em `Agendado`.
 2. Clica em **Remarcar**.
-3. Sistema exibe seletor de nova data/hora:
-   - Mostra disponibilidade real (janelas + agendamentos existentes).
+3. Sistema exibe o calendário mensal compartilhado para escolha da nova data/hora:
+   - Mostra disponibilidade real (dias com vaga destacados, dias no passado e dias com override "sem atendimento" bloqueados, e área recolhível "Outro horário (encaixe)").
    - Considera a mesma duração do procedimento original.
 4. Salão escolhe novo horário.
 5. Sistema valida:

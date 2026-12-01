@@ -139,21 +139,29 @@ export const horariosLivresResponseSchema = z
   })
   .meta({ id: 'HorariosLivresResponse' });
 
-export const listarDiasDisponiveisPublicosQuerySchema = z
+export const listarDiasDisponiveisQuerySchema = z
   .object({
     procedimento_id: procedimentoIdSchema,
     mes: z
       .string()
       .regex(/^\d{4}-\d{2}$/, 'Informe o mês no formato AAAA-MM.'),
-    credencial: z.uuid('Informe uma credencial de dispositivo válida.').optional(),
   })
   .strict()
-  .meta({ id: 'ListarDiasDisponiveisPublicosQuery' });
+  .meta({ id: 'ListarDiasDisponiveisQuery' });
+
+export const listarDiasDisponiveisPublicosQuerySchema =
+  listarDiasDisponiveisQuerySchema
+    .extend({
+      credencial: z.uuid('Informe uma credencial de dispositivo válida.').optional(),
+    })
+    .strict()
+    .meta({ id: 'ListarDiasDisponiveisPublicosQuery' });
 
 export const diasDisponiveisResponseSchema = z
   .object({
     mes: z.string().regex(/^\d{4}-\d{2}$/),
     dias: z.array(dataSchema),
+    dias_bloqueados: z.array(dataSchema).optional(),
   })
   .meta({ id: 'DiasDisponiveisResponse' });
 

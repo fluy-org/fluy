@@ -14,6 +14,7 @@ import type {
   criarAgendamentoSchema,
   criarAgendamentoPublicoSchema,
   horariosLivresResponseSchema,
+  listarDiasDisponiveisQuerySchema,
   listarDiasDisponiveisPublicosQuerySchema,
   diasDisponiveisResponseSchema,
   consultarAgendamentoPublicoQuerySchema,
@@ -60,6 +61,9 @@ export type AvaliarHorarioRemarcacaoQueryDto = z.infer<
 >;
 export type HorariosLivresResponseDto = z.infer<
   typeof horariosLivresResponseSchema
+>;
+export type ListarDiasDisponiveisQueryDto = z.infer<
+  typeof listarDiasDisponiveisQuerySchema
 >;
 export type ListarDiasDisponiveisPublicosQueryDto = z.infer<
   typeof listarDiasDisponiveisPublicosQuerySchema

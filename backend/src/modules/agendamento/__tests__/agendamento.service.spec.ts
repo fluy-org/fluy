@@ -164,3 +164,86 @@ describe('AgendamentoService: dispensa de antecipação pública', () => {
     );
   });
 });
+
+describe('AgendamentoService: listarDiasDisponiveis', () => {
+  const repository = {
+    listarOcupacoesDoDia: jest.fn(),
+  };
+  const agendamentoDisponibilidadeService = {
+    listarHorariosLivres: jest.fn(),
+  };
+  const disponibilidadeService = {
+    listarProfissionaisComJanelasNoDia: jest.fn(),
+  };
+  const procedimentoService = {
+    buscarParaAgendamentoManual: jest.fn(),
+  };
+  const salaoConfiguracaoService = {
+    buscar: jest.fn(),
+  };
+  const salaoConsultaService = {
+    obterFusoHorario: jest.fn(),
+  };
+
+  const service = new AgendamentoService(
+    repository as never,
+    agendamentoDisponibilidadeService as never,
+    {} as never,
+    disponibilidadeService as never,
+    procedimentoService as never,
+    salaoConfiguracaoService as never,
+    salaoConsultaService as never,
+    {} as never,
+    {} as never,
+    {} as never,
+  );
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.useFakeTimers().setSystemTime(new Date('2026-11-10T12:00:00.000Z'));
+    salaoConsultaService.obterFusoHorario.mockResolvedValue('America/Sao_Paulo');
+    salaoConfiguracaoService.buscar.mockResolvedValue({
+      granularidade_min: 30,
+      antecedencia_min_horas: 2,
+      antecedencia_max_dias: 5,
+    });
+    procedimentoService.buscarParaAgendamentoManual.mockResolvedValue({
+      id: 'proc-1',
+      duracao_min: 30,
+    });
+    repository.listarOcupacoesDoDia.mockResolvedValue([]);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('retorna dias com vaga, dias_bloqueados quando todas profissionais estão fechadas e busca metadados do salão uma única vez', async () => {
+    disponibilidadeService.listarProfissionaisComJanelasNoDia.mockImplementation(
+      async ({ data }: { data: string }) => {
+        if (data === '2026-11-05' || data === '2026-11-12') {
+          return [{ id: 'prof-1', fechado: true, janelas: [] }];
+        }
+        return [{ id: 'prof-1', fechado: false, janelas: [{ hora_inicio: '09:00', hora_fim: '18:00' }] }];
+      },
+    );
+    agendamentoDisponibilidadeService.listarHorariosLivres.mockImplementation(
+      ({ data }: { data: string }) => (data === '2026-11-11' || data === '2026-11-20' ? ['09:00'] : []),
+    );
+
+    const resultado = await service.listarDiasDisponiveis({
+      salaoId: 'salao-1',
+      dados: { procedimento_id: 'proc-1', mes: '2026-11' },
+      respeitarAntecedenciaMax: false,
+    });
+
+    expect(resultado).toEqual({
+      mes: '2026-11',
+      dias: ['2026-11-11', '2026-11-20'],
+      dias_bloqueados: ['2026-11-05', '2026-11-12'],
+    });
+    expect(salaoConsultaService.obterFusoHorario).toHaveBeenCalledTimes(1);
+    expect(salaoConfiguracaoService.buscar).toHaveBeenCalledTimes(1);
+    expect(procedimentoService.buscarParaAgendamentoManual).toHaveBeenCalledTimes(1);
+  });
+});

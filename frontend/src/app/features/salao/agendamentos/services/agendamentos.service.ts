@@ -1,11 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import type {
   AgendamentoResponseDto,
   AvaliacaoHorarioAgendamentoResponseDto,
   AvaliarHorarioAgendamentoQueryDto,
   CriarAgendamentoDto,
+  DiasDisponiveisResponseDto,
   HorariosLivresResponseDto,
+  ListarDiasDisponiveisQueryDto,
   ListarHorariosLivresQueryDto,
 } from '@fluy/schema';
 import { firstValueFrom } from 'rxjs';
@@ -13,11 +15,17 @@ import { firstValueFrom } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class AgendamentosService {
   private readonly http = inject(HttpClient);
-  private readonly _agendamentoCriado = signal<AgendamentoResponseDto | null>(
-    null,
-  );
 
-  readonly agendamentoCriado = this._agendamentoCriado.asReadonly();
+  getDiasDisponiveis(
+    dados: ListarDiasDisponiveisQueryDto,
+  ): Promise<DiasDisponiveisResponseDto> {
+    return firstValueFrom(
+      this.http.get<DiasDisponiveisResponseDto>(
+        '/agendamentos/dias-disponiveis',
+        { params: dados },
+      ),
+    );
+  }
 
   getHorariosLivres(
     dados: ListarHorariosLivresQueryDto,
@@ -41,14 +49,9 @@ export class AgendamentosService {
     );
   }
 
-  async setEntidade(
-    dados: CriarAgendamentoDto,
-  ): Promise<AgendamentoResponseDto> {
-    const agendamento = await firstValueFrom(
+  setEntidade(dados: CriarAgendamentoDto): Promise<AgendamentoResponseDto> {
+    return firstValueFrom(
       this.http.post<AgendamentoResponseDto>('/agendamentos', dados),
     );
-
-    this._agendamentoCriado.set(agendamento);
-    return agendamento;
   }
 }

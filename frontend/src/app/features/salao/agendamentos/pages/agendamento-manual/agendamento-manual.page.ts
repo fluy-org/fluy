@@ -21,13 +21,13 @@ import {
   formatarWhatsappInternacional,
 } from '@fluy/schema';
 import {
+  AlertController,
   IonBadge,
   IonButton,
   IonCard,
   IonCardContent,
   IonContent,
   IonHeader,
-  IonInput,
   IonModal,
   IonSearchbar,
   IonSelect,
@@ -36,9 +36,14 @@ import {
   IonText,
 } from '@ionic/angular/standalone';
 import { ApiError } from '@app/core/errors/api-error';
-import { ConfirmacaoEncaixeComponent } from '@app/shared/components/confirmacao-encaixe/confirmacao-encaixe.component';
-import { SeletorHorarioComponent } from '@app/shared/components/seletor-horario/seletor-horario.component';
+import { EscolhaHorarioComponent } from '@app/shared/components/escolha-horario/escolha-horario.component';
 import { RotuloAvaliacaoPipe } from '@app/shared/pipes/rotulo-avaliacao.pipe';
+import { ToastService } from '@app/shared/services/toast.service';
+import {
+  extrairMesDaData,
+  gerarGradeDoMes,
+} from '@app/shared/utils/calendario';
+import { extrairDataCivil } from '@app/shared/utils/data-civil';
 import { AgendamentosService } from '@app/features/salao/agendamentos/services/agendamentos.service';
 import { FILTROS_PADRAO_LISTA_CLIENTES } from '@app/features/salao/clientes/clientes-data';
 import { FormularioClienteComponent } from '@app/features/salao/clientes/components/formulario-cliente/formulario-cliente.component';
@@ -54,17 +59,15 @@ import { zodValidator } from '@app/shared/utils/zod-validator';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ConfirmacaoEncaixeComponent,
+    EscolhaHorarioComponent,
     FormularioClienteComponent,
     HeaderComponent,
-    SeletorHorarioComponent,
     IonBadge,
     IonButton,
     IonCard,
     IonCardContent,
     IonContent,
     IonHeader,
-    IonInput,
     IonModal,
     IonSearchbar,
     IonSelect,
@@ -79,39 +82,45 @@ export class AgendamentoManualPage implements OnInit {
   private readonly agendamentosService = inject(AgendamentosService);
   private readonly clientesService = inject(ClientesService);
   private readonly procedimentosService = inject(ProcedimentosService);
+  private readonly alertController = inject(AlertController);
+  private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly rotuloAvaliacao = new RotuloAvaliacaoPipe();
 
   readonly clientes = signal<ClienteListaItemResponseDto[]>([]);
   readonly procedimentos = this.procedimentosService.procedimentos;
-  readonly agendamentoCriado = this.agendamentosService.agendamentoCriado;
-  readonly inicioAgendamentoFormatado = computed(() => {
-    const inicioEm = this.agendamentoCriado()?.inicio_em;
-
-    if (!inicioEm) {
-      return '';
-    }
-
-    return new Intl.DateTimeFormat('pt-BR', {
-      dateStyle: 'short',
-      timeStyle: 'short',
-    }).format(new Date(inicioEm));
-  });
+  readonly mesCalendario = signal(extrairMesDaData(new Date().toISOString()));
+  readonly diasDisponiveis = signal<string[]>([]);
+  readonly diasBloqueados = signal<string[]>([]);
+  readonly carregandoDias = signal(false);
+  readonly erroDias = signal<string | null>(null);
+  readonly gradeCalendario = computed(() =>
+    gerarGradeDoMes({
+      mes: this.mesCalendario(),
+      diasDisponiveis: this.diasDisponiveis(),
+      diasBloqueados: this.diasBloqueados(),
+      modoSalao: true,
+    }),
+  );
   readonly horarios = signal<HorariosLivresResponseDto['horarios']>([]);
   readonly avaliacao = signal<AvaliacaoHorarioAgendamentoResponseDto | null>(
     null,
   );
   readonly carregandoInicial = signal(true);
   readonly carregandoHorarios = signal(false);
+  readonly avaliandoHorario = signal(false);
   readonly salvando = signal(false);
   readonly erro = signal<string | null>(null);
-  readonly confirmacaoExigida = signal(false);
   readonly termoPesquisaCliente = signal('');
   readonly formularioClienteAberto = signal(false);
   readonly salvandoCliente = signal(false);
   readonly erroFormularioCliente = signal<string | null>(null);
   readonly etapaAberta = signal<1 | 2 | 3>(1);
   readonly formatarWhatsapp = formatarWhatsappInternacional;
+  private requisicaoDiasId = 0;
+  private requisicaoHorariosId = 0;
+  private requisicaoAvaliacaoId = 0;
   // A lista de clientes é paginada; a selecionada pode não estar na página
   // carregada, então a tela guarda a própria referência.
   readonly clienteSelecionada = signal<ClienteResponseDto | null>(null);
@@ -192,10 +201,82 @@ export class AgendamentoManualPage implements OnInit {
   }
 
   async selecionarProcedimento(): Promise<void> {
-    await this.carregarHorarios();
-
     if (this.formulario.controls.procedimento_id.value) {
       this.etapaAberta.set(3);
+    }
+
+    await Promise.all([
+      this.carregarDiasDisponiveis(),
+      this.carregarHorarios(),
+    ]);
+  }
+
+  mudarMesCalendario(mes: string): void {
+    this.mesCalendario.set(mes);
+    void this.carregarDiasDisponiveis();
+  }
+
+  selecionarDataCalendario(data: string): void {
+    this.formulario.controls.data.setValue(data);
+    this.formulario.controls.confirmar_excecoes.setValue(false);
+    void this.carregarHorarios();
+  }
+
+  async carregarDiasDisponiveis(): Promise<void> {
+    const procedimentoId = this.formulario.controls.procedimento_id.value;
+    const mes = this.mesCalendario();
+    const requisicaoId = ++this.requisicaoDiasId;
+
+    if (!procedimentoId) {
+      this.diasDisponiveis.set([]);
+      this.diasBloqueados.set([]);
+      this.carregandoDias.set(false);
+      return;
+    }
+
+    this.carregandoDias.set(true);
+    this.erroDias.set(null);
+
+    try {
+      const resposta = await this.agendamentosService.getDiasDisponiveis({
+        procedimento_id: procedimentoId,
+        mes,
+      });
+
+      if (requisicaoId !== this.requisicaoDiasId) {
+        return;
+      }
+
+      const bloqueados = resposta.dias_bloqueados ?? [];
+      this.diasDisponiveis.set(resposta.dias);
+      this.diasBloqueados.set(bloqueados);
+
+      const dataAtual = this.formulario.controls.data.value;
+      if (dataAtual && bloqueados.includes(dataAtual)) {
+        this.formulario.controls.data.setValue('');
+        this.formulario.controls.hora_inicio.setValue('');
+        this.horarios.set([]);
+        this.avaliacao.set(null);
+      }
+
+      if (!this.formulario.controls.data.value && resposta.dias.length > 0) {
+        this.formulario.controls.data.setValue(resposta.dias[0]);
+        await this.carregarHorarios();
+      }
+    } catch (error) {
+      if (requisicaoId !== this.requisicaoDiasId) {
+        return;
+      }
+
+      if (!(error instanceof ApiError)) {
+        throw error;
+      }
+
+      this.erroDias.set(error.message);
+    } finally {
+      if (requisicaoId === this.requisicaoDiasId) {
+        this.carregandoDias.set(false);
+      }
     }
   }
 
@@ -245,13 +326,14 @@ export class AgendamentoManualPage implements OnInit {
   async carregarHorarios(): Promise<void> {
     const procedimentoId = this.formulario.controls.procedimento_id.value;
     const data = this.formulario.controls.data.value;
+    const requisicaoId = ++this.requisicaoHorariosId;
 
     this.formulario.controls.hora_inicio.setValue('');
     this.horarios.set([]);
     this.avaliacao.set(null);
-    this.confirmacaoExigida.set(false);
 
     if (!procedimentoId || !data) {
+      this.carregandoHorarios.set(false);
       return;
     }
 
@@ -264,22 +346,39 @@ export class AgendamentoManualPage implements OnInit {
         data,
       });
 
-      this.horarios.set(resposta.horarios);
+      if (requisicaoId === this.requisicaoHorariosId) {
+        this.horarios.set(resposta.horarios);
+      }
     } catch (error) {
-      this.tratarErro(error);
+      if (requisicaoId === this.requisicaoHorariosId) {
+        this.tratarErro(error);
+      }
     } finally {
-      this.carregandoHorarios.set(false);
+      if (requisicaoId === this.requisicaoHorariosId) {
+        this.carregandoHorarios.set(false);
+      }
     }
   }
 
   async selecionarHorario(horaInicio: string): Promise<void> {
     this.formulario.controls.hora_inicio.setValue(horaInicio);
+    this.formulario.controls.confirmar_excecoes.setValue(false);
     this.avaliacao.set(null);
-    this.confirmacaoExigida.set(false);
+
+    if (!horaInicio) {
+      ++this.requisicaoAvaliacaoId;
+      this.avaliandoHorario.set(false);
+      return;
+    }
+
     await this.avaliarHorarioSelecionado();
   }
 
   async enviarFormulario(): Promise<void> {
+    if (this.avaliandoHorario() || this.salvando()) {
+      return;
+    }
+
     this.formulario.markAllAsTouched();
 
     const resultado = criarAgendamentoSchema.safeParse(
@@ -304,22 +403,41 @@ export class AgendamentoManualPage implements OnInit {
       avaliacao.status === 'requer_confirmacao' &&
       !resultado.data.confirmar_excecoes
     ) {
-      this.confirmacaoExigida.set(true);
+      await this.confirmarEncaixeNoAlerta(avaliacao);
       return;
     }
 
     await this.criarAgendamento(resultado.data);
   }
 
-  async confirmarExcecoes(): Promise<void> {
-    this.formulario.controls.confirmar_excecoes.setValue(true);
-    this.confirmacaoExigida.set(false);
-    await this.enviarFormulario();
-  }
+  private async confirmarEncaixeNoAlerta(
+    avaliacao: AvaliacaoHorarioAgendamentoResponseDto,
+  ): Promise<void> {
+    const mensagens = avaliacao.avisos
+      .map((aviso) => this.rotuloAvaliacao.transform(aviso))
+      .join(' ');
+    const alerta = await this.alertController.create({
+      header: 'Confirmar encaixe',
+      message: mensagens || 'Este horário requer confirmação para agendar.',
+      buttons: [
+        {
+          text: 'Voltar',
+          role: 'cancel',
+          handler: () => {
+            this.formulario.controls.confirmar_excecoes.setValue(false);
+          },
+        },
+        {
+          text: 'Confirmar e agendar',
+          handler: () => {
+            this.formulario.controls.confirmar_excecoes.setValue(true);
+            void this.enviarFormulario();
+          },
+        },
+      ],
+    });
 
-  cancelarConfirmacao(): void {
-    this.formulario.controls.confirmar_excecoes.setValue(false);
-    this.confirmacaoExigida.set(false);
+    await alerta.present();
   }
 
   private async carregarDadosIniciais(): Promise<void> {
@@ -332,10 +450,41 @@ export class AgendamentoManualPage implements OnInit {
         this.procedimentosService.getLista(),
         this.preSelecionarCliente(),
       ]);
+      this.preSelecionarData();
+
+      if (
+        this.formulario.controls.cliente_id.value &&
+        this.formulario.controls.procedimento_id.value
+      ) {
+        this.etapaAberta.set(3);
+        await Promise.all([
+          this.carregarDiasDisponiveis(),
+          this.carregarHorarios(),
+        ]);
+      }
     } catch (error) {
       this.tratarErro(error);
     } finally {
       this.carregandoInicial.set(false);
+    }
+  }
+
+  private preSelecionarData(): void {
+    const dataParam = this.route.snapshot.queryParamMap.get('data');
+
+    if (dataParam && /^\d{4}-\d{2}-\d{2}$/.test(dataParam)) {
+      this.formulario.controls.data.setValue(dataParam);
+      this.mesCalendario.set(extrairMesDaData(dataParam));
+      return;
+    }
+
+    const fusoHorario = this.clientesService.fusoHorario();
+    if (fusoHorario) {
+      this.mesCalendario.set(
+        extrairMesDaData(
+          extrairDataCivil({ instante: new Date().toISOString(), fusoHorario }),
+        ),
+      );
     }
   }
 
@@ -389,7 +538,9 @@ export class AgendamentoManualPage implements OnInit {
       return;
     }
 
+    const requisicaoId = ++this.requisicaoAvaliacaoId;
     this.erro.set(null);
+    this.avaliandoHorario.set(true);
 
     try {
       const avaliacao = await this.agendamentosService.avaliarHorario({
@@ -398,9 +549,17 @@ export class AgendamentoManualPage implements OnInit {
         hora_inicio: horaInicio,
       });
 
-      this.avaliacao.set(avaliacao);
+      if (requisicaoId === this.requisicaoAvaliacaoId) {
+        this.avaliacao.set(avaliacao);
+      }
     } catch (error) {
-      this.tratarErro(error);
+      if (requisicaoId === this.requisicaoAvaliacaoId) {
+        this.tratarErro(error);
+      }
+    } finally {
+      if (requisicaoId === this.requisicaoAvaliacaoId) {
+        this.avaliandoHorario.set(false);
+      }
     }
   }
 
@@ -409,16 +568,57 @@ export class AgendamentoManualPage implements OnInit {
     this.erro.set(null);
 
     try {
-      await this.agendamentosService.setEntidade(dados);
-      this.formulario.reset({ confirmar_excecoes: false });
-      this.clienteSelecionada.set(null);
-      this.horarios.set([]);
-      this.avaliacao.set(null);
+      const agendamento = await this.agendamentosService.setEntidade(dados);
+      const fusoHorario =
+        this.clientesService.fusoHorario() ?? 'America/Sao_Paulo';
+      await this.toastService.sucesso(
+        this.formatarMensagemCriacao({
+          inicioEm: agendamento.inicio_em,
+          fusoHorario,
+        }),
+      );
+
+      const clienteId = this.route.snapshot.queryParamMap.get('cliente_id');
+      if (clienteId) {
+        void this.router.navigate(['/painel/clientes', clienteId]);
+      } else {
+        void this.router.navigate(['/painel/agenda'], {
+          queryParams: { data: dados.data },
+        });
+      }
     } catch (error) {
       this.tratarErro(error);
     } finally {
       this.salvando.set(false);
     }
+  }
+
+  private formatarMensagemCriacao({
+    inicioEm,
+    fusoHorario,
+  }: {
+    inicioEm: string;
+    fusoHorario: string;
+  }): string {
+    const data = new Date(inicioEm);
+    const partes = new Intl.DateTimeFormat('pt-BR', {
+      timeZone: fusoHorario,
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(data);
+    const obter = (tipo: Intl.DateTimeFormatPartTypes) =>
+      partes.find((p) => p.type === tipo)?.value ?? '';
+    const diaSemana = obter('weekday').replace(/\.$/, '');
+    const dia = obter('day');
+    const mes = obter('month');
+    const hora = obter('hour');
+    const minuto = obter('minute');
+
+    return `Agendamento criado: ${diaSemana}, ${dia}/${mes} às ${hora}:${minuto}`;
   }
 
   private tratarErro(error: unknown): void {

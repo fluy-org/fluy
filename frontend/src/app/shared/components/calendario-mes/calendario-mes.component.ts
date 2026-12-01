@@ -13,12 +13,12 @@ import {
   IonSpinner,
   IonText,
 } from '@ionic/angular/standalone';
-import { ROTULOS_DIAS_DA_SEMANA } from '@app/features/salao/agenda/agenda-data';
+import type { GradeDoMes } from '@app/shared/contracts/calendario.types';
 import {
   adicionarMesesNoMes,
   formatarMesPorExtenso,
-} from '@app/features/salao/agenda/agenda-utils';
-import type { GradeDoMes } from '@app/features/salao/agenda/contracts';
+  ROTULOS_DIAS_DA_SEMANA,
+} from '@app/shared/utils/calendario';
 
 @Component({
   selector: 'app-calendario-mes',

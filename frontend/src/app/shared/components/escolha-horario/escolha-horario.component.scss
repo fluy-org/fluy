@@ -11,6 +11,13 @@
   background: var(--fluy-color-surface);
 }
 
+.escolha-horario.sem-cabecalho {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
 header {
   display: flex;
   gap: var(--fluy-space-3);
@@ -55,17 +62,19 @@ header > div ion-text,
   overflow: hidden;
 }
 
+.sem-cabecalho .calendario-wrapper {
+  margin: 0;
+}
+
+.calendario-wrapper.desabilitado {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 .estado {
   display: flex;
   align-items: center;
   gap: var(--fluy-space-2);
-}
-
-.erro {
-  padding: var(--fluy-space-3);
-  border-radius: var(--fluy-radius-md);
-  color: var(--fluy-color-danger);
-  background: var(--fluy-color-danger-bg);
 }
 
 .horarios-secao {
@@ -102,4 +111,18 @@ header > div ion-text,
   --color: var(--fluy-color-on-primary);
   --background: var(--fluy-color-primary);
   font-weight: var(--fluy-font-weight-semibold);
+}
+
+.encaixe-secao {
+  display: grid;
+  gap: var(--fluy-space-2);
+}
+
+.encaixe-toggle {
+  justify-self: start;
+  --padding-start: 0;
+}
+
+.encaixe-input {
+  max-width: 200px;
 }

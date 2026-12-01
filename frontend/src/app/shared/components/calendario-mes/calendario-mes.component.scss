@@ -63,6 +63,12 @@
   cursor: pointer;
 }
 
+.dia-livre {
+  background: var(--fluy-color-decorative-light);
+  color: var(--fluy-color-title);
+  font-weight: 600;
+}
+
 .dia-vazio {
   background: transparent;
   color: var(--fluy-color-muted);
@@ -71,7 +77,8 @@
 
 .dia-selecionado {
   border-color: var(--fluy-color-primary);
-  background: var(--fluy-color-primary-light, rgba(235, 75, 125, 0.1));
+  background: rgba(var(--fluy-color-primary-rgb), 0.14);
+  color: var(--fluy-color-primary);
   font-weight: 700;
 }
 

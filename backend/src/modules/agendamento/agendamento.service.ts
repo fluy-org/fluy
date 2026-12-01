@@ -95,22 +95,30 @@ export class AgendamentoService {
   async listarDiasDisponiveis({
     salaoId,
     dados,
+    respeitarAntecedenciaMax = true,
   }: {
     salaoId: string;
     dados: { procedimento_id: string; mes: string };
-  }): Promise<{ mes: string; dias: string[] }> {
-    const fusoHorario =
-      await this.salaoConsultaService.obterFusoHorario(salaoId);
-    const configuracao = await this.salaoConfiguracaoService.buscar(salaoId);
-    const agoraCivil = utcParaDataHoraCivil({
-      dataHora: new Date(),
+    respeitarAntecedenciaMax?: boolean;
+  }): Promise<{ mes: string; dias: string[]; dias_bloqueados: string[] }> {
+    const [fusoHorario, configuracao, procedimento] = await Promise.all([
+      this.salaoConsultaService.obterFusoHorario(salaoId),
+      this.salaoConfiguracaoService.buscar(salaoId),
+      this.procedimentoService.buscarParaAgendamentoManual({
+        id: dados.procedimento_id,
+        salaoId,
+      }),
+    ]);
+
+    const agora = new Date();
+    const hojeStr = utcParaDataHoraCivil({
+      dataHora: agora,
       fusoHorario,
-    });
-    const hojeStr = agoraCivil.data;
+    }).data;
     const [ano, numeroDoMes] = dados.mes.split('-').map(Number);
     const totalDias = new Date(Date.UTC(ano, numeroDoMes, 0)).getUTCDate();
 
-    const dataMaximaObj = new Date();
+    const dataMaximaObj = new Date(agora);
     dataMaximaObj.setUTCDate(
       dataMaximaObj.getUTCDate() + configuracao.antecedencia_max_dias,
     );
@@ -119,30 +127,89 @@ export class AgendamentoService {
       fusoHorario,
     }).data;
 
+    const datasDoMes = Array.from(
+      { length: totalDias },
+      (_, index) => `${dados.mes}-${String(index + 1).padStart(2, '0')}`,
+    );
+
+    const avaliacoes: {
+      dataStr: string;
+      disponivel: boolean;
+      bloqueado: boolean;
+    }[] = [];
+    const tamanhoLote = 5;
+
+    for (let i = 0; i < datasDoMes.length; i += tamanhoLote) {
+      const lote = datasDoMes.slice(i, i + tamanhoLote);
+      const resultadosLote = await Promise.all(
+        lote.map(async (dataStr) => {
+          const foraDoIntervalo =
+            dataStr < hojeStr ||
+            (respeitarAntecedenciaMax && dataStr > dataMaximaStr);
+
+          // Para o salão (respeitarAntecedenciaMax = false), ainda precisamos saber
+          // quais dias do mês inteiro estão fechados por override "sem atendimento".
+          if (foraDoIntervalo && respeitarAntecedenciaMax) {
+            return { dataStr, disponivel: false, bloqueado: false };
+          }
+
+          const profissionais =
+            await this.disponibilidadeService.listarProfissionaisComJanelasNoDia({
+              salaoId,
+              data: dataStr,
+            });
+          const bloqueado =
+            profissionais.length > 0 &&
+            profissionais.every((profissional) => profissional.fechado);
+
+          if (bloqueado || foraDoIntervalo) {
+            return { dataStr, disponivel: false, bloqueado };
+          }
+
+          const ocupacoes = await this.agendamentoRepository.listarOcupacoesDoDia({
+            salaoId,
+            data: dataStr,
+            fusoHorario,
+          });
+          const horarios =
+            this.agendamentoDisponibilidadeService.listarHorariosLivres({
+              ...this.montarDadosParaAvaliarDisponibilidade({
+                dadosParaAvaliacao: {
+                  configuracao,
+                  fusoHorario,
+                  ocupacoes,
+                  procedimento,
+                  profissionais,
+                },
+                data: dataStr,
+                horaInicio: '00:00',
+                duracaoMin: procedimento.duracao_min,
+              }),
+              apenasDisponiveis: true,
+              bloquearInicioPassado: true,
+            });
+
+          return {
+            dataStr,
+            disponivel: horarios.length > 0,
+            bloqueado: false,
+          };
+        }),
+      );
+      avaliacoes.push(...resultadosLote);
+    }
+
     const dias: string[] = [];
-
-    for (let dia = 1; dia <= totalDias; dia++) {
-      const dataStr = `${dados.mes}-${String(dia).padStart(2, '0')}`;
-      if (dataStr < hojeStr || dataStr > dataMaximaStr) {
-        continue;
-      }
-
-      const resultado = await this.listarHorariosLivres({
-        salaoId,
-        dados: {
-          procedimento_id: dados.procedimento_id,
-          data: dataStr,
-        },
-        apenasDisponiveis: true,
-        bloquearInicioPassado: true,
-      });
-
-      if (resultado.horarios.length > 0) {
-        dias.push(dataStr);
+    const dias_bloqueados: string[] = [];
+    for (const item of avaliacoes) {
+      if (item.bloqueado) {
+        dias_bloqueados.push(item.dataStr);
+      } else if (item.disponivel) {
+        dias.push(item.dataStr);
       }
     }
 
-    return { mes: dados.mes, dias };
+    return { mes: dados.mes, dias, dias_bloqueados };
   }
 
   async listarAgendaDoDia({

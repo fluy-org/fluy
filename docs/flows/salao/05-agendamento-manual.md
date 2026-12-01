@@ -10,14 +10,14 @@ Permitir que o salão registre agendamentos criados fora do fluxo digital (clien
 2. Sistema pede:
    - **Cliente** — buscar cadastro existente por nome/WhatsApp OU criar novo cadastro (nome + WhatsApp).
    - **Procedimento** — selecionar do catálogo (mostra ativos + inativos com aviso, para casos de encaixe pontual).
-   - **Data e horário** — pré-preenchido se veio de um slot vago; editável.
+   - **Data e horário** — escolhidos no calendário mensal compartilhado (com destaque nos dias que possuem vagas livres, bloqueio apenas nos dias fechados por override "sem atendimento", e área recolhível "Outro horário (encaixe)"); pré-preenchido se veio da agenda ou de um slot vago; editável.
    - **Sinal** — opção "sem sinal", "sinal registrado como pago" (ex.: cliente pagou em dinheiro por antecipação), ou "gerar link de sinal para cliente" (usa o gateway normal).
    - **Observações** (opcional).
 3. Sistema valida disponibilidade (janela + conflitos).
 4. Salão confirma.
 5. Sistema cria o agendamento diretamente em estado `Agendado` (se sinal registrado como pago OU sem sinal) OU `Reservado` (se optou por gerar link de sinal e aguardar pagamento).
 6. Sistema notifica a cliente (via push PWA, se tiver ativado, OU aparece no próximo acesso dela).
-7. Slot ocupado; salão volta à agenda.
+7. Slot ocupado; salão volta automaticamente à agenda posicionada no dia do agendamento (ou à ficha da cliente, se começou por lá), com aviso de sucesso no fuso do salão e lista recarregada imediatamente.
 
 ## Variações
 

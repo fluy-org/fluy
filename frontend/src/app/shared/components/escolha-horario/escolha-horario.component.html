@@ -1,13 +1,15 @@
-<section class="escolha-horario" aria-labelledby="titulo-horario">
-  <header>
-    <ion-text>2</ion-text>
-    <div>
-      <h2 id="titulo-horario">Data e horário</h2>
-      <ion-text>Escolha quando deseja realizar o procedimento.</ion-text>
-    </div>
-  </header>
+<section class="escolha-horario" [class.sem-cabecalho]="!mostrarCabecalho()" aria-labelledby="titulo-horario">
+  @if (mostrarCabecalho()) {
+    <header>
+      <ion-text>2</ion-text>
+      <div>
+        <h2 id="titulo-horario">Data e horário</h2>
+        <ion-text>Escolha quando deseja realizar o procedimento.</ion-text>
+      </div>
+    </header>
+  }
 
-  <div class="calendario-wrapper">
+  <div class="calendario-wrapper" [class.desabilitado]="desabilitado()">
     <app-calendario-mes
       [mes]="mes()"
       [diaSelecionado]="data()"
@@ -16,6 +18,7 @@
       [erro]="erro()"
       (mudarMes)="mudarMes.emit($event)"
       (selecionarDia)="selecionarData.emit($event)"
+      (tentarNovamente)="tentarNovamente.emit()"
     ></app-calendario-mes>
   </div>
 
@@ -34,6 +37,7 @@
           <ion-button
             type="button"
             fill="outline"
+            [disabled]="desabilitado()"
             [class.selecionado]="horaSelecionada() === horario.hora_inicio"
             [attr.aria-pressed]="horaSelecionada() === horario.hora_inicio"
             (click)="selecionarHora.emit(horario.hora_inicio)"
@@ -42,6 +46,33 @@
           </ion-button>
         }
       </div>
+    </div>
+  }
+
+  @if (permitirEncaixe() && data() && !desabilitado()) {
+    <div class="encaixe-secao">
+      <ion-button
+        type="button"
+        fill="clear"
+        size="small"
+        class="encaixe-toggle"
+        [attr.aria-expanded]="encaixeAberto()"
+        (click)="alternarEncaixe()"
+      >
+        Outro horário (encaixe)
+      </ion-button>
+
+      @if (encaixeAberto()) {
+        <div class="encaixe-input">
+          <ion-input
+            type="time"
+            label="Horário de encaixe"
+            labelPlacement="stacked"
+            [value]="valorEncaixe()"
+            (ionChange)="selecionarHorarioEncaixe($event.detail.value)"
+          ></ion-input>
+        </div>
+      }
     </div>
   }
 </section>

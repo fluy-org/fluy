@@ -37,7 +37,7 @@ import type {
 import { formatarWhatsappInternacional } from '@fluy/schema';
 import { CabecalhoPublicoComponent } from '@app/features/pagina-cliente/components/cabecalho-publico/cabecalho-publico.component';
 import { CatalogoProcedimentosComponent } from '@app/features/pagina-cliente/components/catalogo-procedimentos/catalogo-procedimentos.component';
-import { EscolhaHorarioComponent } from '@app/features/pagina-cliente/components/escolha-horario/escolha-horario.component';
+import { EscolhaHorarioComponent } from '@app/shared/components/escolha-horario/escolha-horario.component';
 import {
   ConfirmacaoAgendamentoComponent,
   type ConfirmacaoAgendamentoEvento,
@@ -52,7 +52,7 @@ import { CalendarioAgendamentoService } from '@app/features/avisos/services/cale
 import {
   extrairMesDaData,
   gerarGradeDoMes,
-} from '@app/features/salao/agenda/agenda-utils';
+} from '@app/shared/utils/calendario';
 
 @Component({
   selector: 'app-pagina-cliente-page',

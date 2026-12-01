@@ -44,7 +44,8 @@
         <button
           type="button"
           class="dia"
-          [class.dia-vazio]="dia.total === 0"
+          [class.dia-livre]="dia.livre"
+          [class.dia-vazio]="!dia.livre && dia.total === 0"
           [class.dia-selecionado]="dia.data === diaSelecionado()"
           [class.dia-desabilitado]="dia.desabilitado"
           [disabled]="dia.desabilitado"

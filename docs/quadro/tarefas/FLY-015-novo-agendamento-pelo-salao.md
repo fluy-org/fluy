@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Alta |
 | **Área** | Painel do salão · Novo agendamento e remarcação |
 | **Origem** | Teste manual do dono + auditoria |
@@ -118,14 +118,14 @@ O fluxo documentado (`docs/flows/salao/05-agendamento-manual.md`, passo 7) diz "
 
 ## Critérios de conclusão
 
-- [ ] O novo agendamento e a remarcação usam o mesmo componente de calendário da página da cliente.
-- [ ] No calendário do salão, os dias com vaga são destacados e os outros continuam clicáveis.
-- [ ] No calendário do salão, o encaixe fora da janela continua possível.
-- [ ] Na página da cliente, nada muda no comportamento: os dias sem vaga continuam desabilitados.
-- [ ] Depois de "Agendar", o usuário cai na agenda do dia do agendamento, vê o aviso de sucesso e o card novo sem esperar o polling.
-- [ ] Abrir "Novo agendamento" de novo não mostra mensagem antiga.
-- [ ] A partir da agenda, a data em foco chega pré-selecionada.
-- [ ] Tocar em "Agendar" durante a verificação do horário não gera o erro "Escolha um horário disponível."
-- [ ] O horário indisponível mostra um selo próprio.
-- [ ] A confirmação de encaixe aparece sobre a tela, sem precisar rolar.
-- [ ] Todas as datas e horas exibidas nessas telas usam o fuso do salão.
+- [x] O novo agendamento e a remarcação usam o mesmo componente de calendário da página da cliente.
+- [x] No calendário do salão, os dias com vaga são destacados e os outros continuam clicáveis.
+- [x] No calendário do salão, o encaixe fora da janela continua possível.
+- [x] Na página da cliente, nada muda no comportamento: os dias sem vaga continuam desabilitados.
+- [x] Depois de "Agendar", o usuário cai na agenda do dia do agendamento, vê o aviso de sucesso e o card novo sem esperar o polling.
+- [x] Abrir "Novo agendamento" de novo não mostra mensagem antiga.
+- [x] A partir da agenda, a data em foco chega pré-selecionada.
+- [x] Tocar em "Agendar" durante a verificação do horário não gera o erro "Escolha um horário disponível."
+- [x] O horário indisponível mostra um selo próprio.
+- [x] A confirmação de encaixe aparece sobre a tela, sem precisar rolar.
+- [x] Todas as datas e horas exibidas nessas telas usam o fuso do salão.

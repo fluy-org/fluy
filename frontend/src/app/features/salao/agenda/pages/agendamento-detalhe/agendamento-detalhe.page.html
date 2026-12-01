@@ -162,11 +162,18 @@
     @if (agendamento(); as detalhe) {
       <app-formulario-remarcacao
         [agendamento]="detalhe"
+        [mes]="mesDaRemarcacao()"
+        [grade]="gradeDaRemarcacao()"
+        [carregandoDias]="carregandoDiasRemarcacao()"
+        [erroDias]="erroDiasRemarcacao()"
         [horarios]="horariosDaRemarcacao()"
         [carregandoHorarios]="carregandoHorarios()"
+        [avaliando]="avaliandoRemarcacao()"
         [avaliacao]="avaliacaoDaRemarcacao()"
         [salvando]="executando()"
         [erroExterno]="erroAcao()"
+        (mudarMes)="mudarMesDaRemarcacao($event)"
+        (tentarNovamenteDias)="carregarDiasDaRemarcacao()"
         (escolherData)="carregarHorariosDaRemarcacao($event)"
         (escolherHorario)="avaliarHorarioDaRemarcacao($event)"
         (confirmar)="confirmarRemarcacao($event)"

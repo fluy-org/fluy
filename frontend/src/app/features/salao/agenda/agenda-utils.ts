@@ -1,9 +1,13 @@
-import type {
-  AgendamentoAgendaResponseDto,
-  ResumoAgendaResponseDto,
-} from '@fluy/schema';
+import type { AgendamentoAgendaResponseDto } from '@fluy/schema';
 import { ESTADOS_ENCERRADOS } from './agenda-data';
-import type { GradeDoMes, GruposDaAgenda } from './contracts';
+import type { GruposDaAgenda } from './contracts';
+
+export {
+  adicionarMesesNoMes,
+  extrairMesDaData,
+  formatarMesPorExtenso,
+  gerarGradeDoMes,
+} from '@app/shared/utils/calendario';
 
 export function adicionarDiasNaData({
   data,
@@ -17,82 +21,17 @@ export function adicionarDiasNaData({
   return new Date(Date.UTC(ano, mes - 1, dia + dias)).toISOString().slice(0, 10);
 }
 
-export function extrairMesDaData(data: string): string {
-  return data.slice(0, 7);
-}
-
 export function calcularIntervaloDoMes(mes: string): {
   dataInicio: string;
   dataFim: string;
 } {
+  const [ano, numeroDoMes] = mes.split('-').map(Number);
+  const totalDias = new Date(Date.UTC(ano, numeroDoMes, 0)).getUTCDate();
+
   return {
-    dataInicio: montarData({ mes, dia: 1 }),
-    dataFim: montarData({ mes, dia: contarDiasDoMes(mes) }),
+    dataInicio: `${mes}-01`,
+    dataFim: `${mes}-${totalDias.toString().padStart(2, '0')}`,
   };
-}
-
-export function adicionarMesesNoMes({
-  mes,
-  meses,
-}: {
-  mes: string;
-  meses: number;
-}): string {
-  const { ano, numeroDoMes } = separarMes(mes);
-  const resultado = new Date(Date.UTC(ano, numeroDoMes - 1 + meses, 1));
-  const mesResultado = resultado.getUTCMonth() + 1;
-
-  return `${resultado.getUTCFullYear().toString().padStart(4, '0')}-${mesResultado
-    .toString()
-    .padStart(2, '0')}`;
-}
-
-export function formatarMesPorExtenso(mes: string): string {
-  const { ano, numeroDoMes } = separarMes(mes);
-
-  return new Intl.DateTimeFormat('pt-BR', {
-    timeZone: 'UTC',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(Date.UTC(ano, numeroDoMes - 1, 1)));
-}
-
-export function gerarGradeDoMes({
-  mes,
-  contagens,
-  diasDisponiveis,
-}: {
-  mes: string;
-  contagens?: ResumoAgendaResponseDto['dias'];
-  diasDisponiveis?: string[] | null;
-}): GradeDoMes {
-  const diaDaSemanaInicial = calcularDiaDaSemanaInicial(mes);
-  const totalPorData = new Map(
-    contagens ? contagens.map(({ data, total }) => [data, total]) : [],
-  );
-  const setDisponiveis = diasDisponiveis ? new Set(diasDisponiveis) : null;
-
-  // As células nulas do início empurram o dia 1 para a coluna certa; a grade
-  // do template quebra a linha a cada sete, então o mês termina onde acaba.
-  return Array.from(
-    { length: diaDaSemanaInicial + contarDiasDoMes(mes) },
-    (_, indice) => {
-      const dia = indice - diaDaSemanaInicial + 1;
-
-      if (dia < 1) {
-        return null;
-      }
-
-      const data = montarData({ mes, dia });
-
-      return {
-        data,
-        dia,
-        total: totalPorData.get(data) ?? 0,
-        desabilitado: setDisponiveis ? !setDisponiveis.has(data) : false,
-      };
-    },
-  );
 }
 
 export function agruparPorEncerramento(
@@ -106,28 +45,4 @@ export function agruparPorEncerramento(
       ESTADOS_ENCERRADOS.includes(agendamento.estado),
     ),
   };
-}
-
-function separarMes(mes: string): { ano: number; numeroDoMes: number } {
-  const [ano, numeroDoMes] = mes.split('-').map(Number);
-
-  return { ano, numeroDoMes };
-}
-
-function montarData({ mes, dia }: { mes: string; dia: number }): string {
-  return `${mes}-${dia.toString().padStart(2, '0')}`;
-}
-
-// Dia 0 de um mês é o último dia do mês anterior, então pedir o dia 0 do mês
-// seguinte devolve quantos dias o mês pedido tem.
-function contarDiasDoMes(mes: string): number {
-  const { ano, numeroDoMes } = separarMes(mes);
-
-  return new Date(Date.UTC(ano, numeroDoMes, 0)).getUTCDate();
-}
-
-function calcularDiaDaSemanaInicial(mes: string): number {
-  const { ano, numeroDoMes } = separarMes(mes);
-
-  return new Date(Date.UTC(ano, numeroDoMes - 1, 1)).getUTCDay();
 }

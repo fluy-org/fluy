@@ -31,8 +31,10 @@ import {
   CancelarAgendamentoRequestDto,
   ConcluirAgendamentoRequestDto,
   CriarAgendamentoRequestDto,
+  DiasDisponiveisResponseDto,
   HorariosLivresResponseDto,
   ListarAgendaDiaQueryDto,
+  ListarDiasDisponiveisQueryDto,
   ListarHorariosLivresQueryDto,
   ListarHorariosLivresRemarcacaoQueryDto,
   ListarResumoAgendaQueryDto,
@@ -116,6 +118,32 @@ export class AgendamentoController {
         dados,
       }),
     );
+  }
+
+  @Get('dias-disponiveis')
+  @ApiOperation({
+    summary: 'Lista dias com horários disponíveis e dias fechados no mês',
+  })
+  @ApiOkResponse({
+    description: 'Dias disponíveis e dias bloqueados por override no mês.',
+    type: DiasDisponiveisResponseDto.Output,
+  })
+  @ApiBadRequestResponse({ description: 'Parâmetros de consulta inválidos.' })
+  @ApiUnauthorizedResponse({
+    description: 'Bearer token ausente ou inválido.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Salão, configuração ou procedimento não encontrado.',
+  })
+  async listarDiasDisponiveis(
+    @TenantFromOwner() tenant: TenantContext,
+    @Query() dados: ListarDiasDisponiveisQueryDto,
+  ) {
+    return this.agendamentoService.listarDiasDisponiveis({
+      salaoId: tenant.salaoId,
+      dados,
+      respeitarAntecedenciaMax: false,
+    });
   }
 
   @Get('avaliacao')
