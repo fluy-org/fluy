@@ -34,10 +34,17 @@
     <div class="galeria">
       @for (anexo of anexos(); track anexo.id; let indice = $index) {
         <article class="anexo">
-          <ion-img
-            [src]="anexo.url"
-            [alt]="'Anexo interno ' + (indice + 1)"
-          ></ion-img>
+          <button
+            type="button"
+            class="miniatura-botao"
+            [attr.aria-label]="'Ampliar anexo interno ' + (indice + 1)"
+            (click)="ampliarImagem({ url: anexo.url, indice })"
+          >
+            <ion-img
+              [src]="anexo.url"
+              [alt]="'Anexo interno ' + (indice + 1)"
+            ></ion-img>
+          </button>
           <ion-button
             class="remover"
             size="small"
@@ -45,7 +52,7 @@
             fill="solid"
             aria-label="Remover anexo"
             [disabled]="removendoId() === anexo.id"
-            (click)="remover(anexo)"
+            (click)="confirmarRemocao(anexo)"
           >
             <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
           </ion-button>
@@ -60,3 +67,9 @@
     <ion-text class="erro" color="danger">{{ erro() }}</ion-text>
   }
 </section>
+
+<app-modal-imagem-ampliada
+  [url]="imagemAmpliada()?.url ?? null"
+  [titulo]="imagemAmpliada()?.titulo ?? 'Anexo interno'"
+  (fechar)="fecharImagem()"
+></app-modal-imagem-ampliada>

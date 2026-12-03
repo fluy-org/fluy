@@ -1,65 +1,135 @@
 @if (agendamento(); as detalhe) {
-  <section class="destaque" [style.--cor-estado]="estilo().corCss">
-    <p class="destaque__data">{{ dataPorExtenso() }}</p>
-    <div class="destaque__linha">
-      <span class="destaque__hora">
-        {{ detalhe.inicio_em | horaSalao: detalhe.fuso_horario }}
-      </span>
-      <ion-badge [color]="estilo().cor">{{ estilo().rotulo }}</ion-badge>
+  <section class="resumo" [style.--cor-estado]="estilo().corCss">
+    <div class="resumo__cabecalho">
+      <div>
+        <p class="resumo__data">{{ dataPorExtenso() }}</p>
+        <div class="resumo__linha-hora">
+          <span class="resumo__hora">
+            {{ detalhe.inicio_em | horaSalao: detalhe.fuso_horario }}
+          </span>
+          <ion-badge [color]="estilo().cor">{{ estilo().rotulo }}</ion-badge>
+        </div>
+        @if (detalhe.remarcado_vezes > 0) {
+          <p class="resumo__remarcacoes">
+            Remarcado {{ detalhe.remarcado_vezes }}
+            {{ detalhe.remarcado_vezes === 1 ? 'vez' : 'vezes' }}
+          </p>
+        }
+      </div>
     </div>
-    <p class="destaque__duracao">{{ duracao() }} de atendimento</p>
-    @if (detalhe.remarcado_vezes > 0) {
-      <p class="destaque__remarcacoes">
-        Remarcado {{ detalhe.remarcado_vezes }}
-        {{ detalhe.remarcado_vezes === 1 ? 'vez' : 'vezes' }}
+
+    <div class="resumo__divisor"></div>
+
+    <div class="resumo__secao">
+      <div class="resumo__cliente">
+        <div>
+          <span class="resumo__rotulo">Cliente</span>
+          <p class="resumo__principal">{{ detalhe.cliente.nome }}</p>
+          <ion-text color="medium" class="resumo__apoio">
+            {{ whatsapp() }}
+          </ion-text>
+        </div>
+        <div class="resumo__acoes-cliente">
+          <ion-button
+            fill="outline"
+            size="small"
+            [href]="whatsappUrl()"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ion-icon slot="start" name="logo-whatsapp"></ion-icon>
+            WhatsApp
+          </ion-button>
+          <ion-button
+            fill="outline"
+            size="small"
+            [routerLink]="['/painel/clientes', detalhe.cliente.id]"
+          >
+            <ion-icon slot="start" name="person-outline"></ion-icon>
+            Ver ficha
+          </ion-button>
+        </div>
+      </div>
+    </div>
+
+    <div class="resumo__divisor"></div>
+
+    <div class="resumo__secao">
+      <span class="resumo__rotulo">Procedimento</span>
+      <p class="resumo__principal">
+        {{ detalhe.procedimento.nome }} · {{ duracao() }}
       </p>
-    }
-  </section>
+    </div>
 
-  <section class="bloco">
-    <h2 class="bloco__titulo">Cliente</h2>
-    <a
-      class="bloco__principal bloco__link"
-      [routerLink]="['/painel/clientes', detalhe.cliente.id]"
-      [replaceUrl]="true"
-    >
-      {{ detalhe.cliente.nome }}
-    </a>
-    <p class="bloco__apoio">{{ whatsapp() }}</p>
-  </section>
+    <div class="resumo__divisor"></div>
 
-  <section class="bloco">
-    <h2 class="bloco__titulo">Procedimento</h2>
-    <p class="bloco__principal">{{ detalhe.procedimento.nome }}</p>
-    <p class="bloco__apoio">{{ duracao() }}</p>
-  </section>
-
-  <section class="bloco">
-    <h2 class="bloco__titulo">Valores</h2>
-    <dl class="recibo">
-      <dt>Total</dt>
-      <dd>{{ valorFormatado(detalhe.preco_total) }}</dd>
-
-      <dt>Sinal</dt>
-      <dd>{{ valorFormatado(detalhe.valor_sinal) }}</dd>
-
-      <dt>Pago</dt>
-      <dd>{{ valorFormatado(detalhe.valor_pago) }}</dd>
-
-      @if (detalhe.pagamento_no_salao) {
-        <dt>Cobrança</dt>
-        <dd>No salão</dd>
-      }
-
-      <div class="recibo__divisor"></div>
-
-      <dt class="recibo__saldo">Pendente</dt>
-      <dd
-        class="recibo__saldo"
-        [class.recibo__saldo--quitado]="detalhe.valor_pendente === 0"
+    <div class="resumo__secao">
+      <button
+        type="button"
+        class="valores-resumo"
+        [attr.aria-expanded]="valoresExpandidos()"
+        (click)="alternarValores()"
       >
-        {{ valorFormatado(detalhe.valor_pendente) }}
-      </dd>
-    </dl>
+        <span class="valores-resumo__texto">{{ resumoValores() }}</span>
+        <ion-icon
+          [name]="valoresExpandidos() ? 'chevron-up-outline' : 'chevron-down-outline'"
+          aria-hidden="true"
+        ></ion-icon>
+      </button>
+
+      @if (valoresExpandidos()) {
+        <dl class="recibo">
+          <dt>Total</dt>
+          <dd>{{ valorFormatado(detalhe.preco_total) }}</dd>
+
+          <dt>Sinal</dt>
+          <dd>{{ valorFormatado(detalhe.valor_sinal) }}</dd>
+
+          <dt>Pago</dt>
+          <dd>{{ valorFormatado(detalhe.valor_pago) }}</dd>
+
+          @if (detalhe.pagamento_no_salao) {
+            <dt>Cobrança</dt>
+            <dd>No salão</dd>
+          }
+
+          @if (!semAtendimento()) {
+            <div class="recibo__divisor"></div>
+
+            <dt class="recibo__saldo">Pendente</dt>
+            <dd
+              class="recibo__saldo"
+              [class.recibo__saldo--quitado]="detalhe.valor_pendente === 0"
+            >
+              {{ valorFormatado(detalhe.valor_pendente) }}
+            </dd>
+          } @else if (detalhe.valor_pago > 0) {
+            <div class="recibo__divisor"></div>
+
+            <dt class="recibo__saldo">Retido</dt>
+            <dd class="recibo__saldo">
+              {{ valorFormatado(detalhe.valor_pago) }}
+            </dd>
+          }
+        </dl>
+      }
+    </div>
   </section>
+
+  @if (textoReservado(); as mensagemReservado) {
+    <section class="card-estado card-estado--reservado" role="status">
+      <ion-text>{{ mensagemReservado }}</ion-text>
+    </section>
+  }
+
+  @if (textoDesfecho(); as mensagemDesfecho) {
+    <section
+      class="card-estado"
+      [style.--cor-estado]="estilo().corCss"
+      role="status"
+    >
+      <span class="card-estado__rotulo">Desfecho</span>
+      <p class="card-estado__texto">{{ mensagemDesfecho }}</p>
+    </section>
+  }
 }

@@ -68,6 +68,7 @@ export class FormularioConclusaoComponent {
   readonly quantidadeAnexosAlterada = output<number>();
 
   readonly valorNaoRecebido = signal(false);
+  readonly anexosAbertos = signal(false);
   readonly erroValidacao = signal<string | null>(null);
 
   readonly metodos = METODO_PAGAMENTO_MANUAL.map((valor) => ({
@@ -95,6 +96,10 @@ export class FormularioConclusaoComponent {
     },
     { validators: zodValidator(concluirAgendamentoSchema) },
   );
+
+  alternarAnexos(): void {
+    this.anexosAbertos.update((aberto) => !aberto);
+  }
 
   alternarValorNaoRecebido(naoRecebido: boolean): void {
     this.erroValidacao.set(null);

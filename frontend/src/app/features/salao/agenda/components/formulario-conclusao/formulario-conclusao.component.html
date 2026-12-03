@@ -27,16 +27,11 @@
     </dd>
   </dl>
 
-  <app-secao-anexos
-    [agendamentoId]="detalhe.id"
-    (quantidadeAlterada)="quantidadeAnexosAlterada.emit($event)"
-  ></app-secao-anexos>
-
   <form [formGroup]="formulario" (ngSubmit)="enviarFormulario()">
     @if (metodoExigido()) {
       <ion-select
         formControlName="metodo_pagamento"
-        label="Como recebeu o restante?"
+        [label]="'Como recebeu os ' + valorFormatado(detalhe.valor_pendente) + ' restantes?'"
         labelPlacement="stacked"
         placeholder="Selecione o método"
         interface="action-sheet"
@@ -69,6 +64,28 @@
         Este agendamento já está quitado. Nenhum pagamento será registrado.
       </ion-text>
     }
+
+    <div class="anexos-opcionais">
+      <ion-button
+        type="button"
+        fill="clear"
+        size="small"
+        (click)="alternarAnexos()"
+      >
+        {{
+          anexosAbertos()
+            ? "Ocultar fotos do resultado"
+            : "Adicionar fotos do resultado (opcional)"
+        }}
+      </ion-button>
+
+      @if (anexosAbertos()) {
+        <app-secao-anexos
+          [agendamentoId]="detalhe.id"
+          (quantidadeAlterada)="quantidadeAnexosAlterada.emit($event)"
+        ></app-secao-anexos>
+      }
+    </div>
 
     @if (erroValidacao()) {
       <ion-text class="mensagem-erro">{{ erroValidacao() }}</ion-text>

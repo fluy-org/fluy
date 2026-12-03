@@ -30,7 +30,7 @@ Permitir que o salão cancele um agendamento (por motivo próprio: doença do pr
 ## Regras de negócio
 
 - **Diferente do cancelamento pela cliente**, cancelamento pelo salão normalmente resulta em **reembolso do sinal** (é decisão do salão, não da cliente).
-- **Tratamento do sinal — decisão adiada:** MVP precisa definir se sistema oferece "reembolso automático via gateway" ou "reembolso manual" (salão trata fora do sistema).
+- **Tratamento do sinal no MVP (FLY-016):** no MVP, não há estorno automático via gateway. Quando houver valor já pago (`valor_pago > 0`), o valor permanece registrado como retido no sistema ("Cancelamento pelo salão sem reembolso" no faturamento) e eventual devolução é combinada diretamente entre salão e cliente fora do sistema. O modal de cancelamento informa explicitamente essa regra ao salão antes da confirmação.
 - **Slot é liberado imediatamente** após o cancelamento.
 - **Cliente é sempre notificada.**
 - **Motivo do cancelamento é apenas para registro interno do salão**; NÃO é exibido para a cliente (para evitar constrangimentos).

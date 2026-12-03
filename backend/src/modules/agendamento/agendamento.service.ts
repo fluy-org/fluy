@@ -282,6 +282,7 @@ export class AgendamentoService {
       status_pagamento: agendamento.status_pagamento,
       situacao_pagamento: agendamento.situacao_pagamento,
       motivo_cancelamento: agendamento.motivo_cancelamento,
+      desfecho: agendamento.desfecho ?? null,
       ...calcularAcoesDoAgendamento({
         estado: agendamento.estado,
         inicioEm: agendamento.inicio_em,
@@ -553,10 +554,13 @@ export class AgendamentoService {
     return {
       ...agendamento,
       valorPago,
-      valorPendente: calcularValorPendente({
-        precoTotal: agendamento.preco_total,
-        valorPago,
-      }),
+      valorPendente:
+        agendamento.estado === 'cancelado' || agendamento.estado === 'falta'
+          ? '0.00'
+          : calcularValorPendente({
+              precoTotal: agendamento.preco_total,
+              valorPago,
+            }),
     };
   }
 }

@@ -64,6 +64,8 @@ Estados `concluido`, `cancelado` e `falta` são terminais no MVP.
 - **Valores são congelados no ato da criação** — alterações posteriores no procedimento não afetam agendamentos existentes.
 - **Reserva expirada** é cancelada por job e preservada no histórico (com motivo 'Reserva expirada.').
 - **Múltiplos pagamentos** compõem a quitação: agendamento está quitado quando `soma(pagamento confirmado) ≥ preco_total`.
+- **Saldo pendente em estados sem atendimento**: nos estados `cancelado` e `falta`, o atendimento não ocorrerá, portanto `valor_pendente` é zerado (`0.00`) na leitura da agenda e do detalhe. Eventual valor já pago (`valor_pago > 0`) permanece visível como retido (e é tratado no faturamento).
+- **Desfecho e prazo de reserva no detalhe**: o detalhe do agendamento expõe `expira_em` (quando `reservado`) e o objeto `desfecho` (quando em estado terminal `concluido`, `cancelado` ou `falta`, com `ocorreu_em`, `motivo`, `cancelado_por`, `forma_pagamento` e `valor_recebido_conclusao`).
 - **Fuso**: `inicio_em` é UTC no banco; exibição sempre no fuso do salão.
 - **Integração com calendário** (`.ics` de convite, update e cancelamento): não persiste dado próprio no domínio. O UID iCalendar é derivado de `agendamento.id`; o `SEQUENCE` é a contagem de `evento_agendamento` com `tipo = remarcado`. Camada de integração, não de domínio.
 - **Cortesia / perdão do restante** (salão marca "não vou cobrar o resto") fica fora do MVP. Quando entrar, o padrão natural é adicionar `tipo = cortesia` em `evento_agendamento` e estender a regra de quitação para "quitado se soma dos pagamentos ≥ preco_total OU existe evento cortesia".

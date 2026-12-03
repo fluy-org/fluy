@@ -16,18 +16,26 @@ import type {
   RemarcarAgendamentoDto,
 } from '@fluy/schema';
 import {
-  IonBackButton,
+  ActionSheetController,
   IonButton,
-  IonButtons,
   IonContent,
+  IonFooter,
   IonHeader,
+  IonIcon,
+  IonLabel,
   IonModal,
+  IonSegment,
+  IonSegmentButton,
   IonSpinner,
   IonText,
-  IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { ellipsisHorizontal } from 'ionicons/icons';
 import { ApiError } from '@app/core/errors/api-error';
+import { HeaderComponent } from '@app/shared/components/header/header.component';
+import { ToastService } from '@app/shared/services/toast.service';
+import { formatarValor } from '@app/shared/utils/formatacao';
 import {
   extrairMesDaData,
   gerarGradeDoMes,
@@ -64,15 +72,18 @@ import type { EstadoPaginaDetalhe } from '@app/features/salao/agenda/contracts';
     FormularioCancelamentoComponent,
     FormularioConclusaoComponent,
     FormularioRemarcacaoComponent,
-    IonBackButton,
+    HeaderComponent,
     IonButton,
-    IonButtons,
     IonContent,
+    IonFooter,
     IonHeader,
+    IonIcon,
+    IonLabel,
     IonModal,
+    IonSegment,
+    IonSegmentButton,
     IonSpinner,
     IonText,
-    IonTitle,
     IonToolbar,
     SecaoLembretesComponent,
     SecaoNotasComponent,
@@ -81,12 +92,22 @@ import type { EstadoPaginaDetalhe } from '@app/features/salao/agenda/contracts';
   ],
 })
 export class AgendamentoDetalhePage implements OnInit {
+  private readonly actionSheetController = inject(ActionSheetController);
   private readonly agendaService = inject(AgendaService);
   private readonly lembretesService = inject(LembretesService);
   private readonly route = inject(ActivatedRoute);
+  private readonly toastService = inject(ToastService);
 
   readonly agendamento = this.agendaService.agendamento;
+  readonly conteudo = viewChild(IonContent);
   readonly secaoAnexos = viewChild(SecaoAnexosComponent);
+  readonly abaAtiva = signal<'fotos' | 'notas'>('fotos');
+  readonly quantidadeReferencias = signal(0);
+  readonly totalFotos = computed(
+    () =>
+      this.quantidadeReferencias() +
+      (this.agendamento()?.quantidade_anexos ?? 0),
+  );
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly offline = signal(false);
@@ -158,8 +179,62 @@ export class AgendamentoDetalhePage implements OnInit {
     ),
   );
 
+  constructor() {
+    addIcons({ ellipsisHorizontal });
+  }
+
   ngOnInit(): void {
     void this.carregar();
+  }
+
+  trocarAba(valor: string | number | undefined): void {
+    if (valor === 'fotos' || valor === 'notas') {
+      this.abaAtiva.set(valor);
+    }
+  }
+
+  atualizarQuantidadeReferencias(quantidade: number): void {
+    this.quantidadeReferencias.set(quantidade);
+  }
+
+  async abrirMaisAcoes(): Promise<void> {
+    const permitidas = this.agendamento()?.acoes_permitidas ?? [];
+    const botoes: Array<{
+      text: string;
+      role?: 'destructive' | 'cancel';
+      handler?: () => void;
+    }> = [];
+
+    if (permitidas.includes('remarcar')) {
+      botoes.push({
+        text: 'Remarcar',
+        handler: () => this.acionar('remarcar'),
+      });
+    }
+
+    if (permitidas.includes('marcar_falta')) {
+      botoes.push({
+        text: 'Não compareceu',
+        handler: () => this.acionar('marcar_falta'),
+      });
+    }
+
+    if (permitidas.includes('cancelar')) {
+      botoes.push({
+        text: 'Cancelar agendamento',
+        role: 'destructive',
+        handler: () => this.acionar('cancelar'),
+      });
+    }
+
+    botoes.push({ text: 'Fechar', role: 'cancel' });
+
+    const sheet = await this.actionSheetController.create({
+      header: 'Mais ações',
+      buttons: botoes,
+    });
+
+    await sheet.present();
   }
 
   recarregar(): void {
@@ -211,8 +286,11 @@ export class AgendamentoDetalhePage implements OnInit {
           clienteId: agendamento.cliente.id,
           agendamentoId: id,
         });
+
+        return agendamento;
       },
       mensagemOffline: 'Sem conexão. A conclusão não foi registrada.',
+      mensagemSucesso: 'Atendimento concluído.',
     });
   }
 
@@ -238,9 +316,16 @@ export class AgendamentoDetalhePage implements OnInit {
   }
 
   confirmarFalta(): Promise<void> {
+    const valorPago = this.agendamento()?.valor_pago ?? 0;
+    const mensagemSucesso =
+      valorPago > 0
+        ? `Falta registrada · ${formatarValor(valorPago)} de sinal retido`
+        : 'Falta registrada.';
+
     return this.executarAcao({
       operacao: (id) => this.agendaService.marcarFalta(id),
       mensagemOffline: 'Sem conexão. O no-show não foi registrado.',
+      mensagemSucesso,
     });
   }
 
@@ -248,6 +333,7 @@ export class AgendamentoDetalhePage implements OnInit {
     return this.executarAcao({
       operacao: (id) => this.agendaService.cancelar({ id, dados }),
       mensagemOffline: 'Sem conexão. O cancelamento não foi registrado.',
+      mensagemSucesso: 'Agendamento cancelado. A cliente foi avisada.',
     });
   }
 
@@ -255,6 +341,7 @@ export class AgendamentoDetalhePage implements OnInit {
     return this.executarAcao({
       operacao: (id) => this.agendaService.remarcar({ id, dados }),
       mensagemOffline: 'Sem conexão. A remarcação não foi registrada.',
+      mensagemSucesso: 'Agendamento remarcado.',
     });
   }
 
@@ -384,9 +471,11 @@ export class AgendamentoDetalhePage implements OnInit {
   private async executarAcao({
     operacao,
     mensagemOffline,
+    mensagemSucesso,
   }: {
     operacao: (id: string) => Promise<unknown>;
     mensagemOffline: string;
+    mensagemSucesso: string;
   }): Promise<void> {
     const id = this.agendamento()?.id;
 
@@ -400,6 +489,8 @@ export class AgendamentoDetalhePage implements OnInit {
     try {
       await operacao(id);
       this.acaoAberta.set(null);
+      await this.conteudo()?.scrollToTop(300);
+      await this.toastService.sucesso(mensagemSucesso);
     } catch (error) {
       this.tratarErroDaAcao({ error, mensagemOffline });
     } finally {

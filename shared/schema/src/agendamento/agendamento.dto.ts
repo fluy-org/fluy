@@ -13,6 +13,7 @@ import type {
   concluirAgendamentoSchema,
   criarAgendamentoSchema,
   criarAgendamentoPublicoSchema,
+  desfechoAgendamentoSchema,
   horariosLivresResponseSchema,
   listarDiasDisponiveisQuerySchema,
   listarDiasDisponiveisPublicosQuerySchema,
@@ -84,6 +85,7 @@ export type AgendamentoAgendaResponseDto = z.infer<
   typeof agendamentoAgendaResponseSchema
 >;
 export type AgendaDiaResponseDto = z.infer<typeof agendaDiaResponseSchema>;
+export type DesfechoAgendamentoDto = z.infer<typeof desfechoAgendamentoSchema>;
 export type AgendamentoDetalheResponseDto = z.infer<
   typeof agendamentoDetalheResponseSchema
 >;

@@ -28,7 +28,14 @@
       <p class="procedimento">{{ dados.procedimento.nome }}</p>
 
       <div class="valores">
-        @if (dados.valor_pendente > 0) {
+        @if (dados.estado === 'cancelado' || dados.estado === 'falta') {
+          @if (dados.valor_pago > 0) {
+            <div class="valores__linha">
+              <span class="valores__rotulo">Retido</span>
+              <strong class="valores__destaque">{{ valorPago() }}</strong>
+            </div>
+          }
+        } @else if (dados.valor_pendente > 0) {
           <div class="valores__linha">
             <span class="valores__rotulo">A receber</span>
             <strong class="valores__destaque">{{ valorPendente() }}</strong>

@@ -7,14 +7,8 @@
   text-align: center;
 }
 
-// Valores como recibo: rótulo à esquerda, número alinhado à direita, para
-// comparar as linhas na vertical sem esforço.
-
-// A régua ocupa as duas colunas: com `border-top` nas células, o `gap` do grid
-// partia a linha ao meio.
-
 .aviso {
-  margin: 0 0 var(--fluy-space-3);
+  margin: 0 0 var(--fluy-space-4);
   padding: var(--fluy-space-3);
   font-size: var(--fluy-font-size-body);
   color: var(--fluy-color-warning);
@@ -23,19 +17,30 @@
   border-radius: var(--fluy-radius-md);
 }
 
-ion-button {
-  margin-bottom: var(--fluy-space-2);
+.abas-detalhe {
+  margin-bottom: var(--fluy-space-4);
 }
 
-// Separa o desfecho esperado das ações que encerram sem atendimento, para a
-// destrutiva não encostar na primária.
-.acoes__divisor {
-  height: 1px;
-  margin: var(--fluy-space-4) 0 var(--fluy-space-3);
-  background: var(--fluy-color-border-soft);
+.aba-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fluy-space-4);
 }
 
-app-secao-lembretes,
-app-secao-notas {
-  margin-top: var(--fluy-space-5);
+.rodape-acoes ion-toolbar {
+  --padding-start: var(--fluy-space-3);
+  --padding-end: var(--fluy-space-3);
+  --padding-top: var(--fluy-space-2);
+  --padding-bottom: var(--fluy-space-2);
+  border-top: 1px solid var(--fluy-color-border-soft);
+}
+
+.rodape-acoes__barra {
+  display: flex;
+  align-items: center;
+  gap: var(--fluy-space-2);
+}
+
+.rodape-acoes__principal {
+  flex: 1;
 }

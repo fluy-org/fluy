@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Alta |
 | **Área** | Painel do salão · Detalhe do agendamento e modais de ação |
 | **Origem** | Teste manual do dono + auditoria |
@@ -152,15 +152,15 @@ Ver [FLY-020](./FLY-020-feedback-das-acoes.md).
 
 ## Critérios de conclusão
 
-- [ ] No celular, a ação principal está visível sem rolar, em qualquer estado.
-- [ ] A duração aparece uma única vez.
-- [ ] O WhatsApp da cliente abre a conversa.
-- [ ] O card de referências vazio não aparece.
-- [ ] Os blocos têm espaçamento uniforme.
-- [ ] Agendamentos encerrados mostram o desfecho, nunca "Este estado não permite nenhuma ação."
-- [ ] Agendamentos reservados mostram o prazo do pagamento.
-- [ ] Cancelados e faltas não mostram valor "a receber".
-- [ ] O modal de cancelamento explica o que acontece com o valor pago.
-- [ ] Remover anexo pede confirmação.
-- [ ] As imagens abrem ampliadas.
-- [ ] Voltar da ficha da cliente retorna ao agendamento.
+- [x] No celular, a ação principal está visível sem rolar, em qualquer estado.
+- [x] A duração aparece uma única vez.
+- [x] O WhatsApp da cliente abre a conversa.
+- [x] O card de referências vazio não aparece.
+- [x] Os blocos têm espaçamento uniforme.
+- [x] Agendamentos encerrados mostram o desfecho, nunca "Este estado não permite nenhuma ação."
+- [x] Agendamentos reservados mostram o prazo do pagamento.
+- [x] Cancelados e faltas não mostram valor "a receber".
+- [x] O modal de cancelamento explica o que acontece com o valor pago.
+- [x] Remover anexo pede confirmação.
+- [x] As imagens abrem ampliadas.
+- [x] Voltar da ficha da cliente retorna ao agendamento.

@@ -52,12 +52,21 @@ ion-text {
   background: var(--fluy-color-background);
 }
 
-.anexo ion-img {
+.miniatura-botao {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.miniatura-botao ion-img {
   width: 100%;
   height: 100%;
 }
 
-.anexo ion-img::part(image) {
+.miniatura-botao ion-img::part(image) {
   object-fit: cover;
 }
 

@@ -83,9 +83,22 @@ export function toAgendamentoDetalheResponse(
       whatsapp: agendamento.cliente.whatsapp,
     },
     criado_em: agendamento.criado_em.toISOString(),
+    expira_em: agendamento.expira_em?.toISOString() ?? null,
     acoes_permitidas: agendamento.acoesPermitidas,
     avisos: agendamento.avisos,
     remarcado_vezes: agendamento.remarcado_vezes,
+    desfecho: agendamento.desfecho
+      ? {
+          ocorreu_em: agendamento.desfecho.ocorreu_em.toISOString(),
+          motivo: agendamento.desfecho.motivo,
+          cancelado_por: agendamento.desfecho.cancelado_por,
+          forma_pagamento: agendamento.desfecho.forma_pagamento,
+          valor_recebido_conclusao:
+            agendamento.desfecho.valor_recebido_conclusao !== null
+              ? Number(agendamento.desfecho.valor_recebido_conclusao)
+              : null,
+        }
+      : null,
   };
 }
 

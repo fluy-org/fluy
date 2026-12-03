@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   input,
   output,
   signal,
@@ -13,9 +14,8 @@ import {
   IonContent,
   IonHeader,
   IonTextarea,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular/standalone';
+import { formatarValor } from '@app/shared/utils/formatacao';
 import { zodValidator } from '@app/shared/utils/zod-validator';
 
 import { HeaderComponent } from '@app/shared/components/header/header.component';
@@ -32,14 +32,15 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
     IonContent,
     IonHeader,
     IonTextarea,
-    IonTitle,
-    IonToolbar,
     ReactiveFormsModule,
   ],
 })
 export class FormularioCancelamentoComponent {
+  readonly valorPago = input(0);
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
+
+  readonly valorPagoFormatado = computed(() => formatarValor(this.valorPago()));
 
   readonly confirmar = output<CancelarAgendamentoDto>();
   readonly cancelar = output<void>();

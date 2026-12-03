@@ -32,6 +32,33 @@ describe('AgendamentoMapper', () => {
       valor_pago: 35,
     });
   });
+
+  it('mapeia expira_em e desfecho no detalhe privado', () => {
+    const expiraEm = new Date('2026-10-06T11:30:00.000Z');
+    const ocorreuEm = new Date('2026-10-06T12:45:00.000Z');
+    const detalhe = criarAgendamentoDetalhe({
+      estado: 'concluido',
+      expira_em: expiraEm,
+      desfecho: {
+        ocorreu_em: ocorreuEm,
+        motivo: null,
+        cancelado_por: null,
+        forma_pagamento: 'pix_pessoal',
+        valor_recebido_conclusao: '50.00',
+      },
+    });
+
+    const resposta = toAgendamentoDetalheResponse(detalhe);
+
+    expect(resposta.expira_em).toBe('2026-10-06T11:30:00.000Z');
+    expect(resposta.desfecho).toEqual({
+      ocorreu_em: '2026-10-06T12:45:00.000Z',
+      motivo: null,
+      cancelado_por: null,
+      forma_pagamento: 'pix_pessoal',
+      valor_recebido_conclusao: 50,
+    });
+  });
 });
 
 function criarAgendamentoDetalhe(

@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  AlertController,
   IonButton,
   IonIcon,
   IonImg,
@@ -25,6 +26,7 @@ import {
   TAMANHO_MAXIMO_ANEXO_BYTES,
   TIPOS_ANEXO_ACEITOS,
 } from '@app/features/salao/anexos/anexos-data';
+import { ModalImagemAmpliadaComponent } from '@app/features/salao/anexos/components/modal-imagem-ampliada/modal-imagem-ampliada.component';
 import type { AnexoAgendamentoVisual } from '@app/features/salao/anexos/contracts';
 import { AnexosAgendamentoService } from '@app/features/salao/anexos/services/anexos-agendamento.service';
 
@@ -34,9 +36,17 @@ import { AnexosAgendamentoService } from '@app/features/salao/anexos/services/an
   styleUrls: ['./secao-anexos.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonButton, IonIcon, IonImg, IonSpinner, IonText],
+  imports: [
+    IonButton,
+    IonIcon,
+    IonImg,
+    IonSpinner,
+    IonText,
+    ModalImagemAmpliadaComponent,
+  ],
 })
 export class SecaoAnexosComponent implements OnInit, OnDestroy {
+  private readonly alertController = inject(AlertController);
   private readonly anexosService = inject(AnexosAgendamentoService);
   private destruido = false;
 
@@ -48,6 +58,7 @@ export class SecaoAnexosComponent implements OnInit, OnDestroy {
   readonly enviando = signal(false);
   readonly removendoId = signal<string | null>(null);
   readonly erro = signal<string | null>(null);
+  readonly imagemAmpliada = signal<{ url: string; titulo: string } | null>(null);
 
   readonly limite = LIMITE_ANEXOS_INTERNOS_POR_AGENDAMENTO;
 
@@ -114,6 +125,36 @@ export class SecaoAnexosComponent implements OnInit, OnDestroy {
     } finally {
       this.enviando.set(false);
     }
+  }
+
+  ampliarImagem({ url, indice }: { url: string; indice: number }): void {
+    this.imagemAmpliada.set({
+      url,
+      titulo: `Anexo interno ${indice + 1}`,
+    });
+  }
+
+  fecharImagem(): void {
+    this.imagemAmpliada.set(null);
+  }
+
+  async confirmarRemocao(anexo: AnexoAgendamentoVisual): Promise<void> {
+    const alerta = await this.alertController.create({
+      header: 'Remover anexo',
+      message: 'Deseja realmente remover esta foto?',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Remover',
+          role: 'destructive',
+          handler: () => {
+            void this.remover(anexo);
+          },
+        },
+      ],
+    });
+
+    await alerta.present();
   }
 
   async remover(anexo: AnexoAgendamentoVisual): Promise<void> {

@@ -1,10 +1,5 @@
 <ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/painel/agenda"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Agendamento</ion-title>
-  </ion-toolbar>
+  <app-header titulo="Agendamento" voltarPara="/painel/agenda"></app-header>
 </ion-header>
 
 <ion-content class="ion-padding fluy-page-safe">
@@ -40,74 +35,87 @@
           [agendamento]="detalhe"
         ></app-detalhe-agendamento>
 
-        <app-secao-referencias
-          [agendamentoId]="detalhe.id"
-        ></app-secao-referencias>
+        @for (aviso of avisos(); track aviso) {
+          <p class="aviso">{{ aviso }}</p>
+        }
 
-        <app-secao-anexos
-          [agendamentoId]="detalhe.id"
-          (quantidadeAlterada)="
-            atualizarQuantidadeAnexos({
-              id: detalhe.id,
-              quantidade: $event,
-            })
-          "
-        ></app-secao-anexos>
+        <ion-segment
+          class="abas-detalhe"
+          [value]="abaAtiva()"
+          (ionChange)="trocarAba($event.detail.value)"
+        >
+          <ion-segment-button value="fotos">
+            <ion-label>Fotos ({{ totalFotos() }})</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="notas">
+            <ion-label>Notas e lembretes</ion-label>
+          </ion-segment-button>
+        </ion-segment>
 
-        <section class="bloco">
-          <h2 class="bloco__titulo">Ações</h2>
+        <div class="aba-conteudo" [hidden]="abaAtiva() !== 'fotos'">
+          <app-secao-referencias
+            [agendamentoId]="detalhe.id"
+            (quantidadeAlterada)="atualizarQuantidadeReferencias($event)"
+          ></app-secao-referencias>
 
-          @for (aviso of avisos(); track aviso) {
-            <p class="aviso">{{ aviso }}</p>
-          }
-          @if (temAcoes()) {
-            @for (acao of acoesDoAtendimento(); track acao.acao) {
-              <ion-button
-                expand="block"
-                [fill]="acao.fill"
-                [color]="acao.cor"
-                (click)="acionar(acao.acao)"
-              >
-                {{ acao.rotulo }}
-              </ion-button>
-            }
-            @if (acoesSemAtendimento().length > 0) {
-              <div class="acoes__divisor"></div>
+          <app-secao-anexos
+            [agendamentoId]="detalhe.id"
+            (quantidadeAlterada)="
+              atualizarQuantidadeAnexos({
+                id: detalhe.id,
+                quantidade: $event,
+              })
+            "
+          ></app-secao-anexos>
+        </div>
 
-              @for (acao of acoesSemAtendimento(); track acao.acao) {
-                <ion-button
-                  expand="block"
-                  [fill]="acao.fill"
-                  [color]="acao.cor"
-                  (click)="acionar(acao.acao)"
-                >
-                  {{ acao.rotulo }}
-                </ion-button>
-              }
-            }
-          } @else {
-            <p class="bloco__apoio">Este estado não permite nenhuma ação.</p>
-          }
-        </section>
+        <div class="aba-conteudo" [hidden]="abaAtiva() !== 'notas'">
+          <app-secao-lembretes
+            [clienteId]="detalhe.cliente.id"
+            [agendamentoId]="detalhe.id"
+            [fusoHorario]="detalhe.fuso_horario"
+          ></app-secao-lembretes>
 
-        <app-secao-lembretes
-          [clienteId]="detalhe.cliente.id"
-          [agendamentoId]="detalhe.id"
-          [fusoHorario]="detalhe.fuso_horario"
-        ></app-secao-lembretes>
-
-        <app-secao-notas
-          [clienteId]="detalhe.cliente.id"
-          [agendamentoId]="detalhe.id"
-          [fusoHorario]="detalhe.fuso_horario"
-          (notasAlteradas)="
-            atualizarObservacao({ id: detalhe.id, temObservacoes: $event })
-          "
-        ></app-secao-notas>
+          <app-secao-notas
+            [clienteId]="detalhe.cliente.id"
+            [agendamentoId]="detalhe.id"
+            [fusoHorario]="detalhe.fuso_horario"
+            (notasAlteradas)="
+              atualizarObservacao({ id: detalhe.id, temObservacoes: $event })
+            "
+          ></app-secao-notas>
+        </div>
       }
     }
   }
 </ion-content>
+
+@if (estadoPagina() === "detalhe" && temAcoes()) {
+  <ion-footer class="rodape-acoes">
+    <ion-toolbar>
+      <div class="rodape-acoes__barra">
+        @if (agendamento()?.acoes_permitidas?.includes("concluir")) {
+          <ion-button
+            class="rodape-acoes__principal"
+            expand="block"
+            (click)="acionar('concluir')"
+          >
+            Concluir atendimento
+          </ion-button>
+        }
+        <ion-button
+          fill="outline"
+          color="medium"
+          aria-label="Mais ações"
+          (click)="abrirMaisAcoes()"
+        >
+          <ion-icon slot="start" name="ellipsis-horizontal"></ion-icon>
+          Mais ações
+        </ion-button>
+      </div>
+    </ion-toolbar>
+  </ion-footer>
+}
 
 <ion-modal [isOpen]="acaoAberta() === 'concluir'" (didDismiss)="aoFecharAcao()">
   <ng-template>
@@ -148,12 +156,15 @@
 
 <ion-modal [isOpen]="acaoAberta() === 'cancelar'" (didDismiss)="aoFecharAcao()">
   <ng-template>
-    <app-formulario-cancelamento
-      [salvando]="executando()"
-      [erroExterno]="erroAcao()"
-      (confirmar)="confirmarCancelamento($event)"
-      (cancelar)="fecharAcao()"
-    ></app-formulario-cancelamento>
+    @if (agendamento(); as detalhe) {
+      <app-formulario-cancelamento
+        [valorPago]="detalhe.valor_pago"
+        [salvando]="executando()"
+        [erroExterno]="erroAcao()"
+        (confirmar)="confirmarCancelamento($event)"
+        (cancelar)="fecharAcao()"
+      ></app-formulario-cancelamento>
+    }
   </ng-template>
 </ion-modal>
 

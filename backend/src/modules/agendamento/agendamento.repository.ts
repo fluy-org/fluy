@@ -185,55 +185,106 @@ export class AgendamentoRepository {
       return undefined;
     }
 
-    const [remarcacoes, cancelamentos, cobrancas] = await Promise.all([
-      this.database
-        .select({ id: eventoAgendamento.id })
-        .from(eventoAgendamento)
-        .where(
-          and(
-            eq(eventoAgendamento.agendamento_id, id),
-            eq(eventoAgendamento.tipo, 'remarcado'),
+    const [remarcacoes, eventosEncerramento, cobrancas, pagamentosConclusao] =
+      await Promise.all([
+        this.database
+          .select({ id: eventoAgendamento.id })
+          .from(eventoAgendamento)
+          .where(
+            and(
+              eq(eventoAgendamento.agendamento_id, id),
+              eq(eventoAgendamento.tipo, 'remarcado'),
+            ),
           ),
-        ),
-      this.database
-        .select({ motivo: eventoAgendamento.motivo })
-        .from(eventoAgendamento)
-        .where(
-          and(
-            eq(eventoAgendamento.agendamento_id, id),
-            eq(eventoAgendamento.tipo, 'cancelado'),
-          ),
-        )
-        .orderBy(desc(eventoAgendamento.ocorreu_em))
-        .limit(1),
-      this.database
-        .select({
-          status: cobrancaGateway.status,
-          divergencia: cobrancaGateway.divergencia,
-        })
-        .from(cobrancaGateway)
-        .where(
-          and(
-            eq(cobrancaGateway.agendamento_id, id),
-            eq(cobrancaGateway.salao_id, salaoId),
-          ),
-        )
-        .orderBy(desc(cobrancaGateway.criada_em))
-        .limit(1),
-    ]);
+        this.database
+          .select({
+            tipo: eventoAgendamento.tipo,
+            ocorreu_em: eventoAgendamento.ocorreu_em,
+            motivo: eventoAgendamento.motivo,
+            cancelado_por: eventoAgendamento.cancelado_por,
+          })
+          .from(eventoAgendamento)
+          .where(
+            and(
+              eq(eventoAgendamento.agendamento_id, id),
+              inArray(eventoAgendamento.tipo, [
+                'concluido',
+                'cancelado',
+                'falta',
+              ]),
+            ),
+          )
+          .orderBy(desc(eventoAgendamento.ocorreu_em))
+          .limit(1),
+        this.database
+          .select({
+            status: cobrancaGateway.status,
+            divergencia: cobrancaGateway.divergencia,
+          })
+          .from(cobrancaGateway)
+          .where(
+            and(
+              eq(cobrancaGateway.agendamento_id, id),
+              eq(cobrancaGateway.salao_id, salaoId),
+            ),
+          )
+          .orderBy(desc(cobrancaGateway.criada_em))
+          .limit(1),
+        agendamentoDaAgenda.estado === 'concluido'
+          ? this.database
+              .select({
+                metodo: cobrancaManual.metodo,
+                valor: cobrancaManual.valor,
+              })
+              .from(pagamentoAgendamento)
+              .innerJoin(
+                cobrancaManual,
+                eq(pagamentoAgendamento.cobranca_manual_id, cobrancaManual.id),
+              )
+              .where(
+                and(
+                  eq(pagamentoAgendamento.agendamento_id, id),
+                  eq(pagamentoAgendamento.tipo, 'restante'),
+                ),
+              )
+              .limit(1)
+          : Promise.resolve([]),
+      ]);
+
+    const eventoEncerramento = eventosEncerramento[0];
+    const pagamentoConclusao = pagamentosConclusao[0];
+    const ehEstadoTerminal =
+      agendamentoDaAgenda.estado === 'concluido' ||
+      agendamentoDaAgenda.estado === 'cancelado' ||
+      agendamentoDaAgenda.estado === 'falta';
 
     return {
       ...agendamentoDaAgenda,
       remarcado_vezes: remarcacoes.length,
-      motivo_cancelamento: cancelamentos[0]?.motivo === 'Reserva expirada.'
-        ? 'Reserva expirada.'
-        : (cancelamentos[0]?.motivo?.includes('pela cliente')
-          ? cancelamentos[0].motivo
-          : null),
+      motivo_cancelamento:
+        eventoEncerramento?.tipo === 'cancelado'
+          ? eventoEncerramento.motivo === 'Reserva expirada.'
+            ? 'Reserva expirada.'
+            : eventoEncerramento.motivo?.includes('pela cliente')
+              ? eventoEncerramento.motivo
+              : null
+          : null,
       status_pagamento: cobrancas[0]?.status ?? null,
       situacao_pagamento: cobrancas[0]?.divergencia
         ? 'confirmado_apos_expiracao'
-        : (cobrancas[0] ? 'normal' : null),
+        : cobrancas[0]
+          ? 'normal'
+          : null,
+      desfecho:
+        ehEstadoTerminal && eventoEncerramento
+          ? {
+              ocorreu_em: eventoEncerramento.ocorreu_em,
+              motivo: eventoEncerramento.motivo ?? null,
+              cancelado_por: eventoEncerramento.cancelado_por ?? null,
+              forma_pagamento: pagamentoConclusao?.metodo ?? null,
+              valor_recebido_conclusao: pagamentoConclusao?.valor ?? null,
+            }
+          : null,
     };
   }
 

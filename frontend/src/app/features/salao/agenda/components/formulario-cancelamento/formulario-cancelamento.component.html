@@ -3,7 +3,19 @@
 </ion-header>
 
 <ion-content class="ion-padding fluy-page-safe fluy-formulario">
-  <p class="aviso">A cliente será notificada do cancelamento.</p>
+  @if (valorPago() > 0) {
+    <p class="aviso">
+      O cancelamento não pode ser desfeito. O valor já pago ({{
+        valorPagoFormatado()
+      }}) fica registrado como retido; a devolução, se houver, é combinada com a
+      cliente.
+    </p>
+  } @else {
+    <p class="aviso">
+      O cancelamento não pode ser desfeito. A cliente será notificada do
+      cancelamento.
+    </p>
+  }
 
   <form [formGroup]="formulario" (ngSubmit)="enviarFormulario()">
     <ion-textarea

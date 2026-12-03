@@ -4,6 +4,7 @@ import {
   STATUS_COBRANCA_GATEWAY,
   SITUACAO_PAGAMENTO_PIX,
 } from '../cobranca_gateway/cobranca_gateway.enums.js';
+import { AUTOR_CANCELAMENTO } from '../evento_agendamento/evento_agendamento.enums.js';
 import { FUSOS_HORARIOS_BRASIL } from '../salao/salao.enums.js';
 import {
   ACAO_AGENDAMENTO,
@@ -273,14 +274,26 @@ export const agendaDiaResponseSchema = z
   })
   .meta({ id: 'AgendaDiaResponse' });
 
+export const desfechoAgendamentoSchema = z
+  .object({
+    ocorreu_em: z.iso.datetime(),
+    motivo: z.string().nullable(),
+    cancelado_por: z.enum(AUTOR_CANCELAMENTO).nullable(),
+    forma_pagamento: z.enum(METODO_PAGAMENTO_MANUAL).nullable(),
+    valor_recebido_conclusao: z.number().nonnegative().nullable(),
+  })
+  .meta({ id: 'DesfechoAgendamento' });
+
 export const agendamentoDetalheResponseSchema = agendamentoAgendaResponseSchema
   .extend({
     fuso_horario: fusoHorarioSchema,
     cliente: clienteDoAgendamentoSchema.extend({ whatsapp: z.string() }),
     criado_em: z.iso.datetime(),
+    expira_em: z.iso.datetime().nullable(),
     acoes_permitidas: z.array(z.enum(ACAO_AGENDAMENTO)),
     avisos: z.array(z.enum(AVISO_ACAO_AGENDAMENTO)),
     remarcado_vezes: z.number().int().nonnegative(),
+    desfecho: desfechoAgendamentoSchema.nullable(),
   })
   .meta({ id: 'AgendamentoDetalheResponse' });
 

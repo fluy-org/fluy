@@ -247,11 +247,20 @@ export type AgendamentoDaAgendaPersistido = AgendamentoPersistido & {
   tem_observacoes: boolean;
 };
 
+export type DesfechoAgendamentoPersistido = {
+  ocorreu_em: Date;
+  motivo: string | null;
+  cancelado_por: AutorCancelamento | null;
+  forma_pagamento: MetodoPagamentoManual | null;
+  valor_recebido_conclusao: string | null;
+};
+
 export type AgendamentoDetalhePersistido = AgendamentoDaAgendaPersistido & {
   remarcado_vezes: number;
   motivo_cancelamento?: string | null;
   status_pagamento?: StatusCobrancaGateway | null;
   situacao_pagamento?: SituacaoPagamentoPix | null;
+  desfecho?: DesfechoAgendamentoPersistido | null;
 };
 
 export type AvaliacaoDaRemarcacao = {
@@ -321,6 +330,7 @@ export type AgendamentoDetalheResultado = AgendamentoDaAgendaResultado &
     status_pagamento?: StatusCobrancaGateway | null;
     situacao_pagamento?: SituacaoPagamentoPix | null;
     motivo_cancelamento?: string | null;
+    desfecho?: DesfechoAgendamentoPersistido | null;
   };
 
 export type CalcularAcoesAgendamentoInput = {
