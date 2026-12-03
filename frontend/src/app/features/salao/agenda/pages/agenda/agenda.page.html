@@ -97,6 +97,8 @@
   @let agenda = agendaDoDia(); @if (agenda) {
   <app-navegacao-dia
     [data]="agenda.data"
+    [hoje]="hojeDoSalao()"
+    [contagens]="resumoDaFaixa()?.dias ?? []"
     [desabilitado]="carregando()"
     (mudarDia)="mudarDia($event)"
     (abrirCalendario)="abrirCalendario()"
@@ -128,19 +130,60 @@
     <div class="ilustracao-vazia">
       <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
     </div>
-    <h2>Seu dia está livre por aqui</h2>
-    <ion-text color="medium">
-      <p>Sem agendamentos neste dia. Adicione um atendimento para começar.</p>
-    </ion-text>
+    @switch (relacaoComHoje()) {
+      @case ('passado') {
+        <h2>Nenhum atendimento neste dia.</h2>
+        <ion-text color="medium">
+          <p>Não há registros de atendimentos para esta data.</p>
+        </ion-text>
+      }
+      @case ('hoje') {
+        <h2>Nenhum atendimento hoje</h2>
+        <ion-text color="medium">
+          <p>
+            Nenhum atendimento hoje. Compartilhe seu link para receber
+            agendamentos
+          </p>
+        </ion-text>
+      }
+      @case ('futuro') {
+        <h2>Nenhum atendimento marcado ainda.</h2>
+        <ion-text color="medium">
+          <p>Adicione um atendimento para começar ou aguarde novas reservas.</p>
+        </ion-text>
+      }
+    }
+    <div class="estado-vazio-acoes">
+      <ion-button
+        fill="solid"
+        routerLink="/painel/agenda/novo"
+        [queryParams]="agendaDoDia()?.data ? { data: agendaDoDia()!.data } : null"
+      >
+        <ion-icon slot="start" name="add-outline" aria-hidden="true"></ion-icon>
+        Novo agendamento
+      </ion-button>
+      @if (relacaoComHoje() === 'hoje' && setup()?.subdominio) {
+        <ion-button fill="outline" (click)="compartilharLinkPublico()">
+          <ion-icon
+            slot="start"
+            [name]="linkCopiado() ? 'checkmark-outline' : 'share-social-outline'"
+            aria-hidden="true"
+          ></ion-icon>
+          {{ linkCopiado() ? 'Link copiado!' : 'Compartilhar link' }}
+        </ion-button>
+      }
+    </div>
   </div>
   } @case ('lista') { @if (agenda) { @let agrupados = grupos();
-  <h2 class="titulo-grupo">Ativos · {{ agrupados.ativos.length }}</h2>
-  @for (agendamento of agrupados.ativos; track agendamento.id) {
-  <app-agendamento-card
-    [agendamento]="agendamento"
-    [fusoHorario]="agenda.fuso_horario"
-    (abrir)="abrirDetalhe($event)"
-  ></app-agendamento-card>
+  @if (agrupados.ativos.length > 0) {
+    <h2 class="titulo-grupo">Ativos · {{ agrupados.ativos.length }}</h2>
+    @for (agendamento of agrupados.ativos; track agendamento.id) {
+    <app-agendamento-card
+      [agendamento]="agendamento"
+      [fusoHorario]="agenda.fuso_horario"
+      (abrir)="abrirDetalhe($event)"
+    ></app-agendamento-card>
+    }
   } @if (agrupados.encerrados.length > 0) {
   <h2 class="titulo-grupo">Encerrados · {{ agrupados.encerrados.length }}</h2>
 
@@ -155,31 +198,62 @@
     }
   </div>
   } } } }
-  <ion-button
-    class="novo-agendamento"
-    expand="block"
-    routerLink="/painel/agenda/novo"
-    [queryParams]="agendaDoDia()?.data ? { data: agendaDoDia()!.data } : null"
+  <ion-fab
+    slot="fixed"
+    vertical="bottom"
+    horizontal="end"
+    class="fab-novo-agendamento"
   >
-    <ion-icon slot="start" name="add-outline" aria-hidden="true"></ion-icon>
-    Novo agendamento
-  </ion-button>
+    <ion-fab-button
+      routerLink="/painel/agenda/novo"
+      [queryParams]="agendaDoDia()?.data ? { data: agendaDoDia()!.data } : null"
+      aria-label="Novo agendamento"
+    >
+      <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
+      <span>Novo agendamento</span>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>
 <app-navegacao-painel></app-navegacao-painel>
 
 <ion-modal [isOpen]="calendarioAberto()" (didDismiss)="fecharCalendario()">
   <ng-template>
     @let agendaAtual = agendaDoDia(); @if (agendaAtual) {
-    <app-calendario-mes
-      [mes]="mesDoCalendario()"
-      [diaSelecionado]="agendaAtual.data"
-      [grade]="gradeDoCalendario()"
-      [carregando]="carregandoResumo()"
-      [erro]="erroResumo()"
-      (mudarMes)="mudarMesDoCalendario($event)"
-      (selecionarDia)="selecionarDiaDoCalendario($event)"
-      (tentarNovamente)="carregarResumo()"
-    ></app-calendario-mes>
+    <div class="modal-calendario">
+      <div class="modal-calendario-cabecalho">
+        <h2 class="modal-calendario-titulo">Selecionar data</h2>
+        <div class="modal-calendario-acoes">
+          @if (hojeDoSalao(); as hoje) {
+            <ion-button
+              fill="clear"
+              size="small"
+              [disabled]="agendaAtual.data === hoje"
+              (click)="irParaHojeNoCalendario()"
+            >
+              Hoje
+            </ion-button>
+          }
+          <ion-button
+            fill="clear"
+            size="small"
+            aria-label="Fechar calendário"
+            (click)="fecharCalendario()"
+          >
+            <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+      <app-calendario-mes
+        [mes]="mesDoCalendario()"
+        [diaSelecionado]="agendaAtual.data"
+        [grade]="gradeDoCalendario()"
+        [carregando]="carregandoResumo()"
+        [erro]="erroResumo()"
+        (mudarMes)="mudarMesDoCalendario($event)"
+        (selecionarDia)="selecionarDiaDoCalendario($event)"
+        (tentarNovamente)="carregarResumo()"
+      ></app-calendario-mes>
+    </div>
     }
   </ng-template>
 </ion-modal>

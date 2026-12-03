@@ -109,6 +109,25 @@ export class AvisoRepository {
     );
   }
 
+  async reconhecerTodosUsuarioSalao({
+    salaoId,
+    usuarioSalaoId,
+  }: EscopoAvisoUsuarioSalao): Promise<number> {
+    const resultados = await this.database
+      .update(aviso)
+      .set({ reconhecido_em: new Date() })
+      .where(
+        and(
+          eq(aviso.salao_id, salaoId),
+          eq(aviso.usuario_salao_id, usuarioSalaoId),
+          isNull(aviso.reconhecido_em),
+        ),
+      )
+      .returning({ id: aviso.id });
+
+    return resultados.length;
+  }
+
   async criarParaCliente(
     input: CriarAvisoClienteInput,
   ): Promise<AvisoPersistido> {

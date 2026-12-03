@@ -1,4 +1,8 @@
-import type { AvisoResponseDto, ListaAvisosResponseDto } from '@fluy/schema';
+import type {
+  AvisoResponseDto,
+  ListaAvisosResponseDto,
+  ReconhecerTodosAvisosResponseDto,
+} from '@fluy/schema';
 import type {
   AvisoPersistido,
   ListaAvisosResultado,
@@ -24,4 +28,10 @@ export function toListaAvisosResponse({
     itens: itens.map(toAvisoResponse),
     proximo_cursor: proximoCursor,
   };
+}
+
+export function toReconhecerTodosAvisosResponse(
+  reconhecidos: number,
+): ReconhecerTodosAvisosResponseDto {
+  return { reconhecidos };
 }

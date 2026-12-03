@@ -19,6 +19,7 @@ describe('AvisoService', () => {
     buscarUsuarioSalao: jest.fn(),
     reconhecerCliente: jest.fn(),
     reconhecerUsuarioSalao: jest.fn(),
+    reconhecerTodosUsuarioSalao: jest.fn(),
     criarParaCliente: jest.fn(),
     criarParaUsuarioSalao: jest.fn(),
     criarParaSalao: jest.fn(),
@@ -185,6 +186,21 @@ describe('AvisoService', () => {
       titulo: 'Lembrete de Ana',
       mensagem: 'Ligar para Ana.',
       lembreteId: 'lembrete-1',
+    });
+  });
+
+  it('reconhece todos os avisos pendentes filtrando por salão e usuário', async () => {
+    jest.spyOn(repository, 'reconhecerTodosUsuarioSalao').mockResolvedValue(4);
+
+    const total = await service.reconhecerTodosUsuarioSalao({
+      salaoId: 'salao-1',
+      usuarioSalaoId: 'usuario-1',
+    });
+
+    expect(total).toBe(4);
+    expect(repository.reconhecerTodosUsuarioSalao).toHaveBeenCalledWith({
+      salaoId: 'salao-1',
+      usuarioSalaoId: 'usuario-1',
     });
   });
 });

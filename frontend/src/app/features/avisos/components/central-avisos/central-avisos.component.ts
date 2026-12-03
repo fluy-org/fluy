@@ -60,6 +60,7 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
   readonly carregando = signal(false);
   readonly carregandoMais = signal(false);
   readonly reconhecendoId = signal<string | null>(null);
+  readonly reconhecendoTodos = signal(false);
   readonly baixandoCalendarioId = signal<string | null>(null);
   readonly erro = signal<string | null>(null);
   readonly erroCalendario = signal<string | null>(null);
@@ -151,7 +152,13 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
   }
 
   async reconhecer(aviso: AvisoResponseDto): Promise<void> {
-    if (!this.podeConsultar() || this.reconhecendoId()) return;
+    if (
+      !this.podeConsultar() ||
+      this.reconhecendoId() ||
+      this.reconhecendoTodos()
+    ) {
+      return;
+    }
 
     this.reconhecendoId.set(aviso.id);
     this.erro.set(null);
@@ -167,12 +174,44 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
         );
       }
 
-      await this.carregar();
+      this.avisos.update((atuais) =>
+        atuais.filter((item) => item.id !== aviso.id),
+      );
     } catch {
       this.erro.set('Não foi possível reconhecer o aviso.');
     } finally {
       this.reconhecendoId.set(null);
     }
+  }
+
+  async reconhecerTodos(): Promise<void> {
+    if (
+      this.escopo() !== 'salao' ||
+      !this.podeConsultar() ||
+      this.reconhecendoTodos() ||
+      this.reconhecendoId() ||
+      this.avisos().length === 0
+    ) {
+      return;
+    }
+
+    this.reconhecendoTodos.set(true);
+    this.erro.set(null);
+
+    try {
+      await this.avisosService.reconhecerTodosSalao();
+      this.avisos.set([]);
+      this.proximoCursor.set(null);
+    } catch {
+      this.erro.set('Não foi possível marcar todos os avisos como vistos.');
+    } finally {
+      this.reconhecendoTodos.set(false);
+    }
+  }
+
+  abrirAgendamento(agendamentoId: string): void {
+    this.fechar();
+    this.selecionarAgendamento.emit(agendamentoId);
   }
 
   async baixarCalendario(aviso: AvisoResponseDto): Promise<void> {

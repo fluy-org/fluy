@@ -26,10 +26,14 @@ export class AgendaService {
   private readonly _resumoDoPeriodo = signal<ResumoAgendaResponseDto | null>(
     null,
   );
+  private readonly _resumoDaFaixa = signal<ResumoAgendaResponseDto | null>(
+    null,
+  );
 
   readonly agendaDoDia = this._agendaDoDia.asReadonly();
   readonly agendamento = this._agendamento.asReadonly();
   readonly resumoDoPeriodo = this._resumoDoPeriodo.asReadonly();
+  readonly resumoDaFaixa = this._resumoDaFaixa.asReadonly();
 
   async getLista(data?: string): Promise<AgendaDiaResponseDto> {
     const params = data ? new HttpParams().set('data', data) : undefined;
@@ -62,6 +66,26 @@ export class AgendaService {
     );
 
     this._resumoDoPeriodo.set(resumo);
+    return resumo;
+  }
+
+  async getResumoDaFaixa({
+    dataInicio,
+    dataFim,
+  }: {
+    dataInicio: string;
+    dataFim: string;
+  }): Promise<ResumoAgendaResponseDto> {
+    const params = new HttpParams()
+      .set('data_inicio', dataInicio)
+      .set('data_fim', dataFim);
+    const resumo = await firstValueFrom(
+      this.http.get<ResumoAgendaResponseDto>('/agendamentos/resumo', {
+        params,
+      }),
+    );
+
+    this._resumoDaFaixa.set(resumo);
     return resumo;
   }
 

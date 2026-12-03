@@ -1,6 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import type { AvisoResponseDto, ListaAvisosResponseDto } from '@fluy/schema';
+import type {
+  AvisoResponseDto,
+  ListaAvisosResponseDto,
+  ReconhecerTodosAvisosResponseDto,
+} from '@fluy/schema';
 import { firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -19,6 +23,15 @@ export class AvisosService {
     return firstValueFrom(
       this.http.patch<AvisoResponseDto>(
         `/avisos/${encodeURIComponent(id)}/reconhecer`,
+        {},
+      ),
+    );
+  }
+
+  reconhecerTodosSalao(): Promise<ReconhecerTodosAvisosResponseDto> {
+    return firstValueFrom(
+      this.http.patch<ReconhecerTodosAvisosResponseDto>(
+        '/avisos/reconhecer-todos',
         {},
       ),
     );

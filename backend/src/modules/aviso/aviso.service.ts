@@ -12,6 +12,7 @@ import type {
   CriarAvisoClienteInput,
   CriarAvisoSalaoInput,
   CriarAvisoUsuarioSalaoInput,
+  EscopoAvisoUsuarioSalao,
   ListaAvisosResultado,
   ListarAvisosClienteInput,
   ListarAvisosUsuarioSalaoInput,
@@ -154,6 +155,12 @@ export class AvisoService {
       (await this.avisoRepository.buscarUsuarioSalao(input)) ??
       aviso
     );
+  }
+
+  reconhecerTodosUsuarioSalao(
+    input: EscopoAvisoUsuarioSalao,
+  ): Promise<number> {
+    return this.avisoRepository.reconhecerTodosUsuarioSalao(input);
   }
 
   async criarParaCliente(

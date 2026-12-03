@@ -16,6 +16,8 @@ import {
   closeOutline,
   arrowForwardOutline,
   warningOutline,
+  shareSocialOutline,
+  checkmarkOutline,
 } from 'ionicons/icons';
 import {
   IonCard,
@@ -23,6 +25,8 @@ import {
   IonCardHeader,
   IonCardTitle,
   IonContent,
+  IonFab,
+  IonFabButton,
   IonHeader,
   IonModal,
   IonSpinner,
@@ -38,7 +42,9 @@ import { CalendarioMesComponent } from '@app/shared/components/calendario-mes/ca
 import { NavegacaoDiaComponent } from '@app/features/salao/agenda/components/navegacao-dia/navegacao-dia.component';
 import { AgendaService } from '@app/features/salao/agenda/services/agenda.service';
 import { PrimeirosPassosService } from '@app/features/salao/primeiros-passos/services/primeiros-passos.service';
+import { extrairDataCivil } from '@app/shared/utils/data-civil';
 import {
+  adicionarDiasNaData,
   agruparPorEncerramento,
   calcularIntervaloDoMes,
   extrairMesDaData,
@@ -66,6 +72,8 @@ import type { EstadoPaginaAgenda } from '@app/features/salao/agenda/contracts';
     IonCardHeader,
     IonCardTitle,
     IonContent,
+    IonFab,
+    IonFabButton,
     IonHeader,
     IonModal,
     IonSpinner,
@@ -81,6 +89,8 @@ export class AgendaPage implements OnInit, OnDestroy {
       closeOutline,
       arrowForwardOutline,
       warningOutline,
+      shareSocialOutline,
+      checkmarkOutline,
     });
   }
   private readonly agendaService = inject(AgendaService);
@@ -90,8 +100,10 @@ export class AgendaPage implements OnInit, OnDestroy {
 
   readonly agendaDoDia = this.agendaService.agendaDoDia;
   readonly resumoDoPeriodo = this.agendaService.resumoDoPeriodo;
+  readonly resumoDaFaixa = this.agendaService.resumoDaFaixa;
   readonly setup = this.primeirosPassosService.setup;
   readonly bannerPixDispensado = signal(false);
+  readonly linkCopiado = signal(false);
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly offline = signal(false);
@@ -102,6 +114,27 @@ export class AgendaPage implements OnInit, OnDestroy {
   readonly erroResumo = signal<string | null>(null);
   private pollingId: ReturnType<typeof setInterval> | null = null;
   private carregadoNaCriacao = false;
+
+  readonly hojeDoSalao = computed(() => {
+    const fuso = this.agendaDoDia()?.fuso_horario;
+    return fuso
+      ? extrairDataCivil({
+          instante: new Date().toISOString(),
+          fusoHorario: fuso,
+        })
+      : null;
+  });
+
+  readonly relacaoComHoje = computed<'passado' | 'hoje' | 'futuro'>(() => {
+    const data = this.agendaDoDia()?.data;
+    const hoje = this.hojeDoSalao();
+
+    if (!data || !hoje || data === hoje) {
+      return 'hoje';
+    }
+
+    return data < hoje ? 'passado' : 'futuro';
+  });
 
   readonly grupos = computed(() =>
     agruparPorEncerramento(this.agendaDoDia()?.agendamentos ?? []),
@@ -191,7 +224,9 @@ export class AgendaPage implements OnInit, OnDestroy {
     }
 
     const dataParam = this.route.snapshot.queryParamMap.get('data');
-    void this.carregar(dataParam ?? this.agendaDoDia()?.data);
+    const dataAlvo = dataParam ?? this.agendaDoDia()?.data;
+    const silencioso = Boolean(this.agendaDoDia());
+    void this.carregar(dataAlvo, silencioso);
   }
 
   ionViewDidEnter(): void {
@@ -245,6 +280,59 @@ export class AgendaPage implements OnInit, OnDestroy {
     this.mudarDia(data);
   }
 
+  irParaHojeNoCalendario(): void {
+    const hoje = this.hojeDoSalao();
+    if (!hoje) {
+      return;
+    }
+
+    this.selecionarDiaDoCalendario(hoje);
+  }
+
+  async compartilharLinkPublico(): Promise<void> {
+    const subdominio = this.setup()?.subdominio;
+    if (!subdominio) {
+      return;
+    }
+
+    const url = new URL(
+      `/s/${encodeURIComponent(subdominio)}`,
+      window.location.origin,
+    ).toString();
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Agendamento online',
+          text: 'Agende seu horário comigo no salão:',
+          url,
+        });
+        return;
+      } catch (error: unknown) {
+        if ((error as Error)?.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      this.linkCopiado.set(true);
+      setTimeout(() => {
+        this.linkCopiado.set(false);
+      }, 3000);
+    } catch {
+      const texto = encodeURIComponent(
+        `Agende seu horário comigo no salão: ${url}`,
+      );
+      window.open(
+        `https://wa.me/?text=${texto}`,
+        '_blank',
+        'noopener,noreferrer',
+      );
+    }
+  }
+
   async carregarResumo(): Promise<void> {
     const mes = this.mesDoCalendario();
     this.carregandoResumo.set(true);
@@ -273,27 +361,47 @@ export class AgendaPage implements OnInit, OnDestroy {
     void this.router.navigate(['/painel/agenda', id]);
   }
 
-  async carregar(data?: string): Promise<void> {
-    this.carregando.set(true);
-    this.erro.set(null);
-    this.offline.set(false);
+  async carregar(data?: string, silencioso = false): Promise<void> {
+    if (!silencioso) {
+      this.carregando.set(true);
+      this.erro.set(null);
+      this.offline.set(false);
+    }
 
     try {
-      await this.agendaService.getLista(data);
+      const agenda = await this.agendaService.getLista(data);
+      this.erro.set(null);
+      this.offline.set(false);
+      void this.carregarResumoDaFaixa(agenda.data);
     } catch (error) {
       if (!(error instanceof ApiError)) {
         throw error;
       }
 
-      // Status 0 é falha de rede: o painel bloqueia a operação em vez de
-      // bufferizar, então a tela pede nova tentativa.
-      if (error.status === 0) {
-        this.offline.set(true);
-      } else {
-        this.erro.set(error.message);
+      if (!silencioso) {
+        // Status 0 é falha de rede: o painel bloqueia a operação em vez de
+        // bufferizar, então a tela pede nova tentativa.
+        if (error.status === 0) {
+          this.offline.set(true);
+        } else {
+          this.erro.set(error.message);
+        }
       }
     } finally {
-      this.carregando.set(false);
+      if (!silencioso) {
+        this.carregando.set(false);
+      }
+    }
+  }
+
+  private async carregarResumoDaFaixa(data: string): Promise<void> {
+    try {
+      await this.agendaService.getResumoDaFaixa({
+        dataInicio: adicionarDiasNaData({ data, dias: -2 }),
+        dataFim: adicionarDiasNaData({ data, dias: 2 }),
+      });
+    } catch {
+      // A contagem da faixa é informativa e não bloqueia a agenda.
     }
   }
 
@@ -316,7 +424,10 @@ export class AgendaPage implements OnInit, OnDestroy {
     if (document.hidden || this.carregando()) return;
 
     try {
-      await this.agendaService.getLista(this.agendaDoDia()?.data);
+      const agenda = await this.agendaService.getLista(
+        this.agendaDoDia()?.data,
+      );
+      void this.carregarResumoDaFaixa(agenda.data);
     } catch {
       // A agenda atual permanece visível; a próxima rodada tenta convergir.
     }

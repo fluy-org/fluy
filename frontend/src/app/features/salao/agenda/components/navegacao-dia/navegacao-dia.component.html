@@ -8,14 +8,28 @@
     <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
   </ion-button>
 
-  <ion-button
-    fill="clear"
-    [disabled]="desabilitado()"
-    (click)="abrirCalendario.emit()"
-  >
-    <ion-icon slot="start" name="calendar-outline"></ion-icon>
-    <ion-text class="dia">{{ mes() }}</ion-text>
-  </ion-button>
+  <div class="navegacao-centro">
+    <ion-button
+      fill="clear"
+      [disabled]="desabilitado()"
+      (click)="abrirCalendario.emit()"
+    >
+      <ion-icon slot="start" name="calendar-outline"></ion-icon>
+      <ion-text class="dia">{{ mes() }}</ion-text>
+    </ion-button>
+
+    @if (hoje()) {
+      <ion-button
+        class="botao-hoje"
+        fill="outline"
+        size="small"
+        [disabled]="desabilitado() || data() === hoje()"
+        (click)="irParaHoje()"
+      >
+        Hoje
+      </ion-button>
+    }
+  </div>
 
   <ion-button
     fill="clear"
@@ -31,14 +45,21 @@
     <ion-button
       fill="clear"
       [class.selecionado]="dia.data === data()"
+      [class.hoje]="dia.ehHoje"
       [disabled]="desabilitado()"
       [attr.aria-pressed]="dia.data === data()"
-      [attr.aria-label]="dia.descricao"
+      [attr.aria-current]="dia.ehHoje ? 'date' : null"
+      [attr.aria-label]="dia.ehHoje ? dia.descricao + ' (hoje)' : dia.descricao"
       (click)="mudarDia.emit(dia.data)"
     >
       <div class="dia-conteudo">
-        <ion-text>{{ dia.semana }}</ion-text
-        ><strong>{{ dia.dia }}</strong>
+        <ion-text>{{ dia.semana }}</ion-text>
+        <strong>{{ dia.dia }}</strong>
+        @if (dia.total > 0) {
+          <span class="dia-total">{{ dia.total }}</span>
+        } @else if (dia.ehHoje) {
+          <span class="dia-hoje-marca" aria-hidden="true"></span>
+        }
       </div>
     </ion-button>
   }

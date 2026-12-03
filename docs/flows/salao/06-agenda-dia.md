@@ -34,19 +34,19 @@ Ao abrir o detalhe:
 
 ## Variações
 
-- **Dia sem agendamentos:** exibe estado vazio ("Sem agendamentos hoje").
+- **Dia sem agendamentos:** exibe estado vazio contextualizado conforme a data no fuso do salão (passado: `"Nenhum atendimento neste dia."`; hoje: `"Nenhum atendimento hoje. Compartilhe seu link para receber agendamentos"` com atalho de compartilhamento; futuro: `"Nenhum atendimento marcado ainda."`), sempre com botão de **Novo agendamento** além do botão flutuante fixo.
 - **Agenda cheia:** todos os slots ocupados; UI destaca isso.
 - **Existem `Reservado`s expirando em breve:** UI destaca (ex.: "aguardando pagamento, expira em 5min").
 - **Cliente cancelou de última hora:** notificação em tempo real; card do agendamento vai para `Cancelado`.
 - **Novo agendamento chegou enquanto salão olhava a agenda:** notificação em tempo real; card aparece.
-- **Mudança de dia** (calendário): filtro reflete outro dia, mesma mecânica. O calendário mostra o mês inteiro com a **quantidade de agendamentos em cada dia**, para o salão enxergar a carga do mês em vez de avançar dia a dia às cegas. Tocar num dia carrega a lista dele. Isso não altera a agenda em si, que segue diária.
+- **Mudança de dia** (faixa de 5 dias e calendário): a faixa rápida de 5 dias destaca o dia atual, exibe a contagem de agendamentos de cada dia e oferece o atalho **Hoje**. O calendário mensal em modal possui título, botão **Hoje** e botão de fechar, mostrando a quantidade de agendamentos em cada dia do mês para o salão enxergar a carga sem avançar dia a dia às cegas. Tocar num dia carrega a lista dele. Isso não altera a agenda em si, que segue diária.
 
 ## Regras de negócio
 
 - **Home padrão do salão exibe agendamentos do dia atual.**
 - **Cards de agendamentos incluem estados intermediários (`Reservado`)** para o salão saber o que está "quase confirmado".
 - **Salão vê tudo do dia — sem paginação de horários** (dia inteiro em uma tela).
-- **Estados terminais permanecem na listagem do dia**, agrupados e com destaque reduzido, separados dos ativos (`Reservado` e `Agendado`). "Sair da agenda ativa" ao concluir, cancelar ou marcar no-show significa mudar de grupo, não desaparecer — o salão precisa ver o que já fechou no dia.
+- **Estados terminais permanecem na listagem do dia**, agrupados e com destaque reduzido, separados dos ativos (`Reservado` e `Agendado`). Quando não houver agendamentos ativos no dia, o grupo **Ativos** não é exibido. "Sair da agenda ativa" ao concluir, cancelar ou marcar no-show significa mudar de grupo, não desaparecer — o salão precisa ver o que já fechou no dia.
 - **Apenas visão diária no MVP.** O que fica fora é renderizar os agendamentos numa **grade de horários** semanal. Um calendário mensal que mostra a contagem por dia e leva para a lista daquele dia **não** é visão semanal: os agendamentos continuam aparecendo só na lista diária, e o calendário é navegação.
 - **Ações disponíveis dependem do estado**:
   - `Reservado`: apenas visualizar (aguarda pagamento).

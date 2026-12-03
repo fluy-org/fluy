@@ -37,3 +37,9 @@ export const listaAvisosResponseSchema = z
     proximo_cursor: z.string().nullable(),
   })
   .meta({ id: 'ListaAvisosResponse' });
+
+export const reconhecerTodosAvisosResponseSchema = z
+  .object({
+    reconhecidos: z.number().int().nonnegative(),
+  })
+  .meta({ id: 'ReconhecerTodosAvisosResponse' });

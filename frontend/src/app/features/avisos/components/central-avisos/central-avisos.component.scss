@@ -103,6 +103,15 @@
   gap: var(--fluy-space-3);
 }
 
+.barra-acoes-avisos {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.barra-acoes-avisos ion-button {
+  margin: 0;
+}
+
 .aviso {
   display: grid;
   gap: var(--fluy-space-2);

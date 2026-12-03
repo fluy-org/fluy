@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   IonContent,
   IonHeader,
@@ -41,8 +41,13 @@ import { CentralAvisosComponent } from '@app/features/avisos/components/central-
 })
 export class AuthenticatedLayoutComponent {
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   readonly saindo = signal(false);
+
+  abrirAgendamento(agendamentoId: string): void {
+    void this.router.navigate(['/painel/agenda', agendamentoId]);
+  }
 
   async sair(): Promise<void> {
     if (this.saindo()) {

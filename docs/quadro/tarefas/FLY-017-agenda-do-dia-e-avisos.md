@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Média |
 | **Área** | Painel do salão · Agenda · Central de avisos |
 | **Origem** | Auditoria |
@@ -128,14 +128,14 @@
 
 ## Critérios de conclusão
 
-- [ ] O botão de novo agendamento está visível sem rolar, inclusive num dia com muitos agendamentos.
-- [ ] O botão de novo agendamento abre o formulário com a data em foco.
-- [ ] Os dias passado, hoje e futuro sem agendamentos mostram textos diferentes.
-- [ ] Não aparece mais "Ativos · 0" vazio.
-- [ ] Existe "Hoje", e o dia atual é identificável na faixa de dias.
-- [ ] O dia selecionado usa a cor do tema.
-- [ ] Cancelados e faltas não mostram "A receber" no card.
-- [ ] Uma ação feita no detalhe aparece na agenda ao voltar, sem esperar o polling.
-- [ ] Os avisos do salão abrem o agendamento.
-- [ ] Marcar como visto não faz a lista piscar.
-- [ ] Existe "Marcar todos como vistos".
+- [x] O botão de novo agendamento está visível sem rolar, inclusive num dia com muitos agendamentos.
+- [x] O botão de novo agendamento abre o formulário com a data em foco.
+- [x] Os dias passado, hoje e futuro sem agendamentos mostram textos diferentes.
+- [x] Não aparece mais "Ativos · 0" vazio.
+- [x] Existe "Hoje", e o dia atual é identificável na faixa de dias.
+- [x] O dia selecionado usa a cor do tema.
+- [x] Cancelados e faltas não mostram "A receber" no card.
+- [x] Uma ação feita no detalhe aparece na agenda ao voltar, sem esperar o polling.
+- [x] Os avisos do salão abrem o agendamento.
+- [x] Marcar como visto não faz a lista piscar.
+- [x] Existe "Marcar todos como vistos".

@@ -19,10 +19,12 @@ import {
   AvisoResponseDto,
   ListaAvisosResponseDto,
   ListarAvisosQueryDto,
+  ReconhecerTodosAvisosResponseDto,
 } from '@/modules/aviso/contracts';
 import {
   toAvisoResponse,
   toListaAvisosResponse,
+  toReconhecerTodosAvisosResponse,
 } from '@/modules/aviso/aviso.mapper';
 import { AvisoService } from '@/modules/aviso/aviso.service';
 import type { TenantContext } from '@/shared/tenant-context/contracts';
@@ -48,6 +50,21 @@ export class AvisoController {
         salaoId: tenant.salaoId,
         usuarioSalaoId: tenant.usuarioSalaoId!,
         cursor: query.cursor,
+      }),
+    );
+  }
+
+  @Patch('reconhecer-todos')
+  @ApiOperation({
+    summary: 'Reconhece todos os avisos pendentes do usuário do salão',
+  })
+  @ApiOkResponse({ type: ReconhecerTodosAvisosResponseDto.Output })
+  @ApiUnauthorizedResponse({ description: 'Bearer token ausente ou inválido.' })
+  async reconhecerTodos(@TenantFromOwner() tenant: TenantContext) {
+    return toReconhecerTodosAvisosResponse(
+      await this.avisoService.reconhecerTodosUsuarioSalao({
+        salaoId: tenant.salaoId,
+        usuarioSalaoId: tenant.usuarioSalaoId!,
       }),
     );
   }
