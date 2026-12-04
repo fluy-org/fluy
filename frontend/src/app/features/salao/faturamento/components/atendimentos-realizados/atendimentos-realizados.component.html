@@ -2,7 +2,7 @@
   <ion-card-header><h2>Atendimentos realizados</h2></ion-card-header>
   <ion-card-content>
     @if (atendimentos().length === 0) {
-      <ion-text>Nenhum atendimento concluído neste período.</ion-text>
+      <ion-text class="vazio">Nenhum atendimento concluído neste período.</ion-text>
     } @else {
       <div class="tabela-desktop">
         <table>

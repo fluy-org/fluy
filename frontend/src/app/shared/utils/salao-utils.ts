@@ -11,6 +11,12 @@ export const ROTULOS_FUSO_HORARIO: Record<FusoHorarioBrasil, string> = {
   'America/Rio_Branco': 'Rio Branco',
 };
 
+export function formatarFusoHorario(fuso: string): string {
+  if (!fuso) return '';
+  const rotulo = ROTULOS_FUSO_HORARIO[fuso as FusoHorarioBrasil];
+  return rotulo ? `Horário de ${rotulo}` : fuso;
+}
+
 export function normalizarCep(valor: string): string {
   return valor.replace(/\D/g, '').slice(0, 8);
 }

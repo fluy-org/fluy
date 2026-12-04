@@ -29,14 +29,20 @@
           >
         </section>
       }
+      @case ('vazio') {
+        <section class="estado-vazio" role="status">
+          <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>
+          <ion-text class="estado-vazio-titulo"
+            >Nenhum atendimento ou pagamento neste período</ion-text
+          >
+          <ion-text class="estado-vazio-descricao"
+            >Quando houver atendimentos concluídos ou sinais retidos no período
+            selecionado, os valores aparecerão aqui.</ion-text
+          >
+        </section>
+      }
       @default {
         @if (faturamento(); as relatorio) {
-          @if (estadoPagina() === 'vazio') {
-            <ion-text class="aviso-vazio" role="status"
-              >Nenhum movimento neste período.</ion-text
-            >
-          }
-
           <app-resumo-faturamento
             [resumo]="relatorio.resumo"
           ></app-resumo-faturamento>

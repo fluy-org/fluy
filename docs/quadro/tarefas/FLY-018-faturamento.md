@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Média |
 | **Área** | Painel do salão · Faturamento |
 | **Origem** | Teste manual do dono + auditoria |
@@ -93,9 +93,9 @@ Os cards irmãos também têm estilos diferentes:
 
 ## Critérios de conclusão
 
-- [ ] As mensagens de lista vazia não encostam na borda.
-- [ ] Nenhum identificador técnico de fuso aparece na tela.
-- [ ] No celular, a linha do fuso fica alinhada e com tamanho uniforme.
-- [ ] Um período sem movimento mostra um único estado vazio.
-- [ ] As formas de pagamento têm o mesmo nome na conclusão e no faturamento.
-- [ ] "Ticket médio" e "No-show" não aparecem mais.
+- [x] As mensagens de lista vazia não encostam na borda.
+- [x] Nenhum identificador técnico de fuso aparece na tela.
+- [x] No celular, a linha do fuso fica alinhada e com tamanho uniforme.
+- [x] Um período sem movimento mostra um único estado vazio.
+- [x] As formas de pagamento têm o mesmo nome na conclusão e no faturamento.
+- [x] "Ticket médio" e "No-show" não aparecem mais.

@@ -324,7 +324,7 @@ export class AgendamentoDetalhePage implements OnInit {
 
     return this.executarAcao({
       operacao: (id) => this.agendaService.marcarFalta(id),
-      mensagemOffline: 'Sem conexão. O no-show não foi registrado.',
+      mensagemOffline: 'Sem conexão. A falta não foi registrada.',
       mensagemSucesso,
     });
   }

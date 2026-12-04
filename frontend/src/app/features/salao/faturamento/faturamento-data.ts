@@ -1,7 +1,5 @@
 import type {
   MotivoSinalRetido,
-  OrigemPagamento,
-  PagamentoFaturamentoDto,
   PresetPeriodoFaturamento,
 } from '@fluy/schema';
 
@@ -19,25 +17,8 @@ export const ROTULO_PERIODO_FATURAMENTO: Record<
   quinzena_atual: 'Quinzena atual',
 };
 
-export const ROTULO_METODO_FATURAMENTO: Record<
-  PagamentoFaturamentoDto['metodo'],
-  string
-> = {
-  dinheiro: 'Dinheiro',
-  pix_pessoal: 'PIX pessoal',
-  cartao_maquina: 'Cartão máquina',
-  outro: 'Outro',
-  pix: 'PIX',
-  cartao: 'Cartão',
-};
-
-export const ROTULO_ORIGEM_FATURAMENTO: Record<OrigemPagamento, string> = {
-  manual: 'Manual',
-  gateway: 'Online',
-};
-
 export const ROTULO_MOTIVO_SINAL_RETIDO: Record<MotivoSinalRetido, string> = {
   cancelamento_cliente: 'Cancelamento pela cliente',
   cancelamento_salao: 'Cancelamento pelo salão sem reembolso',
-  falta: 'No-show',
+  falta: 'Falta',
 };

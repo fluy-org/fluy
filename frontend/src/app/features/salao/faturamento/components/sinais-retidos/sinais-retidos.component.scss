@@ -144,7 +144,8 @@ a:focus-visible {
 
 .vazio {
   display: block;
-  padding-block: var(--fluy-space-4);
+  padding: var(--fluy-space-4);
+  text-align: center;
 }
 
 @media (max-width: 360px) {

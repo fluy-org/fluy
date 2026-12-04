@@ -1,7 +1,6 @@
 import type {
   AcaoAgendamento,
   EstadoAgendamento,
-  MetodoPagamentoManual,
 } from '@fluy/schema';
 
 export const ESTADOS_ENCERRADOS: EstadoAgendamento[] = [
@@ -41,7 +40,7 @@ export const ESTILO_ACAO_AGENDAMENTO: Record<AcaoAgendamento, EstiloAcao> = {
     cor: 'primary',
   },
   marcar_falta: {
-    rotulo: 'Marcar no-show',
+    rotulo: 'Marcar falta',
     fill: 'clear',
     cor: 'medium',
   },
@@ -64,14 +63,4 @@ export const ROTULO_AVISO_ACAO_AGENDAMENTO: Record<string, string> = {
     'A tolerância de atraso ainda não expirou para este agendamento.',
   conclusao_antecipada:
     'Este atendimento ainda não começou. Concluir agora o lança no faturamento do período atual.',
-};
-
-export const ROTULO_METODO_PAGAMENTO_MANUAL: Record<
-  MetodoPagamentoManual,
-  string
-> = {
-  dinheiro: 'Dinheiro',
-  pix_pessoal: 'PIX',
-  cartao_maquina: 'Cartão na máquina',
-  outro: 'Outro',
 };

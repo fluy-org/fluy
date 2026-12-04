@@ -32,6 +32,7 @@ import { ROTULO_PERIODO_FATURAMENTO } from '@app/features/salao/faturamento/fatu
 import { FieldErrorComponent } from '@app/shared/components/field-error/field-error.component';
 import { zodValidator } from '@app/shared/utils/zod-validator';
 import { formatarDataPorExtenso } from '@app/shared/utils/data-civil';
+import { formatarFusoHorario } from '@app/shared/utils/salao-utils';
 
 @Component({
   selector: 'app-seletor-periodo',
@@ -62,6 +63,7 @@ export class SeletorPeriodoComponent {
   readonly aplicar = output<ListarFaturamentoQueryDto>();
   readonly presets = PRESET_PERIODO_FATURAMENTO;
   readonly rotulos = ROTULO_PERIODO_FATURAMENTO;
+  readonly formatarFuso = formatarFusoHorario;
 
   readonly formulario: FormularioPeriodoCustomizado = new FormGroup(
     {

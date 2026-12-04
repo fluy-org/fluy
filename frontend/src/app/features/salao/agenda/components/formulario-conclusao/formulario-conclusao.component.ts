@@ -28,10 +28,8 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { zodValidator } from '@app/shared/utils/zod-validator';
-import {
-  ROTULO_AVISO_ACAO_AGENDAMENTO,
-  ROTULO_METODO_PAGAMENTO_MANUAL,
-} from '@app/features/salao/agenda/agenda-data';
+import { ROTULO_AVISO_ACAO_AGENDAMENTO } from '@app/features/salao/agenda/agenda-data';
+import { ROTULO_METODO_PAGAMENTO_MANUAL } from '@app/shared/utils/pagamento';
 import { formatarValor } from '@app/shared/utils/formatacao';
 import { SecaoAnexosComponent } from '@app/features/salao/anexos/components/secao-anexos/secao-anexos.component';
 

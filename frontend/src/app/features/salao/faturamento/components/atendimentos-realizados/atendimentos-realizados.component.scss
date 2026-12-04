@@ -20,6 +20,14 @@ h2 {
   padding: 0 var(--fluy-space-4) var(--fluy-space-4);
 }
 
+.vazio {
+  display: block;
+  padding: var(--fluy-space-4);
+  color: var(--fluy-color-muted);
+  font-size: var(--fluy-font-size-small);
+  text-align: center;
+}
+
 .link-cliente,
 .link-detalhe {
   display: inline-flex;

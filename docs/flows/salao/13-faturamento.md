@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Consolidar a receita do salão em um período selecionado (semana, quinzena, mês), separando atendimentos realizados, valores recebidos por método, e sinais retidos por cancelamento/no-show.
+Consolidar a receita do salão em um período selecionado (semana, quinzena, mês), separando atendimentos realizados, valores recebidos por método, e sinais retidos por cancelamento e faltas.
 
 ## Passo a passo
 
@@ -23,10 +23,10 @@ Consolidar a receita do salão em um período selecionado (semana, quinzena, mê
 
 - **Total faturado no período** (soma de tudo efetivamente recebido)
 - Número de atendimentos concluídos
-- Ticket médio: recebido dos atendimentos concluídos ÷ número de concluídos. Sinais retidos não entram. Sem concluídos, não há ticket médio.
+- Valor médio por atendimento: recebido dos atendimentos concluídos ÷ número de concluídos. Sinais retidos não entram. Sem concluídos, não há valor médio por atendimento.
 - Quantidade de atendimentos com restante pendente (alimenta o alerta de dado incompleto).
 
-O resumo destaca os três indicadores em cards, com o total recebido em primeiro plano e explicações sobre o que compõe o total e o ticket médio. Recebimentos por método e sinais retidos ficam lado a lado em telas largas e empilhados no celular.
+O resumo destaca os três indicadores em cards, com o total recebido em primeiro plano e explicações sobre o que compõe o total e o valor médio por atendimento. Recebimentos por método e sinais retidos ficam lado a lado em telas largas e empilhados no celular, com o mesmo estilo de card.
 
 ### Seção 2 — Atendimentos realizados
 
@@ -41,7 +41,7 @@ Lista tabular, paginada, do mais recente para o mais antigo, com colunas:
 
 Sinal e restante são distinguidos pelo tipo gravado em cada pagamento (`pagamento_agendamento.tipo`), não pelo método.
 
-A tabela é exibida acima de 900 px; até 900 px, os mesmos campos aparecem em cards. Datas de eventos mostram data e hora no fuso do salão. Valores usam reais, com método e origem (manual/online) dos pagamentos; pagamentos ausentes e ticket médio sem concluídos aparecem como “—”, e valores zero continuam monetários.
+A tabela é exibida acima de 900 px; até 900 px, os mesmos campos aparecem em cards. Datas de eventos mostram data e hora no fuso do salão (exibido com nome legível, como "Horário de Brasília"). Valores usam reais, com método ("Pix", "Cartão na maquininha", "Dinheiro", "Cartão", "Outro") e origem ("Pago pelo app" / "Registrado por você") dos pagamentos; pagamentos ausentes e valor médio por atendimento sem concluídos aparecem como “—”, e valores zero continuam monetários.
 
 Os nomes das clientes abrem suas fichas em `/painel/clientes/:id`. Cada atendimento oferece **Ver atendimento**, que abre o detalhe em `/painel/agenda/:id`. Os sinais retidos também dão acesso à ficha da cliente e ao detalhe do agendamento. São links de consulta; a tela não executa correções financeiras. O procedimento continua identificado pelo nome registrado no relatório, pois ainda não existe uma página individual de consulta do procedimento. Valores monetários ficam alinhados à direita na tabela, com método e origem em texto secundário e pendências destacadas por texto e cor.
 
@@ -51,20 +51,20 @@ A lista acumula páginas por cursor com infinite scroll ao final do conteúdo, s
 
 Ex.:
 - Dinheiro: R$ X
-- PIX: R$ Y
-- Cartão máquina: R$ Z
-- Sinal via gateway (PIX/cartão online): R$ W
+- Pix (Registrado por você): R$ Y
+- Cartão na maquininha (Registrado por você): R$ Z
+- Pix / Cartão (Pago pelo app): R$ W
 
 Inclui os sinais retidos da seção 4: a soma da seção 3 é igual ao total faturado.
 
-### Seção 4 — Sinais retidos por cancelamento e no-show
+### Seção 4 — Sinais retidos por cancelamento e faltas
 
-Lista separada e paginada, só com os encerramentos em que algum valor ficou retido (cancelamento ou no-show sem pagamento não aparece aqui):
-- Data (do cancelamento ou do no-show, no fuso do salão)
+Lista separada e paginada, só com os encerramentos em que algum valor ficou retido (cancelamento ou falta sem pagamento não aparece aqui):
+- Data (do cancelamento ou da falta, no fuso do salão)
 - Cliente
 - Procedimento (que não aconteceu)
 - Valor do sinal
-- Motivo (cancelamento pela cliente / no-show / cancelamento pelo salão sem reembolso), a partir de quem cancelou (`evento_agendamento.cancelado_por`)
+- Motivo (cancelamento pela cliente / falta / cancelamento pelo salão sem reembolso), a partir de quem cancelou (`evento_agendamento.cancelado_por`)
 
 As duas listas têm cursores independentes e acumulam páginas sem repetir agendamentos. O scroll no rodapé continua enquanto alguma lista tiver próxima página sem erro. Falha em uma lista preserva seus itens e cursor e oferece nova tentativa naquela seção; a outra pode continuar. Trocar período ou sair da tela descarta respostas antigas e reinicia as listas. O resumo e o recebimento por método consideram sempre o período inteiro, independentemente das páginas carregadas.
 
@@ -72,7 +72,7 @@ As duas listas têm cursores independentes e acumulam páginas sem repetir agend
 
 ## Variações
 
-- **Período sem movimento (sem concluídos e sem sinais retidos):** mantém resumo zerado, ticket médio “—” e mensagem de período sem movimento.
+- **Período sem movimento (sem concluídos e sem sinais retidos):** exibe um único estado vazio ("Nenhum atendimento ou pagamento neste período") e esconde as seções vazias.
 - **Período com só cancelamentos/no-shows:** total faturado é só a seção 4.
 - **Período com um agendamento em andamento (`Reservado`):** não conta (só entra o que foi efetivamente recebido).
 - **Período que atravessa mudança de configuração** (ex.: preço do procedimento mudou no meio): usa valores congelados nos agendamentos.

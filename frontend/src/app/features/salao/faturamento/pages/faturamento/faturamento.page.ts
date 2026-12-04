@@ -12,11 +12,14 @@ import {
   IonButton,
   IonContent,
   IonHeader,
+  IonIcon,
   IonInfiniteScroll,
   IonInfiniteScrollContent,
   IonSpinner,
   IonText,
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { receiptOutline } from 'ionicons/icons';
 import { AtendimentosRealizadosComponent } from '@app/features/salao/faturamento/components/atendimentos-realizados/atendimentos-realizados.component';
 import { SeletorPeriodoComponent } from '@app/features/salao/faturamento/components/seletor-periodo/seletor-periodo.component';
 import { ResumoFaturamentoComponent } from '@app/features/salao/faturamento/components/resumo-faturamento/resumo-faturamento.component';
@@ -43,6 +46,7 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
     IonButton,
     IonContent,
     IonHeader,
+    IonIcon,
     IonInfiniteScroll,
     IonInfiniteScrollContent,
     IonSpinner,
@@ -73,6 +77,10 @@ export class FaturamentoPage implements OnDestroy {
     PERIODO_PADRAO_FATURAMENTO,
   );
   readonly intervaloAplicado = signal<PeriodoFaturamentoDto | null>(null);
+
+  constructor() {
+    addIcons({ receiptOutline });
+  }
 
   ionViewDidEnter(): void {
     if (this.consultaUrl && !this.consultaUrl.closed) return;

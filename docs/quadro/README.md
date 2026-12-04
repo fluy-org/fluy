@@ -41,7 +41,7 @@ As tarefas nasceram de duas fontes, em 12/11/2026:
 | [FLY-015](./tarefas/FLY-015-novo-agendamento-pelo-salao.md) | Novo agendamento com o calendário da cliente e retorno à agenda | Salão · Agenda | Alta | Concluída | Agente Orquestrador |
 | [FLY-016](./tarefas/FLY-016-detalhe-do-agendamento.md) | Detalhe do agendamento reorganizado, ações em primeiro plano | Salão · Agenda | Alta | Concluída | Agente Orquestrador |
 | [FLY-017](./tarefas/FLY-017-agenda-do-dia-e-avisos.md) | Agenda do dia e central de avisos | Salão · Agenda | Média | Concluída | Agente Orquestrador |
-| [FLY-018](./tarefas/FLY-018-faturamento.md) | Faturamento: espaçamento, fuso legível, estado vazio | Salão · Faturamento | Média | A fazer | — |
+| [FLY-018](./tarefas/FLY-018-faturamento.md) | Faturamento: espaçamento, fuso legível, estado vazio | Salão · Faturamento | Média | Concluída | Agente Orquestrador |
 | [FLY-019](./tarefas/FLY-019-pagina-publica-do-salao.md) | Página pública: layout, conteúdo e app instalado | Cliente | Média (item 1 alta) | A fazer | — |
 | [FLY-020](./tarefas/FLY-020-feedback-das-acoes.md) | Aviso de sucesso padronizado em todo o painel | Transversal | Alta | A fazer | — |
 | [FLY-021](./tarefas/FLY-021-padrao-visual-dos-formularios.md) | Padrão visual dos formulários, contraste e tema escuro | Transversal | Alta | A fazer | — |

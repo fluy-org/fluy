@@ -1,5 +1,5 @@
 <ion-header>
-  <app-header titulo="Marcar no-show" [fechavel]="true" (fechar)="cancelarFalta()"></app-header>
+  <app-header titulo="Marcar falta" [fechavel]="true" (fechar)="cancelarFalta()"></app-header>
 </ion-header>
 
 <ion-content class="ion-padding fluy-page-safe fluy-formulario">
@@ -47,7 +47,7 @@
       [disabled]="salvando()"
       (click)="confirmarFalta()"
     >
-      {{ salvando() ? 'Marcando...' : 'Marcar no-show' }}
+      {{ salvando() ? 'Marcando...' : 'Marcar falta' }}
     </ion-button>
   </div>
 </ion-content>

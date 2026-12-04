@@ -10,9 +10,9 @@ import {
   IonIcon,
 } from '@ionic/angular/standalone';
 import {
-  ROTULO_METODO_FATURAMENTO,
-  ROTULO_ORIGEM_FATURAMENTO,
-} from '@app/features/salao/faturamento/faturamento-data';
+  ROTULO_METODO_PAGAMENTO,
+  ROTULO_ORIGEM_PAGAMENTO,
+} from '@app/shared/utils/pagamento';
 import { formatarValor } from '@app/shared/utils/formatacao';
 import { addIcons } from 'ionicons';
 import {
@@ -50,7 +50,7 @@ export class RecebimentoPorMetodoComponent {
     return 'wallet-outline';
   }
   readonly recebimentos = input.required<RecebimentoPorMetodoDto[]>();
-  readonly rotuloMetodo = ROTULO_METODO_FATURAMENTO;
-  readonly rotuloOrigem = ROTULO_ORIGEM_FATURAMENTO;
+  readonly rotuloMetodo = ROTULO_METODO_PAGAMENTO;
+  readonly rotuloOrigem = ROTULO_ORIGEM_PAGAMENTO;
   readonly formatarValor = formatarValor;
 }

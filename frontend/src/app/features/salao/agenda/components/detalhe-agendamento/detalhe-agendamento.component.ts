@@ -20,7 +20,7 @@ import {
   logoWhatsapp,
   personOutline,
 } from 'ionicons/icons';
-import { ROTULO_METODO_PAGAMENTO_MANUAL } from '@app/features/salao/agenda/agenda-data';
+import { ROTULO_METODO_PAGAMENTO_MANUAL } from '@app/shared/utils/pagamento';
 import { HoraSalaoPipe } from '@app/shared/pipes/hora-salao.pipe';
 import { ESTILO_ESTADO_AGENDAMENTO } from '@app/shared/utils/estado-agendamento';
 import {

@@ -29,7 +29,7 @@ export const ESTILO_ESTADO_AGENDAMENTO: Record<EstadoAgendamento, EstiloEstado> 
       corCss: 'var(--fluy-color-muted)',
     },
     falta: {
-      rotulo: 'No-show',
+      rotulo: 'Não compareceu',
       cor: 'danger',
       corCss: 'var(--fluy-color-danger)',
     },
