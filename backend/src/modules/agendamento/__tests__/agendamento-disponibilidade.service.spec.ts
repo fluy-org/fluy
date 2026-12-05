@@ -7,6 +7,26 @@ import { AgendamentoDisponibilidadeService } from '@/modules/agendamento/agendam
 describe('AgendamentoDisponibilidadeService', () => {
   const service = new AgendamentoDisponibilidadeService();
 
+  it('não usa profissional fechada quando a outra está ocupada', () => {
+    expect(service.avaliarHorario(criarInput({
+      profissionais: [
+        criarProfissional({ id: 'fechada', fechado: true, janelas: [] }),
+        criarProfissional({ id: 'aberta' }),
+      ],
+      ocupacoes: [{ profissional_id: 'aberta', inicio_em: new Date('2026-04-10T12:00:00Z'), duracao_min: 60 }],
+    }))).toMatchObject({ status: 'indisponivel', profissionalId: undefined });
+  });
+
+  it('permite encaixe somente na profissional aberta', () => {
+    expect(service.avaliarHorario(criarInput({
+      horaInicio: '18:00',
+      profissionais: [
+        criarProfissional({ id: 'fechada', fechado: true, janelas: [] }),
+        criarProfissional({ id: 'aberta' }),
+      ],
+    }))).toMatchObject({ status: 'requer_confirmacao', profissionalId: 'aberta' });
+  });
+
   it('gera horários únicos que cabem na janela', () => {
     const horarios = service.listarHorariosLivres(
       criarInput({

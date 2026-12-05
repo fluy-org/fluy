@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, lte, or, sql, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, ne, inArray, lte, or, sql, isNull } from 'drizzle-orm';
 import {
   agendamento,
   cobrancaGateway,
@@ -18,6 +18,7 @@ import type {
 } from '@/modules/pagamento/contracts';
 import {
   emCentavos,
+  condicaoDeSobreposicao,
   formatarCentavos,
 } from '@/modules/agendamento/agendamento-utils';
 import { normalizarTipoEvento } from '@/modules/pagamento/pagamento-estado-utils';
@@ -260,6 +261,19 @@ export class PagamentoRepository implements PagamentoRepositoryPort {
         return;
       }
 
+      // Mesmo lock de criação/remarcação, adquirido antes dos locks de linha.
+      // A data civil do salão, não a data UTC, identifica a agenda protegida.
+      await tx.execute(sql`
+        select pg_advisory_xact_lock(hashtext(
+          ${input.salaoId} || ':' ||
+          to_char(${agendamento.inicio_em} at time zone ${salao.fuso_horario}, 'YYYY-MM-DD')
+        ))
+        from ${agendamento}
+        inner join ${salao} on ${salao.id} = ${agendamento.salao_id}
+        where ${agendamento.id} = ${encontrada.agendamento_id}
+          and ${agendamento.salao_id} = ${input.salaoId}
+      `);
+
       const reservas = await tx
         .select()
         .from(agendamento)
@@ -297,7 +311,24 @@ export class PagamentoRepository implements PagamentoRepositoryPort {
       )
         return;
 
+      const conflitos = await tx
+        .select({ id: agendamento.id })
+        .from(agendamento)
+        .where(
+          and(
+            eq(agendamento.salao_id, input.salaoId),
+            eq(agendamento.profissional_id, reserva.profissional_id),
+            ne(agendamento.id, reserva.id),
+            condicaoDeSobreposicao({
+              inicioEm: reserva.inicio_em,
+              duracaoMin: reserva.duracao_min,
+            }),
+          ),
+        )
+        .limit(1);
+
       const decisao = input.decidir({
+        horarioOcupado: conflitos.length > 0,
         tipo: input.notificacao.tipo,
         valorPagoCentavos: input.notificacao.valorPagoCentavos,
         statusCobranca: cobranca.status,

@@ -21,6 +21,7 @@ export type DecidirNotificacaoInput = {
   expiraEm: Date | null;
   agora: Date;
   ocorridoEm?: Date;
+  horarioOcupado?: boolean;
   modalidade: ModalidadePagamentoGateway;
   valorSalaoCentavos: number;
   valorSinalCentavos: number;

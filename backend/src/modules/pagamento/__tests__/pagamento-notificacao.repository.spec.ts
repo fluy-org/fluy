@@ -43,6 +43,7 @@ describe('persistência de notificações externas', () => {
     then: (resolve: (value: unknown[]) => void) => resolve([]),
   });
   const tx = {
+    execute: jest.fn(async () => []),
     select: () => chain(),
     update: (t: unknown) => chain(t),
     insert,
@@ -76,9 +77,13 @@ describe('persistência de notificações externas', () => {
           estado: 'reservado',
           expira_em: new Date(Date.now() + 60000),
           valor_sinal: '25.00',
+          profissional_id: 'p1',
+          inicio_em: new Date('2030-01-01T13:00:00Z'),
+          duracao_min: 60,
         },
       ],
       [charge],
+      [],
       [{ id: 'event', status: 'recebido' }],
     ];
     insert.mockImplementation(() => ({
@@ -127,7 +132,7 @@ describe('persistência de notificações externas', () => {
     expect(insert).not.toHaveBeenCalledWith(webhookGatewayEvento);
   });
   it('não reaplica registro do inbox já concluído', async () => {
-    rows[3] = [{ id: 'event', status: 'processado' }];
+    rows[4] = [{ id: 'event', status: 'processado' }];
     await repository.aplicarNotificacao({
       decidir: decidirNotificacao,
       salaoId: 's1',
@@ -144,6 +149,38 @@ describe('persistência de notificações externas', () => {
       },
     });
     expect(sets).toHaveLength(0);
+  });
+
+  it('bloqueia a agenda antes das linhas e não promove sobre outro agendamento', async () => {
+    rows[3] = [{ id: 'outro-agendamento' }];
+    tx.execute.mockImplementationOnce(async (consulta?: unknown) => {
+      expect(bloqueadas).toEqual([]);
+      const sql = new PgDialect().sqlToQuery(consulta as SQL);
+      expect(sql.sql).toContain('pg_advisory_xact_lock(hashtext(');
+      expect(sql.sql).toContain('at time zone');
+      expect(sql.params).toEqual(['s1', 'a1', 's1']);
+      return [];
+    });
+    const resultado = await repository.aplicarNotificacao({
+      decidir: decidirNotificacao,
+      salaoId: 's1',
+      agora: new Date(),
+      notificacao: {
+        provider: 'efi', eventId: 'e1', registroId: 'event',
+        externalPaymentId: 'external', tipo: 'confirmado',
+        ocorridoEm: new Date(), valorPagoCentavos: 2500,
+      },
+    });
+    expect(resultado).toEqual({ resultado: 'confirmado_apos_expiracao', agendamentoId: 'a1' });
+    expect(sets.some((item) => item.table === agendamento)).toBe(false);
+    expect(insert).not.toHaveBeenCalled();
+    expect(sets).toContainEqual({
+      table: cobrancaGateway,
+      values: expect.objectContaining({ status: 'confirmada', divergencia: true }),
+    });
+    const conflito = new PgDialect().sqlToQuery(filtros[3]);
+    expect(conflito.params).toEqual(expect.arrayContaining(['s1', 'p1', 'a1']));
+    expect(conflito.sql).toContain('"agendamento"."id" <>');
   });
   it('restringe leitura e atualização do inbox à identidade externa e ao salão resolvido', async () => {
     await repository.aplicarNotificacao({
@@ -165,7 +202,7 @@ describe('persistência de notificações externas', () => {
       salaoId: 'efi',
       eventoId: 'e1',
     });
-    for (const filtro of [filtros[3], filtros[4]]) {
+    for (const filtro of [filtros[4], filtros[5]]) {
       const consulta = dialect.sqlToQuery(filtro);
       expect(consulta.sql).toContain('"webhook_gateway_evento"."id_externo" =');
       expect(consulta.sql).toMatch(

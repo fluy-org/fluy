@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type {
@@ -87,14 +88,14 @@ export class MeusAgendamentosComponent implements OnDestroy {
   constructor() {
     effect(() => {
       this.detalhe();
-      this.limparNovasReferencias();
+      untracked(() => this.limparNovasReferencias());
     });
 
     let estavaEnviando = false;
     effect(() => {
       const enviando = this.enviandoReferencias();
       if (estavaEnviando && !enviando && !this.erroReferencias()) {
-        this.limparNovasReferencias();
+        untracked(() => this.limparNovasReferencias());
       }
       estavaEnviando = enviando;
     });

@@ -79,6 +79,22 @@ describe('decidirNotificacao', () => {
     });
   });
 
+  it('preserva o pagamento sem promover a reserva quando o horário já foi ocupado', () => {
+    expect(decidirNotificacao({
+      ...base,
+      tipo: 'confirmado',
+      valorPagoCentavos: 10100,
+      ocorridoEm: new Date('2030-01-01T00:14:00Z'),
+      agora: new Date('2030-01-01T00:25:00Z'),
+      horarioOcupado: true,
+    })).toEqual({
+      novoStatus: 'confirmada',
+      promoverReserva: false,
+      divergencia: true,
+      alocacoes: [],
+    });
+  });
+
   it('registra confirmação tardia sem reocupar o horário', () => {
     expect(
       decidirNotificacao({

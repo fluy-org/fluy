@@ -44,6 +44,7 @@ export function decidirNotificacao(
 
   const dataReferencia = input.ocorridoEm ?? input.agora;
   const promoverReserva =
+    !input.horarioOcupado &&
     input.estadoReserva === 'reservado' &&
     input.expiraEm !== null &&
     input.expiraEm.getTime() >= dataReferencia.getTime();
