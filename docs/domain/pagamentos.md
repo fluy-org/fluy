@@ -1,5 +1,9 @@
 # Pagamentos
 
+## Confirmação concorrente com nova ocupação
+
+A confirmação adquire o mesmo bloqueio transacional de salão/data civil usado na criação e remarcação, antes de bloquear a reserva e a cobrança. Dentro da transação, verifica novamente a sobreposição com outros agendamentos da profissional. Se o horário já foi ocupado, registra a cobrança confirmada com divergência, sem promover a reserva nem alocar o pagamento ao atendimento. O tratamento segue o fluxo de confirmação tardia, sem devolução automática.
+
 ## Atualização do checkout — 28/10/2026
 
 O HTTP de checkout expõe o nome do recebedor congelado na cobrança para que mudança no cadastro não altere a identificação exibida em tentativa pendente. Valor, tarifa e total continuam canônicos no backend. Sem mudança de DDL. Confirmação tardia preserva divergência e orienta contato com o salão para remarcação/devolução; não há devolução automática nesta entrega. Sinal zero/procedimento gratuito não cria cobrança online.

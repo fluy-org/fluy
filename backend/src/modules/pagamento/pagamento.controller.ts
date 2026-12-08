@@ -46,6 +46,7 @@ import { PagamentoSimulacaoService } from '@/modules/pagamento/pagamento-simulac
 import type { TenantContext } from '@/shared/tenant-context/contracts';
 import { TenantFromOwner } from '@/shared/tenant-context/decorators/tenant-from-owner.decorator';
 import { TenantFromPath } from '@/shared/tenant-context/decorators/tenant-from-path.decorator';
+import { Public } from '@/modules/auth/decorators/public.decorator';
 
 @ApiTags('Pagamento público')
 @Controller('publico/s/:subdominio/reservas')
@@ -213,6 +214,7 @@ export class PagamentoRetornoPublicoController {
   constructor(private readonly service: PagamentoService) {}
 
   @Get('retorno')
+  @Public()
   @ApiOperation({
     summary: 'Consulta a situação do agendamento pelo identificador da cobrança',
   })

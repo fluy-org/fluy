@@ -146,6 +146,7 @@ export class AgendamentoDisponibilidadeService {
   }) {
     return dadosDaDisponibilidade.profissionais.filter(
       (profissional) =>
+        !profissional.fechado &&
         !this.profissionalTemConflitoComOcupacoes({
           profissionalId: profissional.id,
           inicioAgendamento,

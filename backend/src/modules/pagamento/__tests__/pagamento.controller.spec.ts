@@ -12,9 +12,15 @@ jest.mock('@/modules/pagamento/pagamento.mapper', () => ({
 import {
   PagamentoPublicoController,
   PagamentoFakeController,
+  PagamentoRetornoPublicoController,
 } from '@/modules/pagamento/pagamento.controller';
+import { IS_PUBLIC_KEY } from '@/modules/auth/decorators/public.decorator';
 
 describe('Rotas de pagamento', () => {
+  it('expõe somente a consulta de retorno sem autenticação de proprietário', () => {
+    expect(Reflect.getMetadata(IS_PUBLIC_KEY, PagamentoRetornoPublicoController.prototype.consultarRetorno)).toBe(true);
+    expect(Reflect.getMetadata(IS_PUBLIC_KEY, PagamentoFakeController.prototype.simular)).not.toBe(true);
+  });
   const publicoService = {
     reservar: jest.fn(),
     iniciar: jest.fn(),

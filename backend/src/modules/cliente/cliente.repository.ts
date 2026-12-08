@@ -55,7 +55,7 @@ import type {
 
 @Injectable()
 export class ClienteRepository {
-  constructor(@InjectDatabase() private readonly database: Database) {}
+  constructor(@InjectDatabase() private readonly database: Database) { }
 
   async listar(
     input: ListarClientePersistenciaInput,
@@ -492,8 +492,8 @@ export class ClienteRepository {
       const expiraEm = new Date(agora.getTime() + 90 * 24 * 60 * 60 * 1000);
       const mantemVerificacao = Boolean(
         sessaoExistente &&
-          sessaoExistente.clienteId === clienteIdentificado.id &&
-          sessaoExistente.verificadaEm,
+        sessaoExistente.clienteId === clienteIdentificado.id &&
+        sessaoExistente.verificadaEm,
       );
       const verificadaEm = mantemVerificacao
         ? sessaoExistente!.verificadaEm
