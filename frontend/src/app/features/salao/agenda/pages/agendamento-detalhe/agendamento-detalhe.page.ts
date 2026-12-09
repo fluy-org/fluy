@@ -6,9 +6,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import type {
   AcaoAgendamento,
+  AgendamentoDetalheResponseDto,
   AvaliacaoHorarioAgendamentoResponseDto,
   CancelarAgendamentoDto,
   ConcluirAgendamentoDto,
@@ -40,7 +41,12 @@ import {
   extrairMesDaData,
   gerarGradeDoMes,
 } from '@app/shared/utils/calendario';
-import { extrairDataCivil } from '@app/shared/utils/data-civil';
+import {
+  extrairDataCivil,
+  formatarDataHoraCurta,
+  formatarDiaMesCivil,
+} from '@app/shared/utils/data-civil';
+import { ROTULO_METODO_PAGAMENTO_MANUAL } from '@app/shared/utils/pagamento';
 import { DetalheAgendamentoComponent } from '@app/features/salao/agenda/components/detalhe-agendamento/detalhe-agendamento.component';
 import { ConfirmacaoFaltaComponent } from '@app/features/salao/agenda/components/confirmacao-falta/confirmacao-falta.component';
 import { FormularioCancelamentoComponent } from '@app/features/salao/agenda/components/formulario-cancelamento/formulario-cancelamento.component';
@@ -96,6 +102,7 @@ export class AgendamentoDetalhePage implements OnInit {
   private readonly agendaService = inject(AgendaService);
   private readonly lembretesService = inject(LembretesService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
 
   readonly agendamento = this.agendaService.agendamento;
@@ -278,7 +285,7 @@ export class AgendamentoDetalhePage implements OnInit {
   // lembretes abertas são recarregadas para mostrá-lo, sem que uma falha nisso
   // pareça falha da conclusão.
   confirmarConclusao(dados: ConcluirAgendamentoDto): Promise<void> {
-    return this.executarAcao({
+    return this.executarAcao<AgendamentoDetalheResponseDto>({
       operacao: async (id) => {
         const agendamento = await this.agendaService.concluir({ id, dados });
 
@@ -290,7 +297,40 @@ export class AgendamentoDetalhePage implements OnInit {
         return agendamento;
       },
       mensagemOffline: 'Sem conexão. A conclusão não foi registrada.',
-      mensagemSucesso: 'Atendimento concluído.',
+      montarToast: (agendamento) => {
+        const desfecho = agendamento.desfecho;
+        const pagamentoRegistrado =
+          desfecho?.forma_pagamento &&
+          desfecho.valor_recebido_conclusao !== null &&
+          desfecho.valor_recebido_conclusao > 0;
+
+        const mensagem = pagamentoRegistrado
+          ? `Atendimento concluído · ${formatarValor(desfecho.valor_recebido_conclusao!)} em ${ROTULO_METODO_PAGAMENTO_MANUAL[desfecho.forma_pagamento!]} registrado`
+          : 'Atendimento concluído';
+
+        const lembreteAutomatico = this.lembretesService
+          .listaDoEscopo({
+            clienteId: agendamento.cliente.id,
+            agendamentoId: agendamento.id,
+          })
+          .lembretes()
+          .find(
+            (lembrete) =>
+              lembrete.origem === 'automatica' && lembrete.status === 'ativo',
+          );
+
+        return {
+          mensagem,
+          ...(lembreteAutomatico
+            ? {
+                aposDispensar: () =>
+                  this.toastService.info(
+                    `Lembrete de retorno criado para ${formatarDiaMesCivil(lembreteAutomatico.data_alvo)}`,
+                  ),
+              }
+            : {}),
+        };
+      },
     });
   }
 
@@ -338,10 +378,30 @@ export class AgendamentoDetalhePage implements OnInit {
   }
 
   confirmarRemarcacao(dados: RemarcarAgendamentoDto): Promise<void> {
-    return this.executarAcao({
+    return this.executarAcao<AgendamentoDetalheResponseDto>({
       operacao: (id) => this.agendaService.remarcar({ id, dados }),
       mensagemOffline: 'Sem conexão. A remarcação não foi registrada.',
-      mensagemSucesso: 'Agendamento remarcado.',
+      montarToast: (agendamento) => {
+        const dataHora = formatarDataHoraCurta({
+          instante: agendamento.inicio_em,
+          fusoHorario: agendamento.fuso_horario,
+        });
+        const dataAgenda = extrairDataCivil({
+          instante: agendamento.inicio_em,
+          fusoHorario: agendamento.fuso_horario,
+        });
+
+        return {
+          mensagem: `Remarcado para ${dataHora}`,
+          acao: {
+            texto: 'Ver na agenda',
+            aoClicar: () =>
+              this.router.navigate(['/painel/agenda'], {
+                queryParams: { data: dataAgenda },
+              }),
+          },
+        };
+      },
     });
   }
 
@@ -468,14 +528,16 @@ export class AgendamentoDetalhePage implements OnInit {
 
   private readonly dataDaRemarcacao = signal('');
 
-  private async executarAcao({
+  private async executarAcao<T = unknown>({
     operacao,
     mensagemOffline,
     mensagemSucesso,
+    montarToast,
   }: {
-    operacao: (id: string) => Promise<unknown>;
+    operacao: (id: string) => Promise<T>;
     mensagemOffline: string;
-    mensagemSucesso: string;
+    mensagemSucesso?: string;
+    montarToast?: (resultado: T) => Parameters<ToastService['sucesso']>[0];
   }): Promise<void> {
     const id = this.agendamento()?.id;
 
@@ -487,10 +549,13 @@ export class AgendamentoDetalhePage implements OnInit {
     this.erroAcao.set(null);
 
     try {
-      await operacao(id);
+      const resultado = await operacao(id);
       this.acaoAberta.set(null);
       await this.conteudo()?.scrollToTop(300);
-      await this.toastService.sucesso(mensagemSucesso);
+      const toast = montarToast
+        ? montarToast(resultado)
+        : (mensagemSucesso ?? 'Ação concluída');
+      await this.toastService.sucesso(toast);
     } catch (error) {
       this.tratarErroDaAcao({ error, mensagemOffline });
     } finally {

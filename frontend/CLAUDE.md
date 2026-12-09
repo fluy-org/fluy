@@ -93,6 +93,12 @@ Refetch (`carregar()`) só como escape hatch: mutação em cascata no backend, f
 
 Endpoints de `POST`/`PUT`/`PATCH` devem devolver o objeto completo. Se um endpoint só devolver `{ ok: true }`, cai pra refetch naquela mutação.
 
+## Retorno visual das ações (toast)
+
+- Toda mutação no painel mostra um aviso curto e específico pelo `ToastService` (`@app/shared/services/toast.service`), usando `sucesso(...)`, `erro(...)`, `info(...)` ou `sucessoComDesfazer(...)`.
+- Nunca injete `ToastController` diretamente em páginas ou componentes: tudo passa pelo `ToastService`.
+- Quando fizer sentido, ofereça botão de ação no toast (ex.: `"Desfazer"` ao concluir lembrete, `"Ver na agenda"` ao remarcar).
+
 ## Paginação
 
 Listas paginadas pelo backend (cursor opaco, ver `backend/src/modules/CLAUDE.md`)

@@ -98,7 +98,7 @@ export class SecaoAnexosComponent implements OnInit, OnDestroy {
     }
 
     if (arquivo.size > TAMANHO_MAXIMO_ANEXO_BYTES) {
-      this.erro.set('A imagem deve ter no máximo 5 MiB.');
+      this.erro.set('A imagem deve ter no máximo 5 MB.');
       return;
     }
 

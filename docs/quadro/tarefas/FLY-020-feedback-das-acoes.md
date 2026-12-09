@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Alta (é base para vários outros tickets) |
 | **Área** | Transversal: painel do salão inteiro |
 | **Origem** | Teste manual do dono (conclusão de agendamento sem retorno) + auditoria |
@@ -97,8 +97,8 @@ Toda ação que muda dados mostra um aviso curto e específico. O aviso diz o qu
 
 ## Critérios de conclusão
 
-- [ ] O serviço de aviso existe e está documentado como padrão.
-- [ ] Todas as ações da tabela mostram o aviso correspondente.
-- [ ] Concluir um agendamento mostra o aviso e deixa o novo estado visível sem rolar.
-- [ ] Concluir um lembrete pode ser desfeito pelo aviso.
-- [ ] Nenhum `ToastController` é usado diretamente nas páginas: tudo passa pelo serviço.
+- [x] O serviço de aviso existe e está documentado como padrão.
+- [x] Todas as ações da tabela mostram o aviso correspondente.
+- [x] Concluir um agendamento mostra o aviso e deixa o novo estado visível sem rolar.
+- [x] Concluir um lembrete pode ser desfeito pelo aviso.
+- [x] Nenhum `ToastController` é usado diretamente nas páginas: tudo passa pelo serviço.

@@ -298,7 +298,9 @@ export class ProcedimentosPage implements OnInit {
       if (procedimento.ativo) {
         // DELETE representa inativacao no dominio; o registro nao e removido.
         await this.procedimentosService.deleteEntidade(procedimento.id);
-        await this.toastService.sucesso('Procedimento desativado');
+        await this.toastService.sucesso(
+          'Procedimento desativado. Ele não aparece mais na sua página.',
+        );
       } else {
         await this.procedimentosService.updateEntidade(procedimento.id, {
           ativo: true,
