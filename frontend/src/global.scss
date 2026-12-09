@@ -151,11 +151,62 @@ ion-searchbar {
 }
 
 ion-input,
+ion-textarea {
+  --color: var(--fluy-color-body);
+}
+
+ion-input,
 ion-textarea,
 ion-select {
-  --color: var(--fluy-color-body);
   --placeholder-color: var(--fluy-color-placeholder);
+  --placeholder-opacity: 1;
   --highlight-color-focused: var(--fluy-color-focus);
+  font-size: var(--fluy-font-size-body);
+}
+
+ion-select {
+  color: var(--fluy-color-body);
+}
+
+ion-select::part(placeholder) {
+  color: var(--fluy-color-placeholder);
+  opacity: 1;
+}
+
+ion-select::part(text) {
+  color: var(--fluy-color-body);
+}
+
+ion-select::part(icon) {
+  color: var(--fluy-color-muted);
+  opacity: 1;
+}
+
+/* Padrão único de campo para formulários fora de ion-item */
+ion-input:not(ion-item ion-input):not([fill='outline']),
+ion-textarea:not(ion-item ion-textarea):not([fill='outline']),
+ion-select:not(ion-item ion-select):not([fill='outline']) {
+  --background: var(--fluy-color-input);
+  --padding-start: var(--fluy-space-3);
+  --padding-end: var(--fluy-space-3);
+  background: var(--fluy-color-input);
+  border: 1px solid var(--fluy-color-border);
+  border-radius: var(--fluy-radius-md);
+}
+
+ion-textarea:not(ion-item ion-textarea):not([fill='outline']) {
+  --padding-top: var(--fluy-space-2);
+  --padding-bottom: var(--fluy-space-2);
+}
+
+ion-select:not(ion-item ion-select):not([fill='outline']) {
+  min-height: 44px;
+}
+
+ion-input:not(ion-item ion-input):not([fill='outline']):focus-within,
+ion-textarea:not(ion-item ion-textarea):not([fill='outline']):focus-within,
+ion-select:not(ion-item ion-select):not([fill='outline']):focus-within {
+  border-color: var(--fluy-color-focus);
 }
 
 ion-modal {
@@ -171,6 +222,7 @@ ion-action-sheet {
   --background: var(--fluy-color-surface);
   --ion-background-color: var(--fluy-color-surface);
   --color: var(--fluy-color-body);
+  --button-color: var(--fluy-color-body);
 }
 
 ion-menu {

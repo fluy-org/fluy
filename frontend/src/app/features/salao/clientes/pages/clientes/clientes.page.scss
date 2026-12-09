@@ -71,10 +71,7 @@ ion-searchbar {
 }
 
 .clientes-filtros ion-select {
-  padding-inline: var(--fluy-space-3);
-  border: 1px solid var(--fluy-color-border-soft);
-  border-radius: var(--fluy-radius-lg);
-  background: var(--fluy-color-input);
+  min-width: 0;
 }
 
 .clientes-lista {
@@ -94,10 +91,6 @@ ion-searchbar {
 }
 .clientes-filtros {
   gap: 8px;
-}
-.clientes-filtros ion-select {
-  min-width: 0;
-  font-size: 14px;
 }
 
 .estado-vazio {

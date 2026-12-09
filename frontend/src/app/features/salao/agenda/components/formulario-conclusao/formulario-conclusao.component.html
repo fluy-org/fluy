@@ -2,7 +2,7 @@
   <app-header titulo="Concluir atendimento" [fechavel]="true" (fechar)="cancelarFormulario()"></app-header>
 </ion-header>
 
-<ion-content class="ion-padding fluy-page-safe fluy-formulario">
+<ion-content class="ion-padding fluy-page-safe">
   @let detalhe = agendamento();
 
   @if (avisoConclusaoAntecipada(); as aviso) {

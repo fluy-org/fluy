@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Alta (afeta todas as telas e é rápido de resolver na base) |
 | **Área** | Transversal: estilos globais do frontend |
 | **Origem** | Teste manual do dono (selects quase invisíveis, placeholders encostados) + auditoria |
@@ -131,10 +131,10 @@
 
 ## Critérios de conclusão
 
-- [ ] Os placeholders de todos os formulários ficam legíveis, com contraste ≥ 4,5:1, no tema claro.
-- [ ] Os selects mostram o valor e o ícone com boa legibilidade no tema claro.
-- [ ] Os selects também ficam legíveis no tema escuro, ou o tema escuro está desligado.
-- [ ] Em nenhum formulário o texto ou o placeholder encosta na borda.
-- [ ] Todos os campos seguem o mesmo visual.
-- [ ] Os estilos de campo duplicados nos componentes foram removidos.
-- [ ] O padrão está documentado.
+- [x] Os placeholders de todos os formulários ficam legíveis, com contraste ≥ 4,5:1, no tema claro.
+- [x] Os selects mostram o valor e o ícone com boa legibilidade no tema claro.
+- [x] Os selects também ficam legíveis no tema escuro, ou o tema escuro está desligado.
+- [x] Em nenhum formulário o texto ou o placeholder encosta na borda.
+- [x] Todos os campos seguem o mesmo visual.
+- [x] Os estilos de campo duplicados nos componentes foram removidos.
+- [x] O padrão está documentado.

@@ -54,13 +54,7 @@
 }
 
 .campo ion-textarea {
-  --background: var(--fluy-color-input);
-  --highlight-color-focused: var(--fluy-color-focus);
-  --padding-start: var(--fluy-space-3);
-  --padding-end: var(--fluy-space-3);
   width: 100%;
-  border: 1px solid var(--fluy-color-border);
-  border-radius: var(--fluy-radius-md);
 }
 
 .nova-nota {

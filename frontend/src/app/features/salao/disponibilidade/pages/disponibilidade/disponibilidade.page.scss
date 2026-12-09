@@ -198,13 +198,9 @@
 }
 
 .period-row ion-input {
-  --background: var(--fluy-color-input);
-  --border-color: var(--fluy-color-border-soft);
-  --highlight-color-focused: var(--fluy-color-focus);
   --padding-start: 8px;
   --padding-end: 8px;
   min-height: 44px;
-  font-size: 14px;
 }
 
 .remove-period-button {

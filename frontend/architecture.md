@@ -46,6 +46,7 @@ Se você está escrevendo algo que **precisa existir uma única vez no app** (ex
 - **`contracts/`** — tipos usados por 2+ features que não trafegam HTTP. Raro; a maioria dos tipos ou está em `@fluy/schema` (trafega) ou na feature (uso único).
 - **`directives/`** — comportamento anexado a elemento (ex.: `[appAutoFocus]`, `[appClickOutside]`). Reusa via atributo no template, sem precisar envolver o elemento num wrapper de componente.
 - **`pipes/`** — transformações de exibição no template (ex.: `| fusoSalao` pra formatar data no fuso do salão).
+- **`services/`** — infraestrutura visual compartilhada entre features (ex.: `ToastService`, que encapsula o `ToastController` para retorno padronizado de mutações).
 - **`utils/`** — funções puras sem side effect.
 - **`kits/`** — toolkits fechados: componente + service + tipos + utils agrupados por conceito. Ex.: `form-draft/` (persistência de rascunho em localStorage), `image-cropper/`. Superfície pública controlada via `index.ts`.
 
@@ -231,6 +232,15 @@ Exemplos que ficam na feature (não trafegam):
 - `updateOn` do Reactive Forms define quando validar (`change`, `blur` ou `submit`); `touched` e o estado de envio definem quando exibir o erro.
 - Use o schema do campo em cada `FormControl` e o schema completo no `FormGroup`. Assim, validações futuras entre campos continuam cobertas no envio.
 - `Validators` nativos do Angular só pra validação puramente de UI que não tem contrato com o backend.
+
+### Padrão visual dos campos de formulário
+
+Todos os campos `ion-input`, `ion-textarea` e `ion-select` seguem um padrão único definido globalmente em `src/global.scss` e `src/theme/variables.scss` (sem repetir bordas, fundo, padding ou cores nos `.scss` de cada componente):
+
+- **Espaçamento e caixa (fora de `ion-item`):** `--background: var(--fluy-color-input)`, `--padding-start` e `--padding-end` em `var(--fluy-space-3)` (12px), borda `1px solid var(--fluy-color-border)` (e `var(--fluy-color-focus)` no `:focus-within`), raio `var(--fluy-radius-md)` e fonte `var(--fluy-font-size-body)` (14px; nunca menor que 14px).
+- **Contraste de placeholders:** `--fluy-color-placeholder` (`#6f6b8c` no claro, `#9892b5` no escuro) com `--ion-placeholder-opacity: 1` e `--placeholder-opacity: 1` (sobrescrevendo o `0.6` padrão do Ionic) para garantir contraste ≥ 4,5:1.
+- **Selects:** usam `color: var(--fluy-color-body)` (pois `--color` não existe no `ion-select` do Ionic 8), `min-height: 44px` e `::part(placeholder)`, `::part(text)` e `::part(icon)` estilizados pelos tokens do tema.
+- **Tema escuro:** `variables.scss` define `--ion-background-color-rgb`, `--ion-text-color-rgb` e a escala completa `--ion-color-step-*` / `--ion-background-color-step-*` / `--ion-text-color-step-*` dentro de `prefers-color-scheme: dark`, mantendo action-sheets, alerts e ícones legíveis sobre a paleta roxa escura.
 
 ## i18n
 

@@ -136,18 +136,6 @@
   padding-inline: 2px;
 }
 
-ion-input,
-ion-select,
-ion-textarea {
-  font-size: 13px;
-  --background: var(--fluy-color-input);
-  --border-color: var(--fluy-color-border);
-  --color: var(--fluy-color-body);
-  --highlight-color-focused: var(--fluy-color-focus);
-  --placeholder-color: var(--fluy-color-placeholder);
-  --border-radius: var(--fluy-radius-md);
-}
-
 .feedback {
   display: flex;
   min-height: 280px;

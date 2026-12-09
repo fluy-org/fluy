@@ -2,7 +2,7 @@
   <app-header titulo="Marcar falta" [fechavel]="true" (fechar)="cancelarFalta()"></app-header>
 </ion-header>
 
-<ion-content class="ion-padding fluy-page-safe fluy-formulario">
+<ion-content class="ion-padding fluy-page-safe">
   @let detalhe = agendamento();
 
   @if (avisoAntesDaTolerancia(); as aviso) {

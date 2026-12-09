@@ -110,14 +110,6 @@ form {
   font-weight: var(--fluy-font-weight-semibold);
 }
 
-ion-select,
-ion-input {
-  --background: var(--fluy-color-input);
-  --border-color: var(--fluy-color-border);
-  --border-radius: var(--fluy-radius-md);
-  --highlight-color-focused: var(--fluy-color-focus);
-}
-
 ion-searchbar {
   --background: var(--fluy-color-input);
   --border-radius: var(--fluy-radius-md);

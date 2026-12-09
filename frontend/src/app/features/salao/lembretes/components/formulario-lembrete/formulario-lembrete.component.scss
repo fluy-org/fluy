@@ -13,14 +13,6 @@ form {
   padding: var(--fluy-space-5) 0 0;
 }
 
-ion-textarea,
-ion-input {
-  --background: var(--fluy-color-input);
-  --border-color: var(--fluy-color-border);
-  --border-radius: var(--fluy-radius-md);
-  --highlight-color-focused: var(--fluy-color-focus);
-}
-
 .mensagem-erro {
   margin: 0;
   color: var(--fluy-color-danger);

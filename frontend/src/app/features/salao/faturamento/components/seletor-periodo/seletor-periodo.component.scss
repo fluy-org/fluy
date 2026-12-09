@@ -13,7 +13,6 @@
 
 ion-select {
   width: 100%;
-  --border-color: var(--fluy-color-border-soft);
 }
 
 ion-button {
@@ -109,7 +108,6 @@ ion-button {
     gap: 12px;
   }
   .seletor ion-select {
-    font-size: 12px;
     min-height: 44px;
   }
   .datas-periodo {

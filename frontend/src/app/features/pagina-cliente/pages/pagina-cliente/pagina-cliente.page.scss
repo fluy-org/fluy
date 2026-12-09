@@ -91,6 +91,17 @@ ion-content {
   font-size: 1.25rem;
 }
 
+.link-whatsapp {
+  color: var(--fluy-color-primary-hover);
+  font-weight: var(--fluy-font-weight-semibold);
+  text-decoration: none;
+}
+
+.link-whatsapp:hover,
+.link-whatsapp:focus-visible {
+  text-decoration: underline;
+}
+
 .cartao-identificacao {
   display: grid;
   width: 100%;
@@ -130,8 +141,13 @@ ion-content {
   margin: 0;
 }
 
+.retorno-cliente > div {
+  display: grid;
+  gap: var(--fluy-space-2);
+}
+
 .titulo-identificacao > div ion-text,
-.retorno-cliente ion-text {
+.retorno-cliente ion-text:not(.etiqueta) {
   margin-top: var(--fluy-space-1);
   color: var(--fluy-color-muted);
 }
@@ -158,15 +174,11 @@ ion-content {
 }
 
 .cartao-identificacao ion-input {
-  --padding-start: var(--fluy-space-3);
-  --padding-end: var(--fluy-space-3);
   min-height: 64px;
   width: 100%;
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--fluy-color-border-soft);
-  border-radius: var(--fluy-radius-md);
 }
 
 .cartao-identificacao ion-checkbox {

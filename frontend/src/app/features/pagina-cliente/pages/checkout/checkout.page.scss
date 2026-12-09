@@ -347,21 +347,6 @@ ion-card-content {
     display: flex;
     flex-direction: column;
     gap: var(--fluy-space-1);
-
-    ion-input,
-    ion-select {
-      --background: var(--fluy-color-surface);
-      --border-color: var(--fluy-color-border);
-      --border-radius: var(--fluy-radius-md);
-      --border-width: 1px;
-      --border-style: solid;
-      --padding-start: var(--fluy-space-3);
-      --padding-end: var(--fluy-space-3);
-      --padding-top: var(--fluy-space-3);
-      --padding-bottom: var(--fluy-space-3);
-      --color: var(--fluy-color-title);
-      font-size: var(--fluy-font-size-body);
-    }
   }
 
   .pagador-container {

@@ -2,7 +2,7 @@
   <app-header [titulo]="titulo()" [fechavel]="true" (fechar)="cancelarFormulario()"></app-header>
 </ion-header>
 
-<ion-content class="ion-padding fluy-page-safe fluy-formulario">
+<ion-content class="ion-padding fluy-page-safe">
   <form [formGroup]="formulario" (ngSubmit)="enviarFormulario()">
     <ion-textarea
       formControlName="texto"

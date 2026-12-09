@@ -34,8 +34,6 @@ ion-searchbar {
   --background: var(--fluy-color-input);
   --border-radius: var(--fluy-radius-md);
   --box-shadow: none;
-  --color: var(--fluy-color-body);
-  --placeholder-color: var(--fluy-color-placeholder);
   padding: 0;
   border: 1px solid var(--fluy-color-border);
   border-radius: var(--fluy-radius-md);
@@ -43,10 +41,6 @@ ion-searchbar {
 
 ion-select {
   min-height: 52px;
-  padding: 0 var(--fluy-space-4);
-  border: 1px solid var(--fluy-color-border);
-  border-radius: var(--fluy-radius-md);
-  background: var(--fluy-color-input);
 }
 
 .new-procedure-button {
@@ -335,11 +329,6 @@ ion-select {
   .procedures-toolbar {
     grid-template-columns: 1.2fr 0.8fr;
     gap: var(--fluy-space-2);
-  }
-
-  ion-select {
-    padding: 0 10px;
-    font-size: 14px;
   }
 
   .mobile-card-top {
