@@ -43,7 +43,10 @@ import {
   extrairMesDaData,
   gerarGradeDoMes,
 } from '@app/shared/utils/calendario';
-import { extrairDataCivil } from '@app/shared/utils/data-civil';
+import {
+  extrairDataCivil,
+  formatarDataHoraCurta,
+} from '@app/shared/utils/data-civil';
 import { AgendamentosService } from '@app/features/salao/agendamentos/services/agendamentos.service';
 import { FILTROS_PADRAO_LISTA_CLIENTES } from '@app/features/salao/clientes/clientes-data';
 import { FormularioClienteComponent } from '@app/features/salao/clientes/components/formulario-cliente/formulario-cliente.component';
@@ -572,10 +575,10 @@ export class AgendamentoManualPage implements OnInit {
       const fusoHorario =
         this.clientesService.fusoHorario() ?? 'America/Sao_Paulo';
       await this.toastService.sucesso(
-        this.formatarMensagemCriacao({
-          inicioEm: agendamento.inicio_em,
+        `Agendamento criado: ${formatarDataHoraCurta({
+          instante: agendamento.inicio_em,
           fusoHorario,
-        }),
+        })}`,
       );
 
       const clienteId = this.route.snapshot.queryParamMap.get('cliente_id');
@@ -591,34 +594,6 @@ export class AgendamentoManualPage implements OnInit {
     } finally {
       this.salvando.set(false);
     }
-  }
-
-  private formatarMensagemCriacao({
-    inicioEm,
-    fusoHorario,
-  }: {
-    inicioEm: string;
-    fusoHorario: string;
-  }): string {
-    const data = new Date(inicioEm);
-    const partes = new Intl.DateTimeFormat('pt-BR', {
-      timeZone: fusoHorario,
-      weekday: 'short',
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).formatToParts(data);
-    const obter = (tipo: Intl.DateTimeFormatPartTypes) =>
-      partes.find((p) => p.type === tipo)?.value ?? '';
-    const diaSemana = obter('weekday').replace(/\.$/, '');
-    const dia = obter('day');
-    const mes = obter('month');
-    const hora = obter('hour');
-    const minuto = obter('minute');
-
-    return `Agendamento criado: ${diaSemana}, ${dia}/${mes} às ${hora}:${minuto}`;
   }
 
   private tratarErro(error: unknown): void {

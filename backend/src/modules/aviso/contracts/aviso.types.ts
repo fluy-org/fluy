@@ -1,4 +1,4 @@
-import type { TipoAviso, aviso } from '@fluy/schema';
+import type { FusoHorarioBrasil, TipoAviso, aviso } from '@fluy/schema';
 import type { PaginaResultado } from '@/shared/paginacao/paginacao.utils';
 
 export type AvisoPersistido = typeof aviso.$inferSelect;
@@ -57,4 +57,6 @@ export type CriarAvisoUsuarioSalaoInput = CriarAvisoInput & {
 
 export type CriarAvisoSalaoInput = CriarAvisoInput;
 
-export type ListaAvisosResultado = PaginaResultado<AvisoPersistido>;
+export type ListaAvisosResultado = PaginaResultado<AvisoPersistido> & {
+  fusoHorario: FusoHorarioBrasil;
+};

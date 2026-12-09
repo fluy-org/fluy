@@ -8,9 +8,7 @@ import {
   PRESET_PERIODO_FATURAMENTO,
 } from './faturamento.enums.js';
 
-const dataSchema = z.iso.date(
-  'Informe uma data válida no formato YYYY-MM-DD.',
-);
+const dataSchema = z.iso.date('Escolha uma data válida.');
 
 const fusoHorarioSchema = z.enum(FUSOS_HORARIOS_BRASIL);
 

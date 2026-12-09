@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, ne, inArray, lte, or, sql, isNull } from 'drizzle-orm';
 import {
   agendamento,
+  anexoAgendamento,
   cobrancaGateway,
   eventoAgendamento,
   pagamentoAgendamento,
@@ -499,6 +500,12 @@ export class PagamentoRepository implements PagamentoRepositoryPort {
             inArray(cobrancaGateway.status, [...STATUS_COBRANCA_ATIVOS]),
           ),
         );
+      await tx.delete(anexoAgendamento).where(
+        inArray(
+          anexoAgendamento.agendamento_id,
+          expiradas.map((reserva) => reserva.id),
+        ),
+      );
       return expiradas.length;
     });
   }

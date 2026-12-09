@@ -140,7 +140,7 @@ describe('ArquivoService', () => {
 
     await expect(
       service.enviar({ arquivo: arquivoRecebido, salaoId: 'salao-ana' }),
-    ).rejects.toThrow('A imagem processada deve ter no maximo 5 MiB.');
+    ).rejects.toThrow('A imagem processada deve ter no máximo 5 MB.');
 
     expect(criar).not.toHaveBeenCalled();
     expect(putObject).not.toHaveBeenCalled();

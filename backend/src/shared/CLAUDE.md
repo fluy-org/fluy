@@ -31,7 +31,9 @@ corpo de erro da API. O formato é fixo:
 ```
 
 `messages` é sempre array — inclusive para uma mensagem só. Erro de validação
-Zod vira uma entrada por issue, no formato `campo.aninhado: mensagem`.
+Zod vira uma entrada por issue, usando a mensagem amigável da regra sem prefixar
+o caminho técnico do campo. Para status `>= 500`, o filtro devolve uma mensagem
+padrão amigável.
 
 Features não montam resposta de erro: lançam a exceção Nest e o filtro
 converte. Para um erro que o frontend precise tratar de forma programática,

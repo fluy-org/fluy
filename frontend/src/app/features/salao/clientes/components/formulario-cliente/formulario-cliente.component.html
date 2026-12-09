@@ -11,8 +11,10 @@
       maxlength="200"
       placeholder="Nome da cliente"
     ></ion-input>
+    <app-field-error [control]="formulario.controls.nome" />
 
     <app-campo-whatsapp formControlName="whatsapp"></app-campo-whatsapp>
+    <app-field-error [control]="formulario.controls.whatsapp" />
 
     <ion-textarea
       formControlName="observacoes"
@@ -21,6 +23,7 @@
       autoGrow="true"
       placeholder="Informações relevantes sobre a cliente"
     ></ion-textarea>
+    <app-field-error [control]="formulario.controls.observacoes" />
 
     @if (erroValidacao()) {
       <ion-text class="mensagem-erro" color="danger">{{ erroValidacao() }}</ion-text>

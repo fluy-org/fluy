@@ -20,7 +20,7 @@ export const atualizarOverrideDisponibilidadeSchema = z
         contexto.addIssue({
           code: 'custom',
           path: ['janelas'],
-          message: 'Dia especial fechado não pode ter janelas.',
+          message: 'Dia especial fechado não pode ter horários.',
         });
       }
 
@@ -31,7 +31,7 @@ export const atualizarOverrideDisponibilidadeSchema = z
       contexto.addIssue({
         code: 'custom',
         path: ['janelas'],
-        message: 'Informe ao menos uma janela para um dia especial aberto.',
+        message: 'Informe ao menos um horário para um dia especial aberto.',
       });
       return;
     }
@@ -39,7 +39,7 @@ export const atualizarOverrideDisponibilidadeSchema = z
     validarSobreposicao({
       contexto,
       janelas: override.janelas,
-      mensagem: 'Janelas do dia especial não podem se sobrepor.',
+      mensagem: 'Os horários do dia especial não podem se sobrepor.',
     });
   })
   .meta({ id: 'AtualizarOverrideDisponibilidade' });
@@ -93,7 +93,7 @@ export const overrideDisponibilidadeResponseSchema = z
       contexto.addIssue({
         code: 'custom',
         path: ['janelas'],
-        message: 'Dia especial aberto deve ter ao menos uma janela.',
+        message: 'Dia especial aberto deve ter ao menos um horário.',
       });
     }
   })

@@ -116,7 +116,9 @@ export class PagamentoPublicoService {
   }) {
     const sessao = await this.cliente.resolverSessaoPublica(input);
     if (!sessao)
-      throw new NotFoundException('Sessão da cliente não encontrada.');
+      throw new NotFoundException(
+        'Sua identificação não foi encontrada neste aparelho. Informe seu nome e WhatsApp novamente.',
+      );
     return sessao.cliente ?? (sessao as any);
   }
 }

@@ -23,3 +23,40 @@ export function formatarDataPorExtenso(data: string): string {
     month: 'long',
   }).format(new Date(Date.UTC(ano, mes - 1, dia)));
 }
+
+export function formatarDiaMesCivil(data: string): string {
+  const [, mes, dia] = data.split('-');
+  if (!mes || !dia) {
+    return data;
+  }
+
+  return `${dia}/${mes}`;
+}
+
+export function formatarDataHoraCurta({
+  instante,
+  fusoHorario,
+}: {
+  instante: string;
+  fusoHorario: string;
+}): string {
+  const partes = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: fusoHorario,
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(instante));
+
+  const obter = (tipo: Intl.DateTimeFormatPartTypes) =>
+    partes.find((p) => p.type === tipo)?.value ?? '';
+  const diaSemana = obter('weekday').replace(/\.$/, '');
+  const dia = obter('day');
+  const mes = obter('month');
+  const hora = obter('hour');
+  const minuto = obter('minute');
+
+  return `${diaSemana}, ${dia}/${mes} às ${hora}:${minuto}`;
+}

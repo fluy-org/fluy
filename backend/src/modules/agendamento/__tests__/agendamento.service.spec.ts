@@ -144,9 +144,21 @@ describe('AgendamentoService: dispensa de antecipação pública', () => {
     });
 
     await expect(
-      service.criar({ ...input, bloquearProcedimentoDuplicadoNoDia: true }),
+      service.criar({
+        ...input,
+        publico: true,
+        bloquearProcedimentoDuplicadoNoDia: true,
+      }),
     ).rejects.toThrow(
       new ConflictException('Você já tem uma reserva aguardando pagamento neste dia.'),
+    );
+
+    await expect(
+      service.criar({ ...input, bloquearProcedimentoDuplicadoNoDia: true }),
+    ).rejects.toThrow(
+      new ConflictException(
+        'A cliente já tem uma reserva aguardando pagamento neste dia.',
+      ),
     );
   });
 
@@ -158,9 +170,21 @@ describe('AgendamentoService: dispensa de antecipação pública', () => {
     });
 
     await expect(
-      service.criar({ ...input, bloquearProcedimentoDuplicadoNoDia: true }),
+      service.criar({
+        ...input,
+        publico: true,
+        bloquearProcedimentoDuplicadoNoDia: true,
+      }),
     ).rejects.toThrow(
       new ConflictException('Você já possui este procedimento agendado neste dia.'),
+    );
+
+    await expect(
+      service.criar({ ...input, bloquearProcedimentoDuplicadoNoDia: true }),
+    ).rejects.toThrow(
+      new ConflictException(
+        'A cliente já possui este procedimento agendado neste dia.',
+      ),
     );
   });
 });

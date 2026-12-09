@@ -363,12 +363,16 @@ export class AgendamentoService {
       if (agendamentoExistente) {
         if (agendamentoExistente.estado === 'reservado') {
           throw new ConflictException(
-            'Você já tem uma reserva aguardando pagamento neste dia.',
+            publico
+              ? 'Você já tem uma reserva aguardando pagamento neste dia.'
+              : 'A cliente já tem uma reserva aguardando pagamento neste dia.',
           );
         }
 
         throw new ConflictException(
-          'Você já possui este procedimento agendado neste dia.',
+          publico
+            ? 'Você já possui este procedimento agendado neste dia.'
+            : 'A cliente já possui este procedimento agendado neste dia.',
         );
       }
     }
@@ -452,11 +456,15 @@ export class AgendamentoService {
         if (duplicado) {
           if (duplicado.estado === 'reservado') {
             throw new ConflictException(
-              'Você já tem uma reserva aguardando pagamento neste dia.',
+              publico
+                ? 'Você já tem uma reserva aguardando pagamento neste dia.'
+                : 'A cliente já tem uma reserva aguardando pagamento neste dia.',
             );
           }
           throw new ConflictException(
-            'Você já possui este procedimento agendado neste dia.',
+            publico
+              ? 'Você já possui este procedimento agendado neste dia.'
+              : 'A cliente já possui este procedimento agendado neste dia.',
           );
         }
       }

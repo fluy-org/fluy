@@ -33,7 +33,7 @@ describe('ArquivoValidator', () => {
     });
 
     await expect(validator.validar(arquivo)).rejects.toThrow(
-      new BadRequestException('O arquivo deve ter no maximo 20 MiB.'),
+      new BadRequestException('O arquivo deve ter no máximo 20 MB.'),
     );
     expect(detectarTipo).not.toHaveBeenCalled();
   });
@@ -44,7 +44,7 @@ describe('ArquivoValidator', () => {
     });
 
     await expect(validator.validarAnexo(arquivo)).rejects.toThrow(
-      new BadRequestException('O arquivo deve ter no maximo 5 MiB.'),
+      new BadRequestException('O arquivo deve ter no máximo 5 MB.'),
     );
     expect(detectarTipo).not.toHaveBeenCalled();
   });

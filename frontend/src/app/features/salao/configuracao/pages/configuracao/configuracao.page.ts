@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   DestroyRef,
   HostListener,
@@ -68,6 +69,7 @@ import { LinkPublicoComponent } from '@app/shared/components/link-publico/link-p
 import { CepService } from '@app/shared/services/cep.service';
 import { ToastService } from '@app/shared/services/toast.service';
 import { validationError } from '@app/shared/utils/validation-error';
+import { aplicarErrosZodNoFormulario } from '@app/shared/utils/zod-form-errors';
 import { zodValidator } from '@app/shared/utils/zod-validator';
 
 @Component({
@@ -100,6 +102,7 @@ import { zodValidator } from '@app/shared/utils/zod-validator';
   ],
 })
 export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly configuracaoService = inject(ConfiguracaoService);
   private readonly cepService = inject(CepService);
   private readonly alertController = inject(AlertController);
@@ -407,9 +410,12 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
       this.formularioRecebimento.getRawValue(),
     );
     if (!resultado.success) {
-      this.erroRecebimento.set(
-        resultado.error.issues[0]?.message ?? 'Revise os dados informados.',
-      );
+      aplicarErrosZodNoFormulario({
+        formulario: this.formularioRecebimento,
+        issues: resultado.error.issues,
+        container: this.elementRef.nativeElement,
+      });
+      this.erroRecebimento.set('Revise os campos destacados.');
       return;
     }
 
@@ -461,9 +467,12 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     );
 
     if (!resultado.success) {
-      this.erroFormulario.set(
-        resultado.error.issues[0]?.message ?? 'Revise os dados informados.',
-      );
+      aplicarErrosZodNoFormulario({
+        formulario: this.formulario,
+        issues: resultado.error.issues,
+        container: this.elementRef.nativeElement,
+      });
+      this.erroFormulario.set('Revise os campos destacados.');
       return;
     }
 
@@ -475,9 +484,14 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
       antecedenciaMax !== undefined &&
       antecedenciaMin > antecedenciaMax * 24
     ) {
-      this.erroFormulario.set(
-        'A antecedência mínima não pode ser maior que a antecedência máxima.',
-      );
+      const mensagem =
+        'A antecedência mínima não pode ser maior que a antecedência máxima.';
+      aplicarErrosZodNoFormulario({
+        formulario: this.formulario,
+        issues: [{ path: ['antecedencia_min_horas'], message: mensagem }],
+        container: this.elementRef.nativeElement,
+      });
+      this.erroFormulario.set(mensagem);
       return;
     }
 
@@ -611,9 +625,12 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     });
 
     if (!resultado.success) {
-      this.erroDadosSalao.set(
-        resultado.error.issues[0]?.message ?? 'Revise os dados do salão.',
-      );
+      aplicarErrosZodNoFormulario({
+        formulario: this.formularioDadosSalao,
+        issues: resultado.error.issues,
+        container: this.elementRef.nativeElement,
+      });
+      this.erroDadosSalao.set('Revise os campos destacados.');
       return;
     }
 

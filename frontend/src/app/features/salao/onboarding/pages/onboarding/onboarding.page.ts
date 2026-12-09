@@ -23,6 +23,7 @@ import { ContaService } from '@app/features/auth/services/conta.service';
 import { OnboardingService } from '@app/features/salao/onboarding/services/onboarding.service';
 import { DadosSalaoFormComponent } from '@app/shared/components/dados-salao-form/dados-salao-form.component';
 import { CepService } from '@app/shared/services/cep.service';
+import { ToastService } from '@app/shared/services/toast.service';
 import {
   normalizarSubdominio,
   obterFusoHorarioPadrao,
@@ -54,6 +55,7 @@ export class OnboardingPage {
   private contaService = inject(ContaService);
   private cepService = inject(CepService);
   private router = inject(Router);
+  private toastService = inject(ToastService);
 
   readonly enviando = signal(false);
   readonly saindo = signal(false);
@@ -174,6 +176,7 @@ export class OnboardingPage {
     }
 
     this.contaService.limparCache();
+    await this.toastService.sucesso('Salão criado!');
     await this.router.navigate(['/painel/primeiros-passos'], {
       queryParams: { sucesso: 'true' },
       replaceUrl: true,

@@ -66,7 +66,10 @@ export class PagamentoService {
       clienteId: input.clienteId,
       agendamentoId: input.agendamentoId,
     });
-    if (!pagamento) throw new NotFoundException('Pagamento não encontrado.');
+    if (!pagamento)
+      throw new NotFoundException(
+        'Não encontramos os dados desse pagamento. Atualize a página ou fale com o salão.',
+      );
     if (pagamento.provedor !== this.provider.name)
       throw new ConflictException('O pagamento pertence a outro provedor.');
     if (

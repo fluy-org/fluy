@@ -45,7 +45,7 @@ As tarefas nasceram de duas fontes, em 12/11/2026:
 | [FLY-019](./tarefas/FLY-019-pagina-publica-do-salao.md) | Página pública: layout, conteúdo e app instalado | Cliente | Média (item 1 alta) | Concluída | Agente Orquestrador |
 | [FLY-020](./tarefas/FLY-020-feedback-das-acoes.md) | Aviso de sucesso padronizado em todo o painel | Transversal | Alta | Concluída | Agente Orquestrador |
 | [FLY-021](./tarefas/FLY-021-padrao-visual-dos-formularios.md) | Padrão visual dos formulários, contraste e tema escuro | Transversal | Alta | Concluída | Agente Orquestrador |
-| [FLY-022](./tarefas/FLY-022-linguagem-mensagens-e-fuso.md) | Linguagem, mensagens de erro e fuso do salão | Transversal | Média | A fazer | — |
+| [FLY-022](./tarefas/FLY-022-linguagem-mensagens-e-fuso.md) | Linguagem, mensagens de erro e fuso do salão | Transversal | Média | Concluída | Agente Orquestrador |
 
 ## Ordem sugerida e dependências
 

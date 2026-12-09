@@ -151,7 +151,7 @@ export class ArquivoService {
 
       if (buffer.byteLength > TAMANHO_MAXIMO_ARQUIVO_PROCESSADO_BYTES) {
         throw new BadRequestException(
-          `A imagem processada deve ter no maximo ${LIMITE_TAMANHO_ARQUIVO_PROCESSADO_MIB} MiB.`,
+          `A imagem processada deve ter no máximo ${LIMITE_TAMANHO_ARQUIVO_PROCESSADO_MIB} MB.`,
         );
       }
 

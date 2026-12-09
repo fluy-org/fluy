@@ -17,9 +17,11 @@ import type {
   CriarAnexoInternoPersistenciaResultado,
   CriarReferenciaPersistenciaInput,
   CriarReferenciaPersistenciaResultado,
+  DisponibilidadeAnexoResultado,
   EscopoAgendamentoDaCliente,
   EscopoAgendamentoDoSalao,
   ListarAnexosClientePersistenciaInput,
+  VerificarDisponibilidadeAnexoInput,
 } from '@/modules/anexo-agendamento/contracts';
 
 @Injectable()
@@ -42,6 +44,49 @@ export class AnexoAgendamentoRepository {
       .limit(1);
 
     return agendamentos.length > 0;
+  }
+
+  async verificarDisponibilidadeAnexo({
+    agendamentoId,
+    salaoId,
+    clienteId,
+    visibilidade,
+  }: VerificarDisponibilidadeAnexoInput): Promise<
+    DisponibilidadeAnexoResultado | undefined
+  > {
+    const agendamentos = await this.database
+      .select({
+        id: agendamento.id,
+        estado: agendamento.estado,
+      })
+      .from(agendamento)
+      .where(
+        and(
+          eq(agendamento.id, agendamentoId),
+          eq(agendamento.salao_id, salaoId),
+          clienteId ? eq(agendamento.cliente_id, clienteId) : undefined,
+        ),
+      )
+      .limit(1);
+
+    if (agendamentos.length === 0) {
+      return undefined;
+    }
+
+    const anexosAtuais = await this.database
+      .select({ id: anexoAgendamento.id })
+      .from(anexoAgendamento)
+      .where(
+        and(
+          eq(anexoAgendamento.agendamento_id, agendamentoId),
+          eq(anexoAgendamento.visibilidade, visibilidade),
+        ),
+      );
+
+    return {
+      estado: agendamentos[0].estado,
+      quantidade: anexosAtuais.length,
+    };
   }
 
   async possuiAgendamentoDaCliente({
@@ -237,7 +282,7 @@ export class AnexoAgendamentoRepository {
       );
 
       const agendamentos = await tx
-        .select({ id: agendamento.id })
+        .select({ id: agendamento.id, estado: agendamento.estado })
         .from(agendamento)
         .where(
           and(
@@ -249,6 +294,10 @@ export class AnexoAgendamentoRepository {
 
       if (agendamentos.length === 0) {
         return { status: 'agendamento_nao_encontrado' };
+      }
+
+      if (agendamentos[0].estado === 'cancelado') {
+        return { status: 'estado_invalido' };
       }
 
       const arquivos = await tx
@@ -309,7 +358,7 @@ export class AnexoAgendamentoRepository {
       );
 
       const agendamentos = await tx
-        .select({ id: agendamento.id })
+        .select({ id: agendamento.id, estado: agendamento.estado })
         .from(agendamento)
         .where(
           and(
@@ -322,6 +371,13 @@ export class AnexoAgendamentoRepository {
 
       if (agendamentos.length === 0) {
         return { status: 'agendamento_nao_encontrado' };
+      }
+
+      if (
+        agendamentos[0].estado !== 'reservado' &&
+        agendamentos[0].estado !== 'agendado'
+      ) {
+        return { status: 'estado_invalido' };
       }
 
       const arquivos = await tx

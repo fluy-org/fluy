@@ -21,7 +21,8 @@ export interface ErrorResponseBody {
 }
 
 const DEFAULT_ERROR_NAME = 'Internal Server Error';
-const DEFAULT_MESSAGE = 'Internal Server Error';
+const DEFAULT_MESSAGE =
+  'Algo deu errado do nosso lado. Tente novamente em instantes.';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -112,11 +113,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const issues = zodError?.issues ?? [];
     const messages =
       issues.length > 0
-        ? issues.map((issue) => {
-            const path = issue.path.join('.');
-            return path ? `${path}: ${issue.message}` : issue.message;
-          })
-        : ['Validation failed'];
+        ? issues.map((issue) => issue.message)
+        : ['Revise os dados informados.'];
 
     return {
       statusCode: exception.getStatus(),
@@ -165,7 +163,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
       return {
         statusCode,
         error,
-        messages,
+        messages:
+          statusCode >= HttpStatus.INTERNAL_SERVER_ERROR
+            ? [DEFAULT_MESSAGE]
+            : messages,
         codigo: typeof data.codigo === 'string' ? data.codigo : undefined,
         sugestoes: Array.isArray(data.sugestoes)
           ? data.sugestoes.filter(
@@ -176,7 +177,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
       };
     }
 
-    return { statusCode, error, messages };
+    return {
+      statusCode,
+      error,
+      messages:
+        statusCode >= HttpStatus.INTERNAL_SERVER_ERROR
+          ? [DEFAULT_MESSAGE]
+          : messages,
+    };
   }
 
   private extrairClienteErro(

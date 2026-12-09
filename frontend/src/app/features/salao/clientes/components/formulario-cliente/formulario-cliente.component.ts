@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   effect,
+  inject,
   input,
   output,
   signal,
@@ -23,6 +25,8 @@ import {
   IonTextarea,
 } from '@ionic/angular/standalone';
 import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
+import { FieldErrorComponent } from '@app/shared/components/field-error/field-error.component';
+import { aplicarErrosZodNoFormulario } from '@app/shared/utils/zod-form-errors';
 import { zodValidator } from '@app/shared/utils/zod-validator';
 
 import { HeaderComponent } from '@app/shared/components/header/header.component';
@@ -35,6 +39,7 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CampoWhatsappComponent,
+    FieldErrorComponent,
     HeaderComponent,
     IonButton,
     IonContent,
@@ -46,6 +51,8 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
   ],
 })
 export class FormularioClienteComponent {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+
   readonly cliente = input<ClienteResponseDto | null>(null);
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
@@ -88,9 +95,12 @@ export class FormularioClienteComponent {
     const resultado = criarClienteSchema.safeParse(this.dadosFormulario());
 
     if (!resultado.success) {
-      this.erroValidacao.set(
-        resultado.error.issues[0]?.message ?? 'Revise os dados informados.',
-      );
+      aplicarErrosZodNoFormulario({
+        formulario: this.formulario,
+        issues: resultado.error.issues,
+        container: this.elementRef.nativeElement,
+      });
+      this.erroValidacao.set('Revise os campos destacados acima.');
       return;
     }
 

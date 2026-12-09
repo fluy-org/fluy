@@ -24,7 +24,7 @@ export class DisponibilidadeValidator {
     if (dados.fechado) {
       if (dados.janelas) {
         throw new BadRequestException(
-          'Dia especial fechado não pode ter janelas.',
+          'Dia especial fechado não pode ter horários.',
         );
       }
 
@@ -33,7 +33,7 @@ export class DisponibilidadeValidator {
 
     if (!dados.janelas || dados.janelas.length === 0) {
       throw new BadRequestException(
-        'Informe ao menos uma janela para um dia especial aberto.',
+        'Informe ao menos um horário para um dia especial aberto.',
       );
     }
 
@@ -82,7 +82,7 @@ export class DisponibilidadeValidator {
       const maiorHoraFim = maiorHoraFimPorDia.get(diaSemana);
 
       if (maiorHoraFim && janela.hora_inicio < maiorHoraFim) {
-        throw new BadRequestException('Janelas não podem se sobrepor.');
+        throw new BadRequestException('Os horários não podem se sobrepor.');
       }
 
       if (!maiorHoraFim || janela.hora_fim > maiorHoraFim) {

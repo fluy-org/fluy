@@ -1,6 +1,11 @@
-import type { anexoAgendamento, arquivo } from '@fluy/schema';
+import type {
+  agendamento,
+  anexoAgendamento,
+  arquivo,
+  EstadoAgendamento,
+  VisibilidadeAnexo,
+} from '@fluy/schema';
 import type { ArquivoRecebido } from '@/modules/arquivo/contracts';
-import type { VisibilidadeAnexo } from '@fluy/schema';
 import type { PaginaResultado } from '@/shared/paginacao/paginacao.utils';
 
 export type AnexoAgendamentoPersistido = typeof anexoAgendamento.$inferSelect;
@@ -44,7 +49,20 @@ export type CriarAnexoInternoPersistenciaResultado =
     }
   | {
       status: 'limite_atingido';
+    }
+  | {
+      status: 'estado_invalido';
     };
+
+export type VerificarDisponibilidadeAnexoInput = EscopoAgendamentoDoSalao & {
+  clienteId?: string;
+  visibilidade: VisibilidadeAnexo;
+};
+
+export type DisponibilidadeAnexoResultado = {
+  estado: EstadoAgendamento;
+  quantidade: number;
+};
 
 export type EscopoAgendamentoDaCliente = EscopoAgendamentoDoSalao & {
   clienteId: string;

@@ -5,6 +5,7 @@
 // Regra: este pacote só depende de drizzle-orm, drizzle-zod e zod.
 // NADA de @nestjs/*, pg, postgres — se aparecer, vaza pro front.
 
+import './zod-config.js';
 import * as salaoSchema from './salao/index.js';
 import * as usuarioSchema from './usuario/index.js';
 import * as usuarioSalaoSchema from './usuario_salao/index.js';
@@ -33,6 +34,7 @@ import * as notaSchema from './nota/index.js';
 import * as lembreteSchema from './lembrete/index.js';
 import * as avisoSchema from './aviso/index.js';
 
+export * from './zod-config.js';
 export * from './salao/index.js';
 export * from './usuario/index.js';
 export * from './usuario_salao/index.js';

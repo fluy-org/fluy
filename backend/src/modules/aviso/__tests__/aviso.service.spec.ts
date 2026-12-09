@@ -6,10 +6,15 @@ jest.mock('@/modules/cliente/cliente.service', () => ({
   ClienteService: class ClienteService {},
 }));
 
+jest.mock('@/modules/salao/salao-consulta.service', () => ({
+  SalaoConsultaService: class SalaoConsultaService {},
+}));
+
 import { AvisoRepository } from '@/modules/aviso/aviso.repository';
 import { AvisoService } from '@/modules/aviso/aviso.service';
 import type { AvisoPersistido } from '@/modules/aviso/contracts';
 import { ClienteService } from '@/modules/cliente/cliente.service';
+import { SalaoConsultaService } from '@/modules/salao/salao-consulta.service';
 
 describe('AvisoService', () => {
   const repository = {
@@ -29,7 +34,14 @@ describe('AvisoService', () => {
     resolverSessaoPublica: jest.fn(),
     buscarPorId: jest.fn(),
   } as unknown as ClienteService;
-  const service = new AvisoService(repository, clienteService);
+  const salaoConsultaService = {
+    obterFusoHorario: jest.fn(),
+  } as unknown as SalaoConsultaService;
+  const service = new AvisoService(
+    repository,
+    clienteService,
+    salaoConsultaService,
+  );
 
   const avisoPendente = {
     id: 'aviso-1',
@@ -47,6 +59,9 @@ describe('AvisoService', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    jest
+      .spyOn(salaoConsultaService, 'obterFusoHorario')
+      .mockResolvedValue('America/Sao_Paulo');
   });
 
   it('resolve a sessão pública e lista somente no salão e cliente corretos', async () => {
@@ -85,6 +100,7 @@ describe('AvisoService', () => {
     });
 
     expect(resultado).toEqual({
+      fusoHorario: 'America/Sao_Paulo',
       itens: [],
       proximoCursor: null,
     });

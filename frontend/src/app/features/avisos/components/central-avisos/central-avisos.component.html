@@ -86,7 +86,7 @@
             <ion-text class="titulo-aviso">{{ aviso.titulo }}</ion-text>
             <ion-text class="mensagem-aviso">{{ aviso.mensagem }}</ion-text>
             <ion-text class="data-aviso">{{
-              formatarData(aviso.criado_em)
+              aviso.criado_em | horaSalao: fusoHorario() : "data-hora"
             }}</ion-text>
             @if (aviso.agendamento_id) {
               <div class="acoes-aviso">

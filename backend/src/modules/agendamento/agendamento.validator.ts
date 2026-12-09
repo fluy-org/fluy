@@ -65,7 +65,7 @@ export class AgendamentoValidator {
 
     if (avaliacao.status === 'requer_confirmacao' && !confirmarExcecoes) {
       throw new BadRequestException(
-        'Confirme as exceções do horário antes de criar o agendamento.',
+        'Confirme o encaixe fora do horário de atendimento.',
       );
     }
   }
@@ -77,7 +77,7 @@ export class AgendamentoValidator {
   }: ValidarConclusaoAgendamentoInput): void {
     if (estado === 'reservado') {
       throw new BadRequestException(
-        'Só é possível concluir um agendamento confirmado.',
+        'Só agendamentos com status Agendado podem ser concluídos.',
       );
     }
 
@@ -100,7 +100,7 @@ export class AgendamentoValidator {
   }: ValidarFaltaAgendamentoInput): void {
     if (estado === 'reservado') {
       throw new BadRequestException(
-        'Só é possível marcar falta em um agendamento confirmado.',
+        'Só agendamentos com status Agendado podem receber falta.',
       );
     }
 
@@ -131,7 +131,7 @@ export class AgendamentoValidator {
   }: ValidarRemarcacaoAgendamentoInput): void {
     if (estado === 'reservado') {
       throw new BadRequestException(
-        'Só é possível remarcar um agendamento confirmado.',
+        'Só agendamentos com status Agendado podem ser remarcados.',
       );
     }
 
@@ -163,7 +163,7 @@ export class AgendamentoValidator {
 
     if (avaliacao.status === 'requer_confirmacao' && !confirmarExcecoes) {
       throw new BadRequestException(
-        'Confirme as exceções do horário antes de remarcar.',
+        'Confirme o encaixe fora do horário de atendimento antes de remarcar.',
       );
     }
   }

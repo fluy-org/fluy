@@ -29,3 +29,26 @@ export function formatarDuracao(duracaoMin: number): string {
 export function formatarWhatsapp(whatsapp: string): string {
   return formatarWhatsappInternacional(whatsapp);
 }
+
+export function formatarDataPorExtenso(data: string): string {
+  if (!data) {
+    return '';
+  }
+
+  const [ano, mes, dia] = data.split('-').map(Number);
+
+  if (!ano || !mes || !dia) {
+    return data;
+  }
+
+  const dataUtc = new Date(Date.UTC(ano, mes - 1, dia));
+
+  if (Number.isNaN(dataUtc.getTime())) {
+    return data;
+  }
+
+  return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'UTC',
+    dateStyle: 'full',
+  }).format(dataUtc);
+}

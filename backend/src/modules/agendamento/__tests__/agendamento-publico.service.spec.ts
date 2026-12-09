@@ -90,7 +90,9 @@ describe('AgendamentoPublicoService', () => {
     await expect(
       service.listarHorariosLivres({ salaoId: 'outro-salao', dados }),
     ).rejects.toThrow(
-      new NotFoundException('Sessão da cliente não encontrada.'),
+      new NotFoundException(
+        'Sua identificação não foi encontrada neste aparelho. Informe seu nome e WhatsApp novamente.',
+      ),
     );
     expect(listarHorariosLivres).not.toHaveBeenCalled();
   });

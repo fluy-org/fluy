@@ -1,3 +1,4 @@
+import { configurarZodPortugues } from '@fluy/schema';
 import { APP_INITIALIZER, enableProdMode } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -11,6 +12,8 @@ import { apiErrorInterceptor } from './app/core/interceptors/api-error.intercept
 import { authInterceptor } from './app/core/interceptors/auth.interceptor';
 import { baseUrlInterceptor } from './app/core/interceptors/base-url.interceptor';
 import { AuthService } from './app/core/services/auth/auth.service';
+
+configurarZodPortugues();
 
 if (environment.production) {
   enableProdMode();

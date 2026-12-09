@@ -28,6 +28,7 @@ import {
 } from 'ionicons/icons';
 import { AvisosService } from '@app/features/avisos/services/avisos.service';
 import { CalendarioAgendamentoService } from '@app/features/avisos/services/calendario-agendamento.service';
+import { HoraSalaoPipe } from '@app/shared/pipes/hora-salao.pipe';
 
 export type EscopoCentralAvisos = 'salao' | 'cliente';
 export type ModoCentralAvisos = 'flutuante' | 'cabecalho' | 'bloco';
@@ -35,7 +36,7 @@ export type ModoCentralAvisos = 'flutuante' | 'cabecalho' | 'bloco';
 @Component({
   selector: 'app-central-avisos',
   standalone: true,
-  imports: [IonBadge, IonButton, IonIcon, IonSpinner, IonText],
+  imports: [HoraSalaoPipe, IonBadge, IonButton, IonIcon, IonSpinner, IonText],
   templateUrl: './central-avisos.component.html',
   styleUrls: ['./central-avisos.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,6 +66,7 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
   readonly erro = signal<string | null>(null);
   readonly erroCalendario = signal<string | null>(null);
   readonly avisos = signal<AvisoResponseDto[]>([]);
+  readonly fusoHorario = signal<string>('America/Sao_Paulo');
   readonly proximoCursor = signal<string | null>(null);
 
   private chaveCarregada: string | null = null;
@@ -135,6 +137,7 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
     try {
       const resposta = await this.buscarAvisos(cursor);
 
+      this.fusoHorario.set(resposta.fuso_horario);
       this.avisos.update((atuais) =>
         cursor
           ? this.mesclarSemDuplicar(atuais, resposta.itens)
@@ -257,6 +260,7 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
 
   formatarData(data: string): string {
     return new Intl.DateTimeFormat('pt-BR', {
+      timeZone: this.fusoHorario(),
       dateStyle: 'short',
       timeStyle: 'short',
     }).format(new Date(data));

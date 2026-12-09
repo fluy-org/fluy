@@ -16,9 +16,7 @@ import {
   STATUS_AVALIACAO_AGENDAMENTO,
 } from './agendamento.enums.js';
 
-const dataSchema = z.iso.date(
-  'Informe uma data válida no formato YYYY-MM-DD.',
-);
+const dataSchema = z.iso.date('Escolha uma data válida.');
 
 const horaSchema = z
   .string()

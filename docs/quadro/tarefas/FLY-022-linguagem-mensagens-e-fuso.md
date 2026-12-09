@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Média |
 | **Área** | Transversal: schema compartilhado, interceptor e filtro de erros, textos do frontend |
 | **Origem** | Auditoria |
@@ -115,8 +115,8 @@ Não existe um util compartilhado que converta o identificador do fuso em rótul
 
 ## Critérios de conclusão
 
-- [ ] Deixar qualquer campo obrigatório vazio, em qualquer formulário, mostra uma mensagem em pt-BR no próprio campo.
-- [ ] Simular um erro 500 mostra uma mensagem amigável.
-- [ ] Nenhuma tela mostra "No-show", "janela", "override", "YYYY-MM-DD", "DDI", "Clerk" ou um identificador de fuso.
-- [ ] O glossário de interface existe em `docs/`.
-- [ ] As datas da mensagem de novo agendamento e da central de avisos respeitam o fuso do salão.
+- [x] Deixar qualquer campo obrigatório vazio, em qualquer formulário, mostra uma mensagem em pt-BR no próprio campo.
+- [x] Simular um erro 500 mostra uma mensagem amigável.
+- [x] Nenhuma tela mostra "No-show", "janela", "override", "YYYY-MM-DD", "DDI", "Clerk" ou um identificador de fuso.
+- [x] O glossário de interface existe em `docs/`.
+- [x] As datas da mensagem de novo agendamento e da central de avisos respeitam o fuso do salão.

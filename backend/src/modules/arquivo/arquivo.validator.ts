@@ -49,7 +49,7 @@ export class ArquivoValidator {
 
     if (arquivo.tamanhoBytes > limiteBytes) {
       throw new BadRequestException(
-        `O arquivo deve ter no maximo ${limiteMiB} MiB.`,
+        `O arquivo deve ter no máximo ${limiteMiB} MB.`,
       );
     }
 

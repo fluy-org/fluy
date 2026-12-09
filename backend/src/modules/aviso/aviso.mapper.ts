@@ -21,10 +21,12 @@ export function toAvisoResponse(aviso: AvisoPersistido): AvisoResponseDto {
 }
 
 export function toListaAvisosResponse({
+  fusoHorario,
   itens,
   proximoCursor,
 }: ListaAvisosResultado): ListaAvisosResponseDto {
   return {
+    fuso_horario: fusoHorario,
     itens: itens.map(toAvisoResponse),
     proximo_cursor: proximoCursor,
   };

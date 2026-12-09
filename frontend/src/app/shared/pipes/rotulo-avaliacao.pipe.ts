@@ -9,7 +9,7 @@ type MotivoAvaliacao =
   | BloqueioAvaliacaoAgendamento;
 
 const ROTULO_MOTIVO_AVALIACAO: Record<MotivoAvaliacao, string> = {
-  fora_janela: 'Está fora da janela de atendimento configurada.',
+  fora_janela: 'Está fora do horário de atendimento configurado.',
   inicio_passado: 'Este horário já passou.',
   antes_antecedencia_minima:
     'Está abaixo da antecedência mínima configurada para agendar.',

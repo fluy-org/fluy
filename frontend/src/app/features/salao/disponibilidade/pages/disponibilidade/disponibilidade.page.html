@@ -73,6 +73,7 @@
       @for (dia of diasSemana(); track dia.valor) {
       <ion-card
         class="day-card"
+        [attr.data-dia]="dia.valor"
         [class.closed-day]="dia.janelas.length === 0"
         [class.error-day]="diasComErro().includes(dia.valor)"
         [class.copied-day]="diasDestacados().includes(dia.valor)"

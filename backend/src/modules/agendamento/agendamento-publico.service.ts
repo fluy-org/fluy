@@ -270,7 +270,9 @@ export class AgendamentoPublicoService {
     });
 
     if (!sessao) {
-      throw new NotFoundException('Sessão da cliente não encontrada.');
+      throw new NotFoundException(
+        'Sua identificação não foi encontrada neste aparelho. Informe seu nome e WhatsApp novamente.',
+      );
     }
 
     return sessao;

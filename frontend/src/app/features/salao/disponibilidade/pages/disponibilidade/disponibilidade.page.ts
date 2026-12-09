@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   DestroyRef,
   HostListener,
@@ -108,6 +109,7 @@ import { ToastService } from '@app/shared/services/toast.service';
   ],
 })
 export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly disponibilidadeService = inject(DisponibilidadeService);
   private readonly alertController = inject(AlertController);
   private readonly toastService = inject(ToastService);
@@ -486,12 +488,18 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
     });
 
     if (!resultado.success) {
-      this.diasComErro.set(
-        extrairDiasComErro({
-          issues: resultado.error.issues,
-          janelas: janelasBrutas,
-        }),
-      );
+      const dias = extrairDiasComErro({
+        issues: resultado.error.issues,
+        janelas: janelasBrutas,
+      });
+      this.diasComErro.set(dias);
+      if (dias.length > 0) {
+        this.diaEmEdicao.set(dias[0]);
+        const cardDia = this.elementRef.nativeElement.querySelector(
+          `[data-dia="${dias[0]}"]`,
+        );
+        cardDia?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       this.erroFormulario.set(
         resultado.error.issues[0]?.message ?? 'Revise os horários informados.',
       );

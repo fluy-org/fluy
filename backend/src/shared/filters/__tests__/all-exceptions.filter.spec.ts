@@ -47,7 +47,7 @@ describe('AllExceptionsFilter', () => {
     });
   });
 
-  it('mapeia todas as issues do Zod com o caminho do campo', () => {
+  it('mapeia todas as issues do Zod sem prefixo técnico do campo', () => {
     const resultado = z
       .object({
         name: z.string().trim().min(1, 'Nome obrigatório'),
@@ -71,16 +71,35 @@ describe('AllExceptionsFilter', () => {
         statusCode: 400,
         error: 'Bad Request',
         messages: expect.arrayContaining([
-          'name: Nome obrigatório',
-          'cover_ref: Referência muito longa',
+          'Nome obrigatório',
+          'Referência muito longa',
         ]),
       }),
     );
+    const messages = (json.mock.calls[0]?.[0] as { messages: string[] })
+      .messages;
+    expect(messages.every((message) => !message.startsWith('name:'))).toBe(
+      true,
+    );
     expect(
-      (json.mock.calls[0]?.[0] as { messages: string[] }).messages.some(
-        (message) => message.includes('campo_hackeado'),
-      ),
+      messages.every((message) => !message.startsWith('cover_ref:')),
     ).toBe(true);
+  });
+
+  it('devolve mensagem padrão amigável em erro 500', () => {
+    const { host, status, json } = criarContexto();
+
+    filter.catch(new Error('Falha de conexão com o banco'), host);
+
+    expect(status).toHaveBeenCalledWith(500);
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 500,
+      error: 'Internal Server Error',
+      messages: [
+        'Algo deu errado do nosso lado. Tente novamente em instantes.',
+      ],
+    });
+    expect(logger.error).toHaveBeenCalled();
   });
 
   it('não registra respostas esperadas de cliente como erro interno', () => {

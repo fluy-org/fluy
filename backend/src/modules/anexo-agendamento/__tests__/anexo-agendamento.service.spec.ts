@@ -11,6 +11,7 @@ import { AnexoAgendamentoService } from '@/modules/anexo-agendamento/anexo-agend
 
 describe('AnexoAgendamentoService', () => {
   const possuiAgendamentoDoSalao = jest.fn();
+  const verificarDisponibilidadeAnexo = jest.fn();
   const listarInternos = jest.fn();
   const criarInterno = jest.fn();
   const buscarInterno = jest.fn();
@@ -23,6 +24,7 @@ describe('AnexoAgendamentoService', () => {
   const obterObjeto = jest.fn();
   const repository = {
     possuiAgendamentoDoSalao,
+    verificarDisponibilidadeAnexo,
     listarInternos,
     criarInterno,
     buscarInterno,
@@ -72,6 +74,10 @@ describe('AnexoAgendamentoService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     possuiAgendamentoDoSalao.mockResolvedValue(true);
+    verificarDisponibilidadeAnexo.mockResolvedValue({
+      estado: 'agendado',
+      quantidade: 0,
+    });
     enviarAnexo.mockResolvedValue(arquivoPersistido);
     criarInterno.mockResolvedValue({ status: 'criado', anexo });
     resolverSessaoPublica.mockResolvedValue({ id: 'cliente-ana' });
@@ -88,7 +94,7 @@ describe('AnexoAgendamentoService', () => {
   });
 
   it('impede o upload quando o agendamento nao pertence ao salao', async () => {
-    possuiAgendamentoDoSalao.mockResolvedValue(false);
+    verificarDisponibilidadeAnexo.mockResolvedValue(undefined);
 
     await expect(service.criarInterno({ ...escopo, arquivo })).rejects.toThrow(
       new NotFoundException('Agendamento não encontrado.'),
@@ -227,5 +233,49 @@ describe('AnexoAgendamentoService', () => {
     ).rejects.toThrow(new NotFoundException('Anexo não encontrado.'));
 
     expect(obterObjeto).not.toHaveBeenCalled();
+  });
+
+  it('recusa referência antes do upload ao R2 quando limite já foi atingido', async () => {
+    verificarDisponibilidadeAnexo.mockResolvedValue({
+      estado: 'agendado',
+      quantidade: 3,
+    });
+
+    await expect(
+      service.criarReferencia({
+        ...escopo,
+        clienteId: 'cliente-ana',
+        arquivo,
+      }),
+    ).rejects.toThrow(
+      new BadRequestException(
+        'Cada agendamento aceita no máximo 3 imagens de referência.',
+      ),
+    );
+    expect(enviarAnexo).not.toHaveBeenCalled();
+    expect(criarReferencia).not.toHaveBeenCalled();
+  });
+
+  it('recusa referência antes do upload ao R2 quando agendamento está cancelado ou concluído', async () => {
+    for (const estado of ['cancelado', 'concluido', 'nao_compareceu']) {
+      verificarDisponibilidadeAnexo.mockResolvedValue({
+        estado,
+        quantidade: 0,
+      });
+
+      await expect(
+        service.criarReferencia({
+          ...escopo,
+          clienteId: 'cliente-ana',
+          arquivo,
+        }),
+      ).rejects.toThrow(
+        new BadRequestException(
+          'Este agendamento não aceita novas imagens de referência.',
+        ),
+      );
+    }
+    expect(enviarAnexo).not.toHaveBeenCalled();
+    expect(criarReferencia).not.toHaveBeenCalled();
   });
 });

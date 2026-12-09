@@ -1,5 +1,8 @@
 import { z } from 'zod';
+import { FUSOS_HORARIOS_BRASIL } from '../salao/salao.enums.js';
 import { TIPO_AVISO } from './aviso.enums.js';
+
+const fusoHorarioSchema = z.enum(FUSOS_HORARIOS_BRASIL);
 
 const credencialSchema = z.uuid(
   'Informe uma credencial de dispositivo válida.',
@@ -33,6 +36,7 @@ export const avisoResponseSchema = z
 
 export const listaAvisosResponseSchema = z
   .object({
+    fuso_horario: fusoHorarioSchema,
     itens: z.array(avisoResponseSchema),
     proximo_cursor: z.string().nullable(),
   })

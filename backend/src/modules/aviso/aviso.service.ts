@@ -18,6 +18,7 @@ import type {
   ListarAvisosUsuarioSalaoInput,
 } from '@/modules/aviso/contracts';
 import { ClienteService } from '@/modules/cliente/cliente.service';
+import { SalaoConsultaService } from '@/modules/salao/salao-consulta.service';
 import {
   decodificarCursorPagina,
   montarPagina,
@@ -28,6 +29,7 @@ export class AvisoService {
   constructor(
     private readonly avisoRepository: AvisoRepository,
     private readonly clienteService: ClienteService,
+    private readonly salaoConsultaService: SalaoConsultaService,
   ) {}
 
   async listarCliente({
@@ -35,17 +37,23 @@ export class AvisoService {
     ...escopo
   }: ListarAvisosClienteInput): Promise<ListaAvisosResultado> {
     const offset = this.resolverOffset(cursor);
-    const linhas = await this.avisoRepository.listarCliente({
-      ...escopo,
-      offset,
-      limite: TAMANHO_PAGINA_AVISOS + 1,
-    });
+    const [fusoHorario, linhas] = await Promise.all([
+      this.salaoConsultaService.obterFusoHorario(escopo.salaoId),
+      this.avisoRepository.listarCliente({
+        ...escopo,
+        offset,
+        limite: TAMANHO_PAGINA_AVISOS + 1,
+      }),
+    ]);
 
-    return montarPagina({
-      linhas,
-      offset,
-      tamanho: TAMANHO_PAGINA_AVISOS,
-    });
+    return {
+      ...montarPagina({
+        linhas,
+        offset,
+        tamanho: TAMANHO_PAGINA_AVISOS,
+      }),
+      fusoHorario,
+    };
   }
 
   async listarPublicamente({
@@ -60,7 +68,11 @@ export class AvisoService {
     const sessao = await this.resolverSessao({ salaoId, credencial });
 
     if (sessao.verificada === false) {
+      const fusoHorario = await this.salaoConsultaService.obterFusoHorario(
+        salaoId,
+      );
       return {
+        fusoHorario,
         itens: [],
         proximoCursor: null,
       };
@@ -80,17 +92,23 @@ export class AvisoService {
     ...escopo
   }: ListarAvisosUsuarioSalaoInput): Promise<ListaAvisosResultado> {
     const offset = this.resolverOffset(cursor);
-    const linhas = await this.avisoRepository.listarUsuarioSalao({
-      ...escopo,
-      offset,
-      limite: TAMANHO_PAGINA_AVISOS + 1,
-    });
+    const [fusoHorario, linhas] = await Promise.all([
+      this.salaoConsultaService.obterFusoHorario(escopo.salaoId),
+      this.avisoRepository.listarUsuarioSalao({
+        ...escopo,
+        offset,
+        limite: TAMANHO_PAGINA_AVISOS + 1,
+      }),
+    ]);
 
-    return montarPagina({
-      linhas,
-      offset,
-      tamanho: TAMANHO_PAGINA_AVISOS,
-    });
+    return {
+      ...montarPagina({
+        linhas,
+        offset,
+        tamanho: TAMANHO_PAGINA_AVISOS,
+      }),
+      fusoHorario,
+    };
   }
 
   async reconhecerCliente(
@@ -220,7 +238,9 @@ export class AvisoService {
     });
 
     if (!sessao) {
-      throw new NotFoundException('Sessão da cliente não encontrada.');
+      throw new NotFoundException(
+        'Sua identificação não foi encontrada neste aparelho. Informe seu nome e WhatsApp novamente.',
+      );
     }
 
     return sessao;

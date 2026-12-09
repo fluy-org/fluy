@@ -89,7 +89,9 @@ export class AnexoAgendamentoService {
     });
 
     if (!sessaoPublica) {
-      throw new NotFoundException('Sessão da cliente não encontrada.');
+      throw new NotFoundException(
+        'Sua identificação não foi encontrada neste aparelho. Informe seu nome e WhatsApp novamente.',
+      );
     }
 
     const clienteId = sessaoPublica.cliente?.id ?? (sessaoPublica as any).id;
@@ -114,7 +116,28 @@ export class AnexoAgendamentoService {
     agendamentoId,
     salaoId,
   }: CriarAnexoInternoInput) {
-    await this.garantirAgendamentoDoSalao({ agendamentoId, salaoId });
+    const disponibilidade =
+      await this.anexoRepository.verificarDisponibilidadeAnexo({
+        agendamentoId,
+        salaoId,
+        visibilidade: 'interna_do_salao',
+      });
+
+    if (!disponibilidade) {
+      throw new NotFoundException('Agendamento não encontrado.');
+    }
+
+    if (disponibilidade.estado === 'cancelado') {
+      throw new BadRequestException(
+        'Agendamento cancelado não aceita novos anexos.',
+      );
+    }
+
+    if (disponibilidade.quantidade >= LIMITE_ANEXOS_INTERNOS_POR_AGENDAMENTO) {
+      throw new BadRequestException(
+        `Cada agendamento aceita no máximo ${LIMITE_ANEXOS_INTERNOS_POR_AGENDAMENTO} anexos internos.`,
+      );
+    }
 
     const arquivoPersistido = await this.arquivoService.enviarAnexo({
       arquivo,
@@ -132,6 +155,12 @@ export class AnexoAgendamentoService {
       );
     }
 
+    if (resultado.status === 'estado_invalido') {
+      throw new BadRequestException(
+        'Agendamento cancelado não aceita novos anexos.',
+      );
+    }
+
     if (resultado.status === 'agendamento_nao_encontrado') {
       throw new NotFoundException('Agendamento não encontrado.');
     }
@@ -146,6 +175,33 @@ export class AnexoAgendamentoService {
   }
 
   async criarReferencia(input: CriarReferenciaInput) {
+    const disponibilidade =
+      await this.anexoRepository.verificarDisponibilidadeAnexo({
+        agendamentoId: input.agendamentoId,
+        salaoId: input.salaoId,
+        clienteId: input.clienteId,
+        visibilidade: 'publica_para_cliente',
+      });
+
+    if (!disponibilidade) {
+      throw new NotFoundException('Agendamento não encontrado.');
+    }
+
+    if (
+      disponibilidade.estado !== 'reservado' &&
+      disponibilidade.estado !== 'agendado'
+    ) {
+      throw new BadRequestException(
+        'Este agendamento não aceita novas imagens de referência.',
+      );
+    }
+
+    if (disponibilidade.quantidade >= LIMITE_REFERENCIAS_POR_AGENDAMENTO) {
+      throw new BadRequestException(
+        `Cada agendamento aceita no máximo ${LIMITE_REFERENCIAS_POR_AGENDAMENTO} imagens de referência.`,
+      );
+    }
+
     const arquivoPersistido = await this.arquivoService.enviarAnexo({
       arquivo: input.arquivo,
       salaoId: input.salaoId,
@@ -158,6 +214,12 @@ export class AnexoAgendamentoService {
     if (resultado.status === 'limite_atingido') {
       throw new BadRequestException(
         `Cada agendamento aceita no máximo ${LIMITE_REFERENCIAS_POR_AGENDAMENTO} imagens de referência.`,
+      );
+    }
+
+    if (resultado.status === 'estado_invalido') {
+      throw new BadRequestException(
+        'Este agendamento não aceita novas imagens de referência.',
       );
     }
 
