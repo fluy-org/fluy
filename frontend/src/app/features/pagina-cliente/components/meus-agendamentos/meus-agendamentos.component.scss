@@ -54,6 +54,15 @@ header ion-text,
   color: var(--fluy-color-muted);
 }
 
+.agendamento > ion-card-content > ion-text {
+  display: block;
+}
+
+.agendamento > ion-card-content > .status-pagamento {
+  margin-top: var(--fluy-space-1);
+  font-size: var(--fluy-font-size-small);
+}
+
 .agendamento,
 .detalhe {
   width: 100%;

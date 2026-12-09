@@ -137,7 +137,7 @@ export class MeusAgendamentosComponent implements OnDestroy {
         continue;
       }
       if (arquivo.size > TAMANHO_MAXIMO_REFERENCIA_BYTES) {
-        this.erroNovaReferencia.set('Cada imagem deve ter no máximo 5 MiB.');
+        this.erroNovaReferencia.set('Cada imagem deve ter no máximo 5 MB.');
         continue;
       }
       this.novasReferencias.update((atuais) => [
@@ -199,6 +199,32 @@ export class MeusAgendamentosComponent implements OnDestroy {
     if (this.ehPagoAposPrazo(item)) return 'warning';
     if (this.ehReservaExpirada(item)) return 'medium';
     return this.obterCorEstado(item.estado);
+  }
+
+  obterStatusPagamento(item: {
+    estado: EstadoAgendamento;
+    preco_total: number;
+    valor_sinal: number;
+    valor_pago: number;
+    pagamento_no_salao: boolean;
+    status_pagamento?: string | null;
+    situacao_pagamento?: string | null;
+    motivo_cancelamento?: string | null;
+  }): string {
+    if (this.ehPagoAposPrazo(item)) return 'Pago após o prazo';
+    if (item.status_pagamento === 'estornada') return 'Estornado';
+    if (item.valor_pago > 0) {
+      if (item.preco_total > 0 && item.valor_pago >= item.preco_total) {
+        return 'Pago integralmente';
+      }
+      return 'Sinal pago';
+    }
+    if (item.estado === 'reservado') return 'Aguardando pagamento';
+    if (this.ehReservaExpirada(item)) return 'Pagamento expirado';
+    if (item.estado === 'concluido') return 'Pago no salão';
+    if (item.pagamento_no_salao) return 'Pagamento no salão';
+    if (item.valor_sinal === 0) return 'Sem sinal';
+    return 'Sem pagamento online';
   }
 
   obterUrlWhatsapp(numero: string): string {

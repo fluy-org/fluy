@@ -93,7 +93,7 @@
           >Seu horário foi reservado e já aparece na agenda do salão.</ion-text
         >
         <ion-text>
-          {{ dataSelecionada() }} às {{ horaSelecionada() }} · {{
+          {{ formatarDataPorExtenso(dataSelecionada()) }} às {{ horaSelecionada() }} · {{
           procedimentoSelecionado()?.nome }}
         </ion-text>
       </section>
@@ -153,6 +153,10 @@
         [carregandoHorarios]="carregandoHorarios()"
         [carregandoDias]="carregandoDias()"
         [erro]="erroHorarios()"
+        [mesSemVagas]="mesSemVagas()"
+        [proximoMesComVaga]="proximoMesComVaga()"
+        [buscandoProximoMes]="buscandoProximoMes()"
+        [contatoWhatsapp]="salaoAtual.contato_whatsapp"
         (mudarMes)="mudarMesDoCalendario($event)"
         (selecionarData)="alterarData($event)"
         (selecionarHora)="selecionarHora($event)"
@@ -162,7 +166,7 @@
       <section class="selecao-atual" aria-live="polite">
         <div>
           <ion-text>Horário selecionado</ion-text>
-          <strong>{{ dataSelecionada() }} às {{ hora }}</strong>
+          <strong>{{ formatarDataPorExtenso(dataSelecionada()) }} às {{ hora }}</strong>
         </div>
         <ion-button type="button" expand="block" (click)="revisarAgendamento()">
           Revisar agendamento
@@ -218,9 +222,20 @@
         </div>
         <div>
           <ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon>
+          @if (obterUrlWhatsapp(salaoAtual.contato_whatsapp); as urlWhatsapp) {
+          <a
+            [href]="urlWhatsapp"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link-whatsapp"
+          >
+            {{ formatarWhatsapp(salaoAtual.contato_whatsapp) }}
+          </a>
+          } @else {
           <ion-text
             >{{ formatarWhatsapp(salaoAtual.contato_whatsapp) }}</ion-text
           >
+          }
         </div>
       </section>
 

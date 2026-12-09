@@ -64,6 +64,16 @@
             <dt>Sinal</dt>
             <dd>{{ formatarPreco(agendamento.valor_sinal) }}</dd>
           </div>
+          <div>
+            <dt>Pagamento</dt>
+            <dd>{{ obterStatusPagamento(agendamento) }}</dd>
+          </div>
+          @if (agendamento.valor_pago > 0) {
+            <div>
+              <dt>Valor pago</dt>
+              <dd>{{ formatarPreco(agendamento.valor_pago) }}</dd>
+            </div>
+          }
         </dl>
       </ion-card-content>
     </ion-card>
@@ -343,6 +353,7 @@
                 </ion-badge>
               </div>
               <ion-text>{{ agendamento.inicio_em | horaSalao:fusoHorario():'data-hora' }}</ion-text>
+              <ion-text class="status-pagamento">Pagamento: {{ obterStatusPagamento(agendamento) }}</ion-text>
               @if (agendamento.estado === "reservado" && agendamento.expira_em) {
                 <ion-text color="medium">Expira às {{ agendamento.expira_em | horaSalao:fusoHorario():'hora' }}</ion-text>
               }

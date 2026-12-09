@@ -9,17 +9,21 @@ import {
 import type { HorariosLivresResponseDto } from '@fluy/schema';
 import {
   IonButton,
+  IonIcon,
   IonInput,
   IonSpinner,
   IonText,
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { logoWhatsapp } from 'ionicons/icons';
 import { CalendarioMesComponent } from '@app/shared/components/calendario-mes/calendario-mes.component';
 import type { GradeDoMes } from '@app/shared/contracts/calendario.types';
+import { formatarMesPorExtenso } from '@app/shared/utils/calendario';
 
 @Component({
   selector: 'app-escolha-horario',
   standalone: true,
-  imports: [IonButton, IonInput, IonSpinner, IonText, CalendarioMesComponent],
+  imports: [IonButton, IonIcon, IonInput, IonSpinner, IonText, CalendarioMesComponent],
   templateUrl: './escolha-horario.component.html',
   styleUrls: ['./escolha-horario.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +40,10 @@ export class EscolhaHorarioComponent {
   readonly mostrarCabecalho = input(true);
   readonly permitirEncaixe = input(false);
   readonly desabilitado = input(false);
+  readonly mesSemVagas = input(false);
+  readonly proximoMesComVaga = input<string | null>(null);
+  readonly buscandoProximoMes = input(false);
+  readonly contatoWhatsapp = input<string | null>(null);
 
   readonly mudarMes = output<string>();
   readonly selecionarData = output<string>();
@@ -44,6 +52,16 @@ export class EscolhaHorarioComponent {
 
   readonly encaixeAberto = signal(false);
   readonly valorEncaixe = signal('');
+  readonly formatarMes = formatarMesPorExtenso;
+
+  constructor() {
+    addIcons({ logoWhatsapp });
+  }
+
+  readonly urlWhatsapp = computed(() => {
+    const numero = this.contatoWhatsapp()?.replace(/\D/g, '');
+    return numero ? `https://wa.me/${numero}` : null;
+  });
 
   readonly dataFormatada = computed(() => {
     const data = this.data();

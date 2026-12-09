@@ -50,9 +50,11 @@ import { CentralAvisosComponent } from '@app/features/avisos/components/central-
 import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
 import { CalendarioAgendamentoService } from '@app/features/avisos/services/calendario-agendamento.service';
 import {
+  adicionarMesesNoMes,
   extrairMesDaData,
   gerarGradeDoMes,
 } from '@app/shared/utils/calendario';
+import { formatarDataPorExtenso } from '@app/shared/utils/formatacao';
 
 @Component({
   selector: 'app-pagina-cliente-page',
@@ -90,6 +92,12 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   private versaoPagina = 0;
   readonly formatarEndereco = formatarEnderecoSalao;
   readonly gerarUrlMapa = gerarUrlMapaSalao;
+  readonly formatarDataPorExtenso = formatarDataPorExtenso;
+
+  obterUrlWhatsapp(numero: string): string {
+    const limpo = numero.replace(/\D/g, '');
+    return limpo ? `https://wa.me/${limpo}` : '';
+  }
   ionViewWillLeave(): void {
     this.versaoPagina++;
   }
@@ -134,6 +142,12 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   readonly mesDoCalendario = signal('');
   readonly diasDisponiveis = signal<string[] | null>(null);
   readonly carregandoDias = signal(false);
+  readonly mesSemVagas = computed(() => {
+    const dias = this.diasDisponiveis();
+    return dias !== null && dias.length === 0;
+  });
+  readonly proximoMesComVaga = signal<string | null>(null);
+  readonly buscandoProximoMes = signal(false);
   readonly dataSelecionada = signal('');
   readonly horaSelecionada = signal<string | null>(null);
   readonly gradeDoCalendario = computed(() => {
@@ -220,9 +234,11 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     } catch (error: unknown) {
       this.paginaClienteService.removerCredencial(subdominio);
       this.credencialCliente.set(null);
-      const mensagemApi = this.obterMensagemApi(error as ApiError);
+      const mensagemApi =
+        error instanceof ApiError ? this.obterMensagemApi(error) : '';
       this.erroIdentificacao.set(
-        mensagemApi || 'Não foi possível continuar. Tente novamente.',
+        mensagemApi ||
+          'Não foi possível confirmar seus dados agora. Confira o WhatsApp informado e tente novamente.',
       );
     } finally {
       this.identificando.set(false);
@@ -444,10 +460,20 @@ export class PaginaClientePage implements OnInit, OnDestroy {
       this.detalheAgendamento.set(detalhe);
       this.confirmandoCancelamento.set(false);
       this.checkout.removerContexto({ subdominio, id: agendamento.id });
-    } catch {
-      this.erroCancelamento.set(
-        'Não foi possível cancelar. Atualize a lista e tente novamente.',
-      );
+    } catch (error: unknown) {
+      const mensagemApi =
+        error instanceof ApiError ? this.obterMensagemApi(error) : '';
+      if (error instanceof ApiError && error.status === 409) {
+        this.erroCancelamento.set(
+          mensagemApi ||
+            'Este agendamento já foi cancelado ou concluído. Atualize a lista para ver o status atual.',
+        );
+      } else {
+        this.erroCancelamento.set(
+          mensagemApi ||
+            'Não foi possível cancelar o agendamento agora. Tente novamente em instantes.',
+        );
+      }
     } finally {
       this.cancelandoAgendamento.set(false);
     }
@@ -510,6 +536,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
         },
       );
       this.diasDisponiveis.set(resposta.dias);
+      this.proximoMesComVaga.set(null);
 
       if (resposta.dias.length > 0) {
         const dataAtual = this.dataSelecionada();
@@ -520,6 +547,12 @@ export class PaginaClientePage implements OnInit, OnDestroy {
         this.dataSelecionada.set('');
         this.horaSelecionada.set(null);
         this.horarios.set([]);
+        void this.buscarProximoMesComVaga({
+          mesInicial: mes,
+          procedimentoId: procedimento.id,
+          subdominio,
+          credencial,
+        });
       }
     } catch {
       this.erroHorarios.set(
@@ -710,6 +743,46 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     this.horarios.set([]);
     this.mesDoCalendario.set('');
     this.diasDisponiveis.set([]);
+    this.proximoMesComVaga.set(null);
+  }
+
+  private async buscarProximoMesComVaga({
+    mesInicial,
+    procedimentoId,
+    subdominio,
+    credencial,
+  }: {
+    mesInicial: string;
+    procedimentoId: string;
+    subdominio: string;
+    credencial: string | null;
+  }): Promise<void> {
+    this.buscandoProximoMes.set(true);
+    try {
+      for (let i = 1; i <= 6; i++) {
+        if (this.mesDoCalendario() !== mesInicial) return;
+        const candidato = adicionarMesesNoMes({ mes: mesInicial, meses: i });
+        const resposta = await this.paginaClienteService.listarDiasDisponiveis(
+          subdominio,
+          {
+            procedimento_id: procedimentoId,
+            mes: candidato,
+            ...(credencial ? { credencial } : {}),
+          },
+        );
+        if (this.mesDoCalendario() !== mesInicial) return;
+        if (resposta.dias.length > 0) {
+          this.proximoMesComVaga.set(candidato);
+          return;
+        }
+      }
+    } catch {
+      // Falha silenciosa: atalho opcional quando busca de meses futuros falha
+    } finally {
+      if (this.mesDoCalendario() === mesInicial) {
+        this.buscandoProximoMes.set(false);
+      }
+    }
   }
 
   async baixarCalendarioCriado(): Promise<void> {

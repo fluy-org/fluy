@@ -15,6 +15,7 @@ import {
   type SalaoPublicoResponseDto,
 } from '@fluy/schema';
 import { gerarUrlMapaSalao } from '@app/shared/utils/salao-utils';
+import { formatarDataPorExtenso } from '@app/shared/utils/formatacao';
 import { IonButton, IonIcon, IonImg, IonText } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -130,7 +131,7 @@ export class ConfirmacaoAgendamentoComponent implements OnDestroy {
       }
 
       if (arquivo.size > TAMANHO_MAXIMO_REFERENCIA_BYTES) {
-        this.erroReferencia.set('Cada imagem deve ter no máximo 5 MiB.');
+        this.erroReferencia.set('Cada imagem deve ter no máximo 5 MB.');
         continue;
       }
 
@@ -161,10 +162,7 @@ export class ConfirmacaoAgendamentoComponent implements OnDestroy {
   }
 
   formatarData(data: string): string {
-    const [ano, mes, dia] = data.split('-').map(Number);
-    return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full' }).format(
-      new Date(ano!, mes! - 1, dia),
-    );
+    return formatarDataPorExtenso(data);
   }
 
   formatarPreco(valor: number): string {

@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Responsável** | _a definir_ |
-| **Status** | A fazer |
+| **Responsável** | Agente Orquestrador |
+| **Status** | Concluída |
 | **Prioridade** | Média (o item 1 é **alta** e pode ir sozinho antes) |
 | **Área** | Página pública do salão (cliente final) |
 | **Origem** | Teste manual do dono ("Que bom ter você de volta") + auditoria |
@@ -140,13 +140,13 @@ O selo aparece colado no "Olá, {nome}" logo abaixo e fica cinza, quando deveria
 
 ## Critérios de conclusão
 
-- [ ] Não existe mensagem de teste no código.
-- [ ] O selo de retorno está separado do título e com a cor de destaque.
-- [ ] Nenhuma data aparece no formato `AAAA-MM-DD`.
-- [ ] Os passos têm numeração sequencial.
-- [ ] O WhatsApp do salão é clicável.
-- [ ] Um mês sem vagas mostra orientação.
-- [ ] "Meus agendamentos" mostra o status do pagamento.
-- [ ] "Meus agendamentos" permite adicionar uma referência.
-- [ ] Instalar o app pela página do salão e abrir pelo ícone leva à página do salão.
-- [ ] Upload acima do limite, ou em agendamento cancelado, é recusado antes de enviar o arquivo.
+- [x] Não existe mensagem de teste no código.
+- [x] O selo de retorno está separado do título e com a cor de destaque.
+- [x] Nenhuma data aparece no formato `AAAA-MM-DD`.
+- [x] Os passos têm numeração sequencial.
+- [x] O WhatsApp do salão é clicável.
+- [x] Um mês sem vagas mostra orientação.
+- [x] "Meus agendamentos" mostra o status do pagamento.
+- [x] "Meus agendamentos" permite adicionar uma referência.
+- [x] Instalar o app pela página do salão e abrir pelo ícone leva à página do salão.
+- [x] Upload acima do limite, ou em agendamento cancelado, é recusado antes de enviar o arquivo.

@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { RedirectFunction, Router, Routes } from '@angular/router';
+import { CanActivateFn, Router, Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { comSalaoGuard } from './core/guards/com-salao.guard';
 import { semSalaoGuard } from './core/guards/sem-salao.guard';
@@ -7,7 +7,7 @@ import { AUTH_ROUTES } from './features/auth/auth.routes';
 import { AuthenticatedLayoutComponent } from './layouts/authenticated/authenticated-layout.component';
 import { PublicLayoutComponent } from './layouts/public/public-layout.component';
 
-const redirecionarPwaCliente: RedirectFunction = () => {
+const redirecionarPwaClienteGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   try {
@@ -17,10 +17,10 @@ const redirecionarPwaCliente: RedirectFunction = () => {
       return router.parseUrl(rota);
     }
   } catch {
-    return router.parseUrl('/login');
+    return true;
   }
 
-  return router.parseUrl('/login');
+  return true;
 };
 
 export const routes: Routes = [
@@ -57,7 +57,11 @@ export const routes: Routes = [
       {
         path: 'cliente',
         pathMatch: 'full',
-        redirectTo: redirecionarPwaCliente,
+        canActivate: [redirecionarPwaClienteGuard],
+        loadComponent: () =>
+          import('./features/pagina-cliente/pages/cliente-pwa/cliente-pwa.page').then(
+            (m) => m.ClientePwaPage,
+          ),
       },
       {
         path: 's/:subdominio',

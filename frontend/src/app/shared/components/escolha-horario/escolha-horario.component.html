@@ -1,7 +1,7 @@
 <section class="escolha-horario" [class.sem-cabecalho]="!mostrarCabecalho()" aria-labelledby="titulo-horario">
   @if (mostrarCabecalho()) {
     <header>
-      <ion-text>2</ion-text>
+      <ion-text>3</ion-text>
       <div>
         <h2 id="titulo-horario">Data e horário</h2>
         <ion-text>Escolha quando deseja realizar o procedimento.</ion-text>
@@ -43,6 +43,36 @@
             (click)="selecionarHora.emit(horario.hora_inicio)"
           >
             {{ horario.hora_inicio }}
+          </ion-button>
+        }
+      </div>
+    </div>
+  } @else if (mesSemVagas() && !carregandoDias() && !erro()) {
+    <div class="mes-sem-vagas" role="status">
+      <ion-text class="vazio">Sem horários livres neste mês.</ion-text>
+      <div class="mes-sem-vagas-acoes">
+        @if (buscandoProximoMes()) {
+          <ion-text class="buscando-mes">Buscando próximo mês com vaga...</ion-text>
+        } @else if (proximoMesComVaga(); as proximoMes) {
+          <ion-button
+            type="button"
+            fill="outline"
+            size="small"
+            (click)="mudarMes.emit(proximoMes)"
+          >
+            Ir para {{ formatarMes(proximoMes) }}
+          </ion-button>
+        }
+        @if (urlWhatsapp(); as url) {
+          <ion-button
+            fill="clear"
+            size="small"
+            [href]="url"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ion-icon name="logo-whatsapp" slot="start" aria-hidden="true"></ion-icon>
+            Falar pelo WhatsApp
           </ion-button>
         }
       </div>

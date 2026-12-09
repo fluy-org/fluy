@@ -126,3 +126,28 @@ header > div ion-text,
 .encaixe-input {
   max-width: 200px;
 }
+
+.mes-sem-vagas {
+  display: grid;
+  gap: var(--fluy-space-2);
+  padding: var(--fluy-space-3);
+  border: 1px dashed var(--fluy-color-border-soft);
+  border-radius: var(--fluy-radius-md);
+  background: var(--fluy-color-background);
+}
+
+.mes-sem-vagas-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fluy-space-2);
+}
+
+.mes-sem-vagas-acoes ion-button {
+  margin: 0;
+}
+
+.buscando-mes {
+  color: var(--fluy-color-muted);
+  font-size: var(--fluy-font-size-small);
+}
