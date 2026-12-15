@@ -90,6 +90,8 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   private readonly calendarioService = inject(CalendarioAgendamentoService);
 
   private versaoPagina = 0;
+  private versaoDiasDisponiveis = 0;
+  private versaoHorarios = 0;
   readonly formatarEndereco = formatarEnderecoSalao;
   readonly gerarUrlMapa = gerarUrlMapaSalao;
   readonly formatarDataPorExtenso = formatarDataPorExtenso;
@@ -504,6 +506,16 @@ export class PaginaClientePage implements OnInit, OnDestroy {
 
   selecionarProcedimento(procedimento: ProcedimentoPublicoResponseDto): void {
     this.procedimentoSelecionado.set(procedimento);
+    this.versaoDiasDisponiveis++;
+    this.versaoHorarios++;
+    this.diasDisponiveis.set(null);
+    this.dataSelecionada.set('');
+    this.horaSelecionada.set(null);
+    this.horarios.set([]);
+    this.proximoMesComVaga.set(null);
+    this.buscandoProximoMes.set(false);
+    this.carregandoDias.set(false);
+    this.carregandoHorarios.set(false);
   }
 
   abrirEscolhaHorario(): void {
@@ -523,6 +535,21 @@ export class PaginaClientePage implements OnInit, OnDestroy {
 
     if (!procedimento || !mes || !subdominio) return;
 
+    const versao = ++this.versaoDiasDisponiveis;
+    const versaoPagina = this.versaoPagina;
+    const consultaAtual = () =>
+      versao === this.versaoDiasDisponiveis &&
+      versaoPagina === this.versaoPagina &&
+      this.procedimentoSelecionado()?.id === procedimento.id &&
+      this.mesDoCalendario() === mes;
+    this.versaoHorarios++;
+    this.dataSelecionada.set('');
+    this.horaSelecionada.set(null);
+    this.horarios.set([]);
+    this.diasDisponiveis.set(null);
+    this.carregandoHorarios.set(false);
+    this.proximoMesComVaga.set(null);
+    this.buscandoProximoMes.set(false);
     this.carregandoDias.set(true);
     this.erroHorarios.set(null);
 
@@ -535,6 +562,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
           ...(credencial ? { credencial } : {}),
         },
       );
+      if (!consultaAtual()) return;
       this.diasDisponiveis.set(resposta.dias);
       this.proximoMesComVaga.set(null);
 
@@ -552,14 +580,16 @@ export class PaginaClientePage implements OnInit, OnDestroy {
           procedimentoId: procedimento.id,
           subdominio,
           credencial,
+          consultaAtual,
         });
       }
     } catch {
+      if (!consultaAtual()) return;
       this.erroHorarios.set(
         'Não foi possível carregar os dias disponíveis deste mês.',
       );
     } finally {
-      this.carregandoDias.set(false);
+      if (consultaAtual()) this.carregandoDias.set(false);
     }
   }
 
@@ -580,6 +610,13 @@ export class PaginaClientePage implements OnInit, OnDestroy {
 
     if (!procedimento || !subdominio) return;
 
+    const versao = ++this.versaoHorarios;
+    const versaoPagina = this.versaoPagina;
+    const consultaAtual = () =>
+      versao === this.versaoHorarios &&
+      versaoPagina === this.versaoPagina &&
+      this.procedimentoSelecionado()?.id === procedimento.id &&
+      this.dataSelecionada() === data;
     this.dataSelecionada.set(data);
     this.horaSelecionada.set(null);
     this.horarios.set([]);
@@ -595,13 +632,15 @@ export class PaginaClientePage implements OnInit, OnDestroy {
           ...(credencial ? { credencial } : {}),
         },
       );
+      if (!consultaAtual()) return;
       this.horarios.set(resposta.horarios);
     } catch {
+      if (!consultaAtual()) return;
       this.erroHorarios.set(
         'Não foi possível carregar os horários desta data.',
       );
     } finally {
-      this.carregandoHorarios.set(false);
+      if (consultaAtual()) this.carregandoHorarios.set(false);
     }
   }
 
@@ -751,16 +790,18 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     procedimentoId,
     subdominio,
     credencial,
+    consultaAtual,
   }: {
     mesInicial: string;
     procedimentoId: string;
     subdominio: string;
     credencial: string | null;
+    consultaAtual: () => boolean;
   }): Promise<void> {
     this.buscandoProximoMes.set(true);
     try {
       for (let i = 1; i <= 6; i++) {
-        if (this.mesDoCalendario() !== mesInicial) return;
+        if (!consultaAtual()) return;
         const candidato = adicionarMesesNoMes({ mes: mesInicial, meses: i });
         const resposta = await this.paginaClienteService.listarDiasDisponiveis(
           subdominio,
@@ -770,7 +811,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
             ...(credencial ? { credencial } : {}),
           },
         );
-        if (this.mesDoCalendario() !== mesInicial) return;
+        if (!consultaAtual()) return;
         if (resposta.dias.length > 0) {
           this.proximoMesComVaga.set(candidato);
           return;
@@ -779,7 +820,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     } catch {
       // Falha silenciosa: atalho opcional quando busca de meses futuros falha
     } finally {
-      if (this.mesDoCalendario() === mesInicial) {
+      if (consultaAtual()) {
         this.buscandoProximoMes.set(false);
       }
     }

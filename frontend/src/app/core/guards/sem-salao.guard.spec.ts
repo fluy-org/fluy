@@ -5,17 +5,20 @@ import { ContaService } from '@app/features/auth/services/conta.service';
 import { ApiError } from '@app/core/errors/api-error';
 
 describe('semSalaoGuard', () => {
-  let contaServiceMock: { consultarAtual: jest.Mock };
-  let routerMock: { createUrlTree: jest.Mock };
+  let contaServiceMock: { consultarAtual: jasmine.Spy };
+  let routerMock: { createUrlTree: jasmine.Spy };
 
   beforeEach(() => {
     contaServiceMock = {
-      consultarAtual: jest.fn(),
+      consultarAtual: jasmine.createSpy('consultarAtual'),
     };
     routerMock = {
-      createUrlTree: jest.fn((commands: string[]) => ({
-        toString: () => commands.join('/'),
-      } as unknown as UrlTree)),
+      createUrlTree: jasmine.createSpy('createUrlTree').and.callFake(
+        (commands: string[]) =>
+          ({
+            toString: () => commands.join('/'),
+          }) as unknown as UrlTree,
+      ),
     };
 
     TestBed.configureTestingModule({
@@ -27,7 +30,7 @@ describe('semSalaoGuard', () => {
   });
 
   it('permite acesso ao onboarding quando usuario nao possui salao', async () => {
-    contaServiceMock.consultarAtual.mockResolvedValue({
+    contaServiceMock.consultarAtual.and.resolveTo({
       id: '00000000-0000-4000-8000-000000000001',
       estado: 'sem-salao',
     });
@@ -40,7 +43,7 @@ describe('semSalaoGuard', () => {
   });
 
   it('redireciona para /painel/agenda quando usuario ja possui salao', async () => {
-    contaServiceMock.consultarAtual.mockResolvedValue({
+    contaServiceMock.consultarAtual.and.resolveTo({
       id: '00000000-0000-4000-8000-000000000001',
       estado: 'com-salao',
     });
@@ -50,18 +53,22 @@ describe('semSalaoGuard', () => {
     );
 
     expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/painel/agenda']);
-    expect(resultado).toEqual(expect.objectContaining({ toString: expect.any(Function) }));
+    expect(resultado).toBe(
+      routerMock.createUrlTree.calls.mostRecent().returnValue,
+    );
   });
 
   it('redireciona para /concluir-cadastro quando conta nao foi materializada (404)', async () => {
-    contaServiceMock.consultarAtual.mockRejectedValue(
-      new ApiError(404, 'Nao encontrado'),
+    contaServiceMock.consultarAtual.and.rejectWith(
+      new ApiError('Não encontrado.', 404, null),
     );
 
     const resultado = await TestBed.runInInjectionContext(() =>
       semSalaoGuard({} as never, {} as never),
     );
 
-    expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/concluir-cadastro']);
+    expect(routerMock.createUrlTree).toHaveBeenCalledWith([
+      '/concluir-cadastro',
+    ]);
   });
 });

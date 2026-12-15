@@ -1,5 +1,9 @@
 # Pagamentos
 
+## Exibição da confirmação
+
+O vencimento do cronômetro do checkout não substitui uma confirmação recebida do backend. Cobrança confirmada com divergência mantém a orientação de contato com o salão, sem garantir o horário. No retorno bancário, a interface só afirma que o agendamento está confirmado quando a cobrança está confirmada, sem divergência, e a reserva está `agendado`. Sem esses dados, orienta consultar o salão antes de pagar novamente.
+
 ## Confirmação concorrente com nova ocupação
 
 A confirmação adquire o mesmo bloqueio transacional de salão/data civil usado na criação e remarcação, antes de bloquear a reserva e a cobrança. Dentro da transação, verifica novamente a sobreposição com outros agendamentos da profissional. Se o horário já foi ocupado, registra a cobrança confirmada com divergência, sem promover a reserva nem alocar o pagamento ao atendimento. O tratamento segue o fluxo de confirmação tardia, sem devolução automática.

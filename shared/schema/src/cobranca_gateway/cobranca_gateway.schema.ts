@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { agendamentoResponseSchema } from '../agendamento/agendamento.schema.js';
+import { ESTADO_AGENDAMENTO } from '../agendamento/agendamento.enums.js';
 import { MODALIDADE_PAGAMENTO_GATEWAY, RESULTADO_SIMULACAO_PAGAMENTO, SITUACAO_PAGAMENTO_PIX, STATUS_COBRANCA_GATEWAY } from './cobranca_gateway.enums.js';
 
 export const reservaPixResponseSchema = agendamentoResponseSchema
@@ -72,6 +73,11 @@ export const retornoPagamentoPublicoResponseSchema = z
     encontrado: z.boolean(),
     reserva_id: z.string().uuid().optional(),
     status: z.enum(STATUS_COBRANCA_GATEWAY).optional(),
+    reserva: z.object({
+      id: z.uuid(),
+      estado: z.enum(ESTADO_AGENDAMENTO),
+    }).optional(),
+    situacao: z.enum(SITUACAO_PAGAMENTO_PIX).optional(),
     procedimento: z
       .object({
         nome: z.string(),

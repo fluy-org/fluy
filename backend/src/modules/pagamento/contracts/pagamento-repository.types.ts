@@ -7,6 +7,8 @@ import type {
   InstrucaoPagamentoPixDto,
   StatusCobrancaGateway,
   ModalidadePagamentoGateway,
+  EstadoAgendamento,
+  SituacaoPagamentoPix,
 } from '@fluy/schema';
 import type {
   NotificacaoPagamento,
@@ -118,6 +120,8 @@ export interface PagamentoRepositoryPort {
     encontrado: boolean;
     reserva_id?: string;
     status?: StatusCobrancaGateway;
+    reserva?: { id: string; estado: EstadoAgendamento };
+    situacao?: SituacaoPagamentoPix;
     procedimento?: {
       nome: string;
     };

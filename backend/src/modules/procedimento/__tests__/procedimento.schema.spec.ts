@@ -4,6 +4,11 @@ import {
 } from '@fluy/schema';
 
 describe('criarProcedimentoSchema', () => {
+  it('não aplica política padrão em atualização parcial nem aceita PATCH vazio', () => {
+    expect(atualizarProcedimentoSchema.parse({ nome: 'Novo nome' })).toEqual({ nome: 'Novo nome' });
+    expect(atualizarProcedimentoSchema.safeParse({}).success).toBe(false);
+    expect(atualizarProcedimentoSchema.parse({ politica_sinal: 'opcional' })).toEqual({ politica_sinal: 'opcional' });
+  });
   const baseValido = {
     nome: 'Corte feminino',
     duracao_min: 60,

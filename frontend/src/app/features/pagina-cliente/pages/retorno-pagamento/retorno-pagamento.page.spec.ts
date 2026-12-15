@@ -71,6 +71,8 @@ describe('RetornoPagamentoPage (TDD)', () => {
       encontrado: true,
       reserva_id: 'reserva-999',
       status: 'confirmada',
+      reserva: { id: 'reserva-999', estado: 'agendado' },
+      situacao: 'normal',
       procedimento: { nome: 'Corte Degradê' },
       salao: { nome: 'Salão Bella', subdominio: 'salao-bella' },
     });
@@ -79,6 +81,7 @@ describe('RetornoPagamentoPage (TDD)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
+    fixture.detectChanges();
     expect(router.navigate).not.toHaveBeenCalled();
     const texto = fixture.nativeElement.textContent;
     expect(texto).toContain('Pagamento confirmado!');
@@ -112,6 +115,29 @@ describe('RetornoPagamentoPage (TDD)', () => {
     ]);
   });
 
+  for (const cenario of [
+    { reserva: { id: 'reserva-999', estado: 'reservado' }, situacao: 'confirmado_apos_expiracao' },
+    { reserva: { id: 'reserva-999', estado: 'cancelado' }, situacao: 'normal' },
+    {},
+  ]) {
+    it(`não garante agendamento apenas pela cobrança confirmada: ${JSON.stringify(cenario)}`, async () => {
+      queryParamMapStub = convertToParamMap({ identificadorPagamento: 'urn:efi:teste' });
+      mockCheckoutService.consultarRetorno!.and.resolveTo({
+        encontrado: true, reserva_id: 'reserva-999', status: 'confirmada',
+        salao: { nome: 'Salão', subdominio: 'salao' },
+        ...cenario,
+      });
+      fixture = TestBed.createComponent(RetornoPagamentoPage);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).not.toContain('foi confirmado com sucesso');
+      if (cenario.situacao === 'confirmado_apos_expiracao') {
+        expect(fixture.nativeElement.textContent).toContain('horário não garantido');
+      }
+    });
+  }
+
   it('deve redirecionar automaticamente para a tela de checkout quando houver exatamente um contexto salvo', async () => {
     const contextoUnico = criarContexto('reserva-123', 'salao-teste', 'Corte de Cabelo');
     mockCheckoutService.listarContextos.and.returnValue([contextoUnico]);
@@ -127,6 +153,7 @@ describe('RetornoPagamentoPage (TDD)', () => {
       'reserva-123',
     ]);
 
+    fixture.detectChanges();
     const statusEl = fixture.debugElement.query(By.css('[role="status"]'));
     expect(statusEl).toBeTruthy();
     expect(statusEl.nativeElement.textContent).toContain('Redirecionando de volta para a sua reserva...');
@@ -141,6 +168,7 @@ describe('RetornoPagamentoPage (TDD)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
+    fixture.detectChanges();
     expect(router.navigate).not.toHaveBeenCalled();
 
     const botoes = fixture.debugElement.queryAll(By.css('ion-button'));
@@ -156,6 +184,7 @@ describe('RetornoPagamentoPage (TDD)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
+    fixture.detectChanges();
     expect(router.navigate).not.toHaveBeenCalled();
 
     const alerta = fixture.debugElement.query(By.css('[role="alert"]'));

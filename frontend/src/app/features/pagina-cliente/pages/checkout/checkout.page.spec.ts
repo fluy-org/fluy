@@ -152,6 +152,20 @@ describe('Checkout: estados apresentados', () => {
       'Adicionar ao calendário',
     );
   });
+  for (const situacao of ['normal', 'confirmado_apos_expiracao'] as const) {
+    it(`preserva confirmação ${situacao} quando o cronômetro vence`, async () => {
+      const fixture = TestBed.createComponent(CheckoutPage);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.componentInstance.segundosRestantes.set(0);
+      pagamento.set({ ...pagamentoInicial, status: 'confirmada', situacao });
+      fixture.detectChanges();
+      expect(fixture.componentInstance.reservaExpirada()).toBeFalse();
+      const texto = fixture.nativeElement.textContent as string;
+      expect(texto).not.toContain('Reserva expirada');
+      expect(texto).toContain(situacao === 'normal' ? 'Agendamento confirmado!' : 'Seu horário não está garantido');
+    });
+  }
   it('voltar ao salão navega para o subdomínio atual', async () => {
     const fixture = TestBed.createComponent(CheckoutPage);
     fixture.detectChanges();

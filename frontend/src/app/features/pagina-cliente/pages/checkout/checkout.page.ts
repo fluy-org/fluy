@@ -193,6 +193,8 @@ export class CheckoutPage implements OnInit, OnDestroy {
 
   readonly segundosRestantes = signal<number | null>(null);
   readonly reservaExpirada = computed(() => {
+    const pagamento = this.pagamento();
+    if (pagamento?.status === 'confirmada') return false;
     const s = this.segundosRestantes();
     return s !== null && s <= 0;
   });
@@ -563,6 +565,10 @@ export class CheckoutPage implements OnInit, OnDestroy {
   private iniciarContagemRegressiva(expiraEmIso: string): void {
     this.pararContagemRegressiva();
     const atualizar = () => {
+      if (this.pagamento()?.status === 'confirmada') {
+        this.pararContagemRegressiva();
+        return;
+      }
       const agora = Date.now();
       const fim = new Date(expiraEmIso).getTime();
       if (!Number.isFinite(fim)) {

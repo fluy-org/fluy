@@ -1,5 +1,7 @@
 # Cliente — Criação de agendamento
 
+Consultas do calendário só atualizam a tela se ainda corresponderem ao mês, procedimento e data selecionados. Trocar a seleção ou sair da página invalida respostas pendentes, inclusive a busca pelo próximo mês com vagas.
+
 ## Atualização de 23/11/2026 (FLY-002: Sinal Opcional e Salão sem Pagamento Online)
 
 - **Salão sem recebimento online (`pagamento_online_disponivel = false`)**: se o salão não possui chave Pix ativa ou provedor desativado, procedimentos com sinal não impedem o agendamento. O agendamento é criado diretamente em `agendado` com `pagamento_no_salao = true` (sem passar por `reservado`).

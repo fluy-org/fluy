@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthService } from './auth.service';
+import { ContaService } from '@app/features/auth/services/conta.service';
 
 describe('AuthService - cadastro por convite', () => {
   let service: AuthService;
@@ -14,7 +15,10 @@ describe('AuthService - cadastro por convite', () => {
   };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [
+      provideRouter([]),
+      { provide: ContaService, useValue: { limparCache: jasmine.createSpy('limparCache') } },
+    ] });
     service = TestBed.inject(AuthService);
     create = jasmine.createSpy('create').and.resolveTo({
       emailAddress: 'Convidada@Example.com',

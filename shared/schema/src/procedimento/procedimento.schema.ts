@@ -57,6 +57,7 @@ export const criarProcedimentoSchema = dadosCriarProcedimentoSchema
 export const atualizarProcedimentoSchema = z
   .object({
     ...camposCriarProcedimento,
+    politica_sinal: z.enum(POLITICA_SINAL).optional(),
     descricao: z.string().nullable().optional(),
     info_pre_procedimento: z.string().nullable().optional(),
     periodo_manutencao_dias: z

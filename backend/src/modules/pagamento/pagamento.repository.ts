@@ -630,7 +630,9 @@ export class PagamentoRepository implements PagamentoRepositoryPort {
       .select({
         cobrancaId: cobrancaGateway.id,
         status: cobrancaGateway.status,
-        agendamentoId: cobrancaGateway.agendamento_id,
+        estadoReserva: agendamento.estado,
+        divergencia: cobrancaGateway.divergencia,
+        agendamentoId: agendamento.id,
         subdominio: salao.subdominio,
         nomeSalao: salao.nome,
         nomeProcedimento: procedimento.nome,
@@ -670,6 +672,10 @@ export class PagamentoRepository implements PagamentoRepositoryPort {
       encontrado: true,
       reserva_id: encontrada.agendamentoId ?? undefined,
       status: encontrada.status,
+      reserva: { id: encontrada.agendamentoId, estado: encontrada.estadoReserva },
+      situacao: encontrada.divergencia
+        ? ('confirmado_apos_expiracao' as const)
+        : ('normal' as const),
       procedimento: {
         nome: encontrada.nomeProcedimento,
       },

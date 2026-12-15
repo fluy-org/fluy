@@ -98,6 +98,7 @@ describe('ConfiguracaoPage', () => {
     const fixture = TestBed.createComponent(ConfiguracaoPage);
     const component = fixture.componentInstance;
 
+    fixture.detectChanges();
     await fixture.whenStable();
 
     expect(component.linkPublico()).toBe(
@@ -113,6 +114,7 @@ describe('ConfiguracaoPage', () => {
     const fixture = TestBed.createComponent(ConfiguracaoPage);
     const component = fixture.componentInstance;
 
+    fixture.detectChanges();
     await fixture.whenStable();
 
     component.formularioDadosSalao.controls.nome.setValue('Studio Ana');
@@ -121,9 +123,8 @@ describe('ConfiguracaoPage', () => {
     expect(updateSalaoAtual).toHaveBeenCalledWith(
       jasmine.objectContaining({ nome: 'Studio Ana', complemento: null }),
     );
-    expect(component.sucessoDadosSalao()).toBe(
-      'Dados do salão salvos com sucesso.',
-    );
+    expect(component.sucessoDadosSalao()).toBe('Dados do salão salvos com sucesso.');
+    expect(toastSucesso).toHaveBeenCalledWith('Dados do salão salvos');
   });
 
   it('mantem o link publico disponivel mesmo quando a consulta das regras falha', async () => {
@@ -131,6 +132,7 @@ describe('ConfiguracaoPage', () => {
     const fixture = TestBed.createComponent(ConfiguracaoPage);
     const component = fixture.componentInstance;
 
+    fixture.detectChanges();
     await fixture.whenStable();
 
     expect(component.erroCarregamento()).toBe('Falha nas regras');
@@ -150,6 +152,7 @@ describe('ConfiguracaoPage', () => {
     const fixture = TestBed.createComponent(ConfiguracaoPage);
     const component = fixture.componentInstance;
 
+    fixture.detectChanges();
     await fixture.whenStable();
 
     expect(component.resumoPixCadastrado()).toBe('E-mail co•••@salao.com');
@@ -171,6 +174,7 @@ describe('ConfiguracaoPage', () => {
     const fixture = TestBed.createComponent(ConfiguracaoPage);
     const component = fixture.componentInstance;
 
+    fixture.detectChanges();
     await fixture.whenStable();
 
     expect(component.temAlteracoesNaoSalvas()).toBeFalse();

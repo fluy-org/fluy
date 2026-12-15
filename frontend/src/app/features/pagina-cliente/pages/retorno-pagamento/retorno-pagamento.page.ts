@@ -42,7 +42,10 @@ import type { RetornoPagamentoPublicoResponseDto } from '@fluy/schema';
         </div>
       } @else if (retornoInfo(); as info) {
         <div class="ion-padding ion-text-center">
-          @if (info.status === 'confirmada') {
+          @if (info.status === 'confirmada' && info.situacao === 'confirmado_apos_expiracao') {
+            <h2><ion-text color="warning">Pagamento recebido, horário não garantido</ion-text></h2>
+            <p><ion-text>Fale com o salão para combinar remarcação ou devolução. Não há devolução automática.</ion-text></p>
+          } @else if (info.status === 'confirmada' && info.situacao === 'normal' && info.reserva?.estado === 'agendado') {
             <h2>
               <ion-text color="success">Pagamento confirmado!</ion-text>
             </h2>
@@ -51,13 +54,16 @@ import type { RetornoPagamentoPublicoResponseDto } from '@fluy/schema';
                 Seu agendamento de <strong>{{ info.procedimento?.nome }}</strong> no salão <strong>{{ info.salao?.nome }}</strong> foi confirmado com sucesso.
               </ion-text>
             </p>
+          } @else if (info.status === 'confirmada') {
+            <h2><ion-text>Pagamento recebido</ion-text></h2>
+            <p><ion-text>Consulte a situação atual do seu agendamento com o salão.</ion-text></p>
           } @else if (info.status === 'pendente') {
             <h2>
               <ion-text color="warning">Pagamento em processamento</ion-text>
             </h2>
             <p>
               <ion-text>
-                A autorização para <strong>{{ info.procedimento?.nome }}</strong> no salão <strong>{{ info.salao?.nome }}</strong> foi recebida e está sendo confirmada.
+                Ainda não recebemos a confirmação do pagamento para <strong>{{ info.procedimento?.nome }}</strong> no salão <strong>{{ info.salao?.nome }}</strong>.
               </ion-text>
             </p>
           } @else {
@@ -66,7 +72,7 @@ import type { RetornoPagamentoPublicoResponseDto } from '@fluy/schema';
             </h2>
             <p>
               <ion-text>
-                A reserva de <strong>{{ info.procedimento?.nome }}</strong> não foi confirmada dentro do prazo.
+                Não foi possível confirmar o pagamento por esta consulta. Confira o estado da reserva com o salão.
               </ion-text>
             </p>
           }
@@ -108,7 +114,7 @@ import type { RetornoPagamentoPublicoResponseDto } from '@fluy/schema';
             </p>
             <p>
               <ion-text color="medium">
-                Não encontramos uma reserva neste navegador. Se você autorizou o pagamento no aplicativo do seu banco, o salão já recebeu a confirmação. Reabra a conversa no WhatsApp para ver os detalhes do seu agendamento.
+                Não encontramos uma reserva neste navegador. Se você autorizou o pagamento no aplicativo do seu banco, fale com o salão para confirmar o recebimento antes de pagar novamente.
               </ion-text>
             </p>
           </div>
