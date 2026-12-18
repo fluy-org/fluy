@@ -27,6 +27,15 @@ import {
 } from '@ionic/angular/standalone';
 import { ESTILO_ESTADO_AGENDAMENTO } from '@app/shared/utils/estado-agendamento';
 import { formatarDuracao, formatarValor } from '@app/shared/utils/formatacao';
+import { addIcons } from 'ionicons';
+import {
+  alertCircleOutline,
+  arrowBackOutline,
+  calendarClearOutline,
+  calendarOutline,
+  sparklesOutline,
+  timeOutline,
+} from 'ionicons/icons';
 import { HoraSalaoPipe } from '@app/shared/pipes/hora-salao.pipe';
 import type { ReferenciaAgendamentoVisual } from '@app/features/pagina-cliente/contracts';
 import {
@@ -76,6 +85,7 @@ export class MeusAgendamentosComponent implements OnDestroy {
   readonly desistirCancelamento = output<void>();
   readonly confirmarCancelamento = output<void>();
   readonly pagarReserva = output<string>();
+  readonly escolherNovoHorario = output<void>();
   readonly tentarNovamente = output<void>();
   readonly salvarReferencias = output<File[]>();
 
@@ -86,6 +96,15 @@ export class MeusAgendamentosComponent implements OnDestroy {
   readonly limiteReferencias = LIMITE_REFERENCIAS_POR_AGENDAMENTO;
 
   constructor() {
+    addIcons({
+      alertCircleOutline,
+      arrowBackOutline,
+      calendarClearOutline,
+      calendarOutline,
+      sparklesOutline,
+      timeOutline,
+    });
+
     effect(() => {
       this.detalhe();
       untracked(() => this.limparNovasReferencias());

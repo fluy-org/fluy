@@ -60,6 +60,7 @@ export class ClienteFichaPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
+  private primeiraEntrada = true;
 
   readonly ficha = this.clientesService.ficha;
   readonly agendamentos = this.clientesService.agendamentos;
@@ -100,6 +101,17 @@ export class ClienteFichaPage implements OnInit {
   });
 
   ngOnInit(): void {
+    void this.carregar();
+  }
+
+  // A tela fica viva na pilha e a ficha é compartilhada: ao voltar, o histórico
+  // pode ter mudado ou a ficha em memória pode ser a de outra cliente.
+  ionViewWillEnter(): void {
+    if (this.primeiraEntrada) {
+      this.primeiraEntrada = false;
+      return;
+    }
+
     void this.carregar();
   }
 

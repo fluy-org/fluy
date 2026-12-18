@@ -171,7 +171,9 @@ export class AgendaPage implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.carregadoNaCriacao = true;
-    const dataInicial = this.route.snapshot.queryParamMap.get('data');
+    const dataInicial =
+      this.agendaService.consumirDiaSolicitado() ??
+      this.route.snapshot.queryParamMap.get('data');
     void this.carregar(dataInicial ?? undefined);
     void this.primeirosPassosService
       .carregar()
@@ -223,8 +225,11 @@ export class AgendaPage implements OnInit, OnDestroy {
       return;
     }
 
-    const dataParam = this.route.snapshot.queryParamMap.get('data');
-    const dataAlvo = dataParam ?? this.agendaDoDia()?.data;
+    const dataAlvo =
+      this.agendaService.consumirDiaSolicitado() ??
+      this.agendaDoDia()?.data ??
+      this.route.snapshot.queryParamMap.get('data') ??
+      undefined;
     const silencioso = Boolean(this.agendaDoDia());
     void this.carregar(dataAlvo, silencioso);
   }

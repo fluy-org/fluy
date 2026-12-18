@@ -118,10 +118,12 @@ describe('SalaoAtualizacaoService', () => {
     const repository = criarRepositoryMock();
     repository.buscarPorId.mockResolvedValue(SALAO_BASE);
     repository.subdominioEmUsoPorOutro.mockResolvedValue(false);
-    repository.atualizar.mockRejectedValue({
-      code: '23505',
-      constraint: 'salao_subdominio_unique',
-    });
+    // Formato real: o Drizzle envolve o erro do driver.
+    repository.atualizar.mockRejectedValue(
+      new Error('Failed query', {
+        cause: { code: '23505', constraint: 'salao_subdominio_unique' },
+      }),
+    );
 
     const service = new SalaoAtualizacaoService(
       repository as unknown as SalaoRepository,

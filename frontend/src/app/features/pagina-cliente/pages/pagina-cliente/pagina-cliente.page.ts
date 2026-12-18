@@ -48,6 +48,15 @@ import { gerarUrlMapaSalao } from '@app/shared/utils/salao-utils';
 import { ApiError } from '@app/core/errors/api-error';
 import { CentralAvisosComponent } from '@app/features/avisos/components/central-avisos/central-avisos.component';
 import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
+import { addIcons } from 'ionicons';
+import {
+  alertCircleOutline,
+  arrowBackOutline,
+  calendarOutline,
+  checkmarkCircleOutline,
+  locationOutline,
+  logoWhatsapp,
+} from 'ionicons/icons';
 import { CalendarioAgendamentoService } from '@app/features/avisos/services/calendario-agendamento.service';
 import {
   adicionarMesesNoMes,
@@ -194,8 +203,23 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     consentimento_privacidade: new FormControl(false, { nonNullable: true }),
   });
 
+  constructor() {
+    addIcons({
+      alertCircleOutline,
+      arrowBackOutline,
+      calendarOutline,
+      checkmarkCircleOutline,
+      locationOutline,
+      logoWhatsapp,
+    });
+  }
+
   ngOnInit(): void {
     void this.carregarSalao();
+  }
+
+  ionViewWillEnter(): void {
+    if (this.estado() === 'pronto') this.atenderPedidoDeMeusAgendamentos();
   }
 
   ngOnDestroy(): void {
@@ -250,6 +274,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   async agendarComoOutraPessoa(): Promise<void> {
     const subdominio = this.obterSubdominio();
     await this.paginaClienteService.revogarSessao(subdominio);
+    this.checkout.removerContextosDoSalao(subdominio);
     this.credencialCliente.set(null);
     this.paginaClienteService.limparAgendamentos();
     this.cliente.set(null);
@@ -260,6 +285,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   async sair(): Promise<void> {
     const subdominio = this.obterSubdominio();
     await this.paginaClienteService.revogarSessao(subdominio);
+    this.checkout.removerContextosDoSalao(subdominio);
     this.credencialCliente.set(null);
     this.paginaClienteService.limparAgendamentos();
     this.cliente.set(null);
@@ -344,6 +370,11 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     } finally {
       this.carregandoDetalheAgendamento.set(false);
     }
+  }
+
+  async escolherNovoHorario(): Promise<void> {
+    this.fecharMeusAgendamentos();
+    await this.abrirCatalogo();
   }
 
   fecharDetalheAgendamento(): void {
@@ -699,6 +730,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
             await this.checkout.reservar({
               subdominio: subdominio,
               nomeProcedimento: procedimento.nome,
+              clienteWhatsapp: this.cliente()?.whatsapp,
               dados,
             })
           ).reserva
@@ -748,7 +780,10 @@ export class PaginaClientePage implements OnInit, OnDestroy {
         error instanceof ApiError ? this.obterMensagemApi(error) : '';
 
       if (error instanceof ApiError && error.status === 409) {
-        if (mensagemApi.includes('já possui este procedimento')) {
+        if (
+          mensagemApi.includes('já possui este procedimento') ||
+          mensagemApi.includes('já tem uma reserva')
+        ) {
           this.erroAgendamento.set(mensagemApi);
           return;
         }
@@ -850,6 +885,12 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     }
   }
 
+  private atenderPedidoDeMeusAgendamentos(): void {
+    if (this.paginaClienteService.consumirPedidoDeMeusAgendamentos()) {
+      void this.abrirMeusAgendamentos();
+    }
+  }
+
   private async carregarSalao(): Promise<void> {
     const subdominio = this.route.snapshot.paramMap.get('subdominio');
 
@@ -878,6 +919,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
 
       this.exibirFormulario.set(!this.cliente());
       this.estado.set('pronto');
+      this.atenderPedidoDeMeusAgendamentos();
     } catch {
       this.credencialCliente.set(null);
       this.estado.set('erro');

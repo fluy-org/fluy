@@ -15,8 +15,11 @@
 .resumo__data {
   margin: 0;
   font-size: var(--fluy-font-size-small);
-  text-transform: capitalize;
   color: var(--fluy-color-muted);
+}
+
+.resumo__data::first-letter {
+  text-transform: uppercase;
 }
 
 .resumo__linha-hora {

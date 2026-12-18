@@ -105,7 +105,9 @@ describe('SalaoService', () => {
     buscarSalaoDoDono
       .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce(salao);
-    criar.mockRejectedValue({ code: '23505' });
+    criar.mockRejectedValue(
+      new Error('Failed query', { cause: { code: '23505' } }),
+    );
 
     expect(await service.criarOuObter({ identity, dados })).toEqual({
       salao,
@@ -117,7 +119,9 @@ describe('SalaoService', () => {
 
   it('informa conflito e sugere subdominios disponiveis', async () => {
     buscarSalaoDoDono.mockResolvedValue(undefined);
-    criar.mockRejectedValue({ code: '23505' });
+    criar.mockRejectedValue(
+      new Error('Failed query', { cause: { code: '23505' } }),
+    );
     buscarPorSubdominio.mockImplementation(
       async (subdominio: string) => subdominio === dados.subdominio,
     );

@@ -47,12 +47,14 @@ import {
   extrairDataCivil,
   formatarDataHoraCurta,
 } from '@app/shared/utils/data-civil';
+import { AgendaService } from '@app/features/salao/agenda/services/agenda.service';
 import { AgendamentosService } from '@app/features/salao/agendamentos/services/agendamentos.service';
 import { FILTROS_PADRAO_LISTA_CLIENTES } from '@app/features/salao/clientes/clientes-data';
 import { FormularioClienteComponent } from '@app/features/salao/clientes/components/formulario-cliente/formulario-cliente.component';
 import { ClientesService } from '@app/features/salao/clientes/services/clientes.service';
 import { ProcedimentosService } from '@app/features/salao/procedimentos/services/procedimentos.service';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
+import { formatarDuracao } from '@app/shared/utils/formatacao';
 import { zodValidator } from '@app/shared/utils/zod-validator';
 
 @Component({
@@ -83,6 +85,7 @@ import { zodValidator } from '@app/shared/utils/zod-validator';
 })
 export class AgendamentoManualPage implements OnInit {
   private readonly agendamentosService = inject(AgendamentosService);
+  private readonly agendaService = inject(AgendaService);
   private readonly clientesService = inject(ClientesService);
   private readonly procedimentosService = inject(ProcedimentosService);
   private readonly alertController = inject(AlertController);
@@ -120,6 +123,7 @@ export class AgendamentoManualPage implements OnInit {
   readonly salvandoCliente = signal(false);
   readonly erroFormularioCliente = signal<string | null>(null);
   readonly etapaAberta = signal<1 | 2 | 3>(1);
+  readonly formatarDuracao = formatarDuracao;
   readonly formatarWhatsapp = formatarWhatsappInternacional;
   private requisicaoDiasId = 0;
   private requisicaoHorariosId = 0;
@@ -585,6 +589,7 @@ export class AgendamentoManualPage implements OnInit {
       if (clienteId) {
         void this.router.navigate(['/painel/clientes', clienteId]);
       } else {
+        this.agendaService.solicitarDia(dados.data);
         void this.router.navigate(['/painel/agenda'], {
           queryParams: { data: dados.data },
         });

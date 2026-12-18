@@ -1,5 +1,6 @@
 import { Injector, NgZone, runInInjectionContext, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ApiError } from '@app/core/errors/api-error';
 import { CheckoutPage } from './checkout.page';
 import { CheckoutService } from '@app/features/pagina-cliente/services/checkout.service';
 import { PaginaClienteService } from '@app/features/pagina-cliente/services/pagina-cliente.service';
@@ -21,6 +22,7 @@ describe('Checkout: isolamento da orquestração da página', () => {
     iniciar: jasmine.Spy;
     acompanhar: jasmine.Spy;
     registrarReferenciasPendentes: jasmine.Spy;
+    removerContexto: jasmine.Spy;
   };
   let pagina: jasmine.SpyObj<PaginaClienteService>;
   let page: CheckoutPage;
@@ -40,11 +42,13 @@ describe('Checkout: isolamento da orquestração da página', () => {
       iniciar: jasmine.createSpy(),
       acompanhar: jasmine.createSpy(),
       registrarReferenciasPendentes: jasmine.createSpy(),
+      removerContexto: jasmine.createSpy(),
     };
     pagina = jasmine.createSpyObj('PaginaClienteService', [
       'obterCredencial',
       'getEntidade',
       'enviarReferencia',
+      'cancelarAgendamento',
     ]);
     pagina.getEntidade.and.resolveTo({ nome: 'Novo salão' } as never);
     page = runInInjectionContext(
@@ -100,6 +104,31 @@ describe('Checkout: isolamento da orquestração da página', () => {
 
     expect(checkout.iniciar).not.toHaveBeenCalled();
     expect(page.erro()).toBe('Informe um CPF válido.');
+  });
+
+  it('mantém a reserva na tela quando a desistência falha', async () => {
+    pagina.obterCredencial.and.returnValue('credencial');
+    pagina.cancelarAgendamento.and.rejectWith(
+      new ApiError('Sem conexão', 0, null),
+    );
+
+    await page.descartarReserva();
+
+    expect(checkout.removerContexto).not.toHaveBeenCalled();
+    expect(page.erro()).toContain('Sua reserva continua ativa');
+    expect(page.enviando()).toBeFalse();
+  });
+
+  it('conclui a desistência quando a reserva já estava encerrada', async () => {
+    pagina.obterCredencial.and.returnValue('credencial');
+    pagina.cancelarAgendamento.and.rejectWith(
+      new ApiError('Encerrada', 409, null),
+    );
+
+    await page.descartarReserva();
+
+    expect(checkout.removerContexto).toHaveBeenCalled();
+    expect(page.erro()).toBeNull();
   });
 
   it('filtra bancos corretamente e destaca mais usados', () => {

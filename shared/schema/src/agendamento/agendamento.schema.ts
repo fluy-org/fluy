@@ -88,7 +88,9 @@ export const criarAgendamentoPublicoSchema = criarAgendamentoSchema
 
 export const listarAgendamentosPublicosQuerySchema = z
   .object({
-    credencial: z.uuid('Informe uma credencial de dispositivo válida.'),
+    credencial: z
+      .uuid('Informe uma credencial de dispositivo válida.')
+      .optional(),
     cursor: z.string().optional(),
   })
   .strict()
@@ -96,15 +98,19 @@ export const listarAgendamentosPublicosQuerySchema = z
 
 export const consultarAgendamentoPublicoQuerySchema = z
   .object({
-    credencial: z.uuid('Informe uma credencial de dispositivo válida.'),
+    credencial: z
+      .uuid('Informe uma credencial de dispositivo válida.')
+      .optional(),
   })
   .strict()
   .meta({ id: 'ConsultarAgendamentoPublicoQuery' });
 
-export const cancelarAgendamentoPublicoSchema =
-  consultarAgendamentoPublicoQuerySchema.meta({
-    id: 'CancelarAgendamentoPublico',
-  });
+export const cancelarAgendamentoPublicoSchema = z
+  .object({
+    credencial: z.uuid('Informe uma credencial de dispositivo válida.'),
+  })
+  .strict()
+  .meta({ id: 'CancelarAgendamentoPublico' });
 
 export const concluirAgendamentoSchema = z
   .object({

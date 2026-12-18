@@ -16,6 +16,8 @@ import {
 } from '@/modules/pagamento/pagamento.controller';
 import { IS_PUBLIC_KEY } from '@/modules/auth/decorators/public.decorator';
 
+const CREDENCIAL = 'd2e01b24-224b-4d4b-9fc7-a7da9733aa88';
+
 describe('Rotas de pagamento', () => {
   it('expõe somente a consulta de retorno sem autenticação de proprietário', () => {
     expect(Reflect.getMetadata(IS_PUBLIC_KEY, PagamentoRetornoPublicoController.prototype.consultarRetorno)).toBe(true);
@@ -36,35 +38,35 @@ describe('Rotas de pagamento', () => {
   it('repassa a reserva com o salão do contexto e o corpo validado', async () => {
     publicoService.reservar.mockResolvedValue({ id: 'reserva-a' });
     await expect(
-      publico.reservar(tenant, { credencial: 'credencial-a' } as never),
+      publico.reservar(tenant, { credencial: CREDENCIAL } as never),
     ).resolves.toEqual({ id: 'reserva-a' });
     expect(publicoService.reservar).toHaveBeenCalledWith({
       salaoId: 'salao-a',
-      dados: { credencial: 'credencial-a' },
+      dados: { credencial: CREDENCIAL },
     });
   });
 
   it('repassa o agendamento e o contexto do salão à cobrança', async () => {
     publicoService.iniciar.mockResolvedValue({ id: 'cobranca-a' });
     await publico.iniciar(tenant, 'reserva-a', {
-      credencial: 'credencial-a',
+      credencial: CREDENCIAL,
       modalidade: 'sinal',
     });
     expect(publicoService.iniciar).toHaveBeenCalledWith({
       salaoId: 'salao-a',
       agendamentoId: 'reserva-a',
-      dados: { credencial: 'credencial-a', modalidade: 'sinal' },
+      dados: { credencial: CREDENCIAL, modalidade: 'sinal' },
     });
   });
 
   it('repassa a consulta com a credencial da cliente', async () => {
     await publico.consultar(tenant, 'reserva-a', {
-      credencial: 'credencial-a',
+      credencial: CREDENCIAL,
     });
     expect(publicoService.consultar).toHaveBeenCalledWith({
       salaoId: 'salao-a',
       agendamentoId: 'reserva-a',
-      credencial: 'credencial-a',
+      credencial: CREDENCIAL,
     });
   });
 

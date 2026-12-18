@@ -82,6 +82,7 @@
                   </ion-text>
                 </div>
 
+                @if (pagamento()?.status !== 'confirmada') {
                 <div class="tag-prazo">
                   <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
                   <span>
@@ -94,6 +95,7 @@
                     }
                   </span>
                 </div>
+                }
               </div>
             }
 
@@ -140,7 +142,7 @@
                 <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
                 <div class="alerta-conteudo">
                   <strong>Reserva expirada</strong>
-                  <p>O prazo desta reserva venceu e o horário foi liberado para outros clientes.</p>
+                  <p>O prazo desta reserva venceu e o horário foi liberado para outras clientes.</p>
                 </div>
               </div>
               <ion-button expand="block" fill="outline" class="botao-primario" (click)="escolherNovoHorario()">
@@ -215,7 +217,10 @@
                       <ion-text class="nota-confirmacao">{{ procedimentoAtual.info_pre_procedimento }}</ion-text>
                     }
                   }
-                  <ion-button class="botao-primario" (click)="baixarCalendario()">
+                  <ion-button class="botao-primario" (click)="verMeusAgendamentos()">
+                    Ver meus agendamentos
+                  </ion-button>
+                  <ion-button fill="outline" class="botao-secundario" (click)="baixarCalendario()">
                     <ion-icon name="calendar-outline" slot="start" aria-hidden="true"></ion-icon>
                     Adicionar ao calendário
                   </ion-button>
@@ -230,7 +235,7 @@
                   </div>
                 </div>
                 <div class="acoes-container">
-                  <ion-button fill="outline" class="botao-secundario" [disabled]="enviando()" (click)="carregar()">
+                  <ion-button fill="outline" class="botao-secundario" [disabled]="enviando()" (click)="tentarNovamente()">
                     <ion-icon name="refresh-outline" slot="start" aria-hidden="true"></ion-icon>
                     Tentar novamente
                   </ion-button>

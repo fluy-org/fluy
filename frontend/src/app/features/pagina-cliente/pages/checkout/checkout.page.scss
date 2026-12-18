@@ -297,6 +297,12 @@ ion-card-content {
 @media (max-width: 480px) {
   .indicadores-resumo {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fluy-space-2);
+
+    .indicador-item .rotulo {
+      font-size: 0.6875rem;
+      letter-spacing: 0;
+    }
 
     .indicador-item:nth-child(3) {
       grid-column: 1 / -1;

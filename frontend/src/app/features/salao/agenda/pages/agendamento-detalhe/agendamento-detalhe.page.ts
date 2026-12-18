@@ -104,6 +104,7 @@ export class AgendamentoDetalhePage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
+  private primeiraEntrada = true;
 
   readonly agendamento = this.agendaService.agendamento;
   readonly conteudo = viewChild(IonContent);
@@ -192,6 +193,20 @@ export class AgendamentoDetalhePage implements OnInit {
 
   ngOnInit(): void {
     void this.carregar();
+  }
+
+  // O agendamento em memória é compartilhado: ao voltar pela pilha, ele pode ser
+  // outro, aberto depois deste.
+  ionViewWillEnter(): void {
+    if (this.primeiraEntrada) {
+      this.primeiraEntrada = false;
+      return;
+    }
+
+    const id = this.route.snapshot.paramMap.get('id');
+    if (this.agendamento()?.id !== id) {
+      void this.carregar();
+    }
   }
 
   trocarAba(valor: string | number | undefined): void {
@@ -395,10 +410,12 @@ export class AgendamentoDetalhePage implements OnInit {
           mensagem: `Remarcado para ${dataHora}`,
           acao: {
             texto: 'Ver na agenda',
-            aoClicar: () =>
-              this.router.navigate(['/painel/agenda'], {
+            aoClicar: () => {
+              this.agendaService.solicitarDia(dataAgenda);
+              return this.router.navigate(['/painel/agenda'], {
                 queryParams: { data: dataAgenda },
-              }),
+              });
+            },
           },
         };
       },

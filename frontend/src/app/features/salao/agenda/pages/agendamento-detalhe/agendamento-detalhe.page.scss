@@ -27,6 +27,10 @@
   gap: var(--fluy-space-4);
 }
 
+.aba-conteudo[hidden] {
+  display: none;
+}
+
 .rodape-acoes ion-toolbar {
   --padding-start: var(--fluy-space-3);
   --padding-end: var(--fluy-space-3);
@@ -43,4 +47,7 @@
 
 .rodape-acoes__principal {
   flex: 1;
+  // O Ionic pinta botões sólidos dentro de toolbar com as cores da toolbar.
+  --ion-toolbar-color: var(--background);
+  --ion-toolbar-background: var(--color);
 }

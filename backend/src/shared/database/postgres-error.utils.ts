@@ -8,10 +8,17 @@ export function ehViolacaoUnicidade(
     return false;
   }
 
-  const erro = error as { code?: unknown; constraint?: unknown };
+  const erro = error as {
+    code?: unknown;
+    constraint?: unknown;
+    cause?: unknown;
+  };
 
   if (erro.code !== CODIGO_VIOLACAO_UNICIDADE) {
-    return false;
+    // O Drizzle envolve o erro do driver e preserva o original em `cause`.
+    return erro.cause !== error
+      ? ehViolacaoUnicidade(erro.cause, constraintEsperada)
+      : false;
   }
 
   if (!constraintEsperada) {

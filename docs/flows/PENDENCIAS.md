@@ -1,5 +1,13 @@
 # Pendências e decisões adiadas
 
+## Atualização de 18/12/2026 (revisão final da versão de demonstração)
+
+- **Link mágico ainda não implementado** (decidido nos itens 5 e 7). Efeitos conhecidos na demonstração:
+  - A cliente já cadastrada que troca de aparelho, limpa o navegador ou toca em "Sair" volta a se identificar, mas não recupera o histórico nem os avisos anteriores.
+  - Retomar ou pagar uma reserva só funciona no aparelho em que ela foi feita.
+- **Credencial da cliente nas consultas públicas:** trafega no cabeçalho `x-cliente-credencial`, para não ficar registrada em URLs. A query continua aceita como alternativa.
+- **Sair ou agendar como outra pessoa** remove do aparelho os atalhos "Retomar pagamento" daquele salão, porque a nova identificação não tem acesso à reserva anterior. A reserva segue valendo até o prazo e depois expira sozinha.
+
 ## Atualização de 23/11/2026 (FLY-002: Sinal Opcional e Agendamento sem Pagamento Online)
 
 - **Política de sinal por procedimento**: cada procedimento define `politica_sinal` (`obrigatorio` ou `opcional`, padrão `obrigatorio`).

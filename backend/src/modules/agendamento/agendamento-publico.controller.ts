@@ -40,6 +40,7 @@ import {
   toHorariosLivresResponse,
   toListaAgendamentosPublicosResponse,
 } from '@/modules/agendamento/agendamento.mapper';
+import { exigirCredencialCliente } from '@/shared/credencial-cliente/credencial-cliente.utils';
 import type { TenantContext } from '@/shared/tenant-context/contracts';
 import { TenantFromPath } from '@/shared/tenant-context/decorators/tenant-from-path.decorator';
 
@@ -60,7 +61,10 @@ export class AgendamentoPublicoController {
     @Query() dados: ListarAgendamentosPublicosQueryDto,
     @Headers('x-cliente-credencial') headerCredencial?: string,
   ) {
-    const credencial = headerCredencial || dados.credencial;
+    const credencial = exigirCredencialCliente({
+      cabecalho: headerCredencial,
+      query: dados.credencial,
+    });
     return toListaAgendamentosPublicosResponse(
       await this.agendamentoPublicoService.listar({
         salaoId: tenant.salaoId,
@@ -127,7 +131,10 @@ export class AgendamentoPublicoController {
     @Query() dados: ConsultarAgendamentoPublicoQueryDto,
     @Headers('x-cliente-credencial') headerCredencial?: string,
   ) {
-    const credencial = headerCredencial || dados.credencial;
+    const credencial = exigirCredencialCliente({
+      cabecalho: headerCredencial,
+      query: dados.credencial,
+    });
     return toAgendamentoPublicoDetalheResponse(
       await this.agendamentoPublicoService.buscarDetalhe({
         id,
@@ -154,7 +161,10 @@ export class AgendamentoPublicoController {
     @Query() dados: ConsultarAgendamentoPublicoQueryDto,
     @Headers('x-cliente-credencial') headerCredencial?: string,
   ) {
-    const credencial = headerCredencial || dados.credencial;
+    const credencial = exigirCredencialCliente({
+      cabecalho: headerCredencial,
+      query: dados.credencial,
+    });
     const calendario = await this.agendamentoPublicoService.gerarCalendario({
       id,
       salaoId: tenant.salaoId,

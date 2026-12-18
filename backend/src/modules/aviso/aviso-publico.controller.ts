@@ -26,6 +26,7 @@ import {
   toListaAvisosResponse,
 } from '@/modules/aviso/aviso.mapper';
 import { AvisoService } from '@/modules/aviso/aviso.service';
+import { exigirCredencialCliente } from '@/shared/credencial-cliente/credencial-cliente.utils';
 import type { TenantContext } from '@/shared/tenant-context/contracts';
 import { TenantFromPath } from '@/shared/tenant-context/decorators/tenant-from-path.decorator';
 
@@ -44,7 +45,10 @@ export class AvisoPublicoController {
     @Query() query: ListarAvisosPublicosQueryDto,
     @Headers('x-cliente-credencial') headerCredencial?: string,
   ) {
-    const credencial = headerCredencial || query.credencial;
+    const credencial = exigirCredencialCliente({
+      cabecalho: headerCredencial,
+      query: query.credencial,
+    });
     return toListaAvisosResponse(
       await this.avisoService.listarPublicamente({
         salaoId: tenant.salaoId,

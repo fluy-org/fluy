@@ -170,7 +170,8 @@ export class DetalheAgendamentoComponent {
           : desfecho?.cancelado_por === 'salao'
             ? 'Cancelado pelo salão'
             : 'Cancelado';
-      const comMotivo = desfecho?.motivo
+      // No cancelamento pela cliente o motivo é automático e só repetiria o autor.
+      const comMotivo = desfecho?.motivo && desfecho.cancelado_por !== 'cliente'
         ? `${autor}: ${desfecho.motivo}`
         : autor;
 

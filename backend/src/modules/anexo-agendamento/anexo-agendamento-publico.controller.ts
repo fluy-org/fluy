@@ -32,6 +32,7 @@ import {
 } from '@/modules/anexo-agendamento/anexo-agendamento.mapper';
 import { ConsultarAgendamentoPublicoQueryDto } from '@/modules/agendamento/contracts';
 import { TAMANHO_MAXIMO_ANEXO_BYTES } from '@/modules/arquivo/arquivo-data';
+import { exigirCredencialCliente } from '@/shared/credencial-cliente/credencial-cliente.utils';
 import type { TenantContext } from '@/shared/tenant-context/contracts';
 import { TenantFromPath } from '@/shared/tenant-context/decorators/tenant-from-path.decorator';
 
@@ -50,7 +51,10 @@ export class AnexoAgendamentoPublicoController {
     @TenantFromPath() tenant: TenantContext,
     @Headers('x-cliente-credencial') headerCredencial?: string,
   ) {
-    const credencial = headerCredencial || dados.credencial;
+    const credencial = exigirCredencialCliente({
+      cabecalho: headerCredencial,
+      query: dados.credencial,
+    });
     const escopo = await this.anexoService.resolverEscopoDaCliente({
       agendamentoId,
       credencial,
@@ -82,7 +86,10 @@ export class AnexoAgendamentoPublicoController {
     @UploadedFile() arquivo: Express.Multer.File | undefined,
     @Headers('x-cliente-credencial') headerCredencial?: string,
   ) {
-    const credencial = headerCredencial || dados.credencial;
+    const credencial = exigirCredencialCliente({
+      cabecalho: headerCredencial,
+      query: dados.credencial,
+    });
     const escopo = await this.anexoService.resolverEscopoDaCliente({
       agendamentoId,
       credencial,
@@ -118,7 +125,10 @@ export class AnexoAgendamentoPublicoController {
     @TenantFromPath() tenant: TenantContext,
     @Headers('x-cliente-credencial') headerCredencial?: string,
   ) {
-    const credencial = headerCredencial || dados.credencial;
+    const credencial = exigirCredencialCliente({
+      cabecalho: headerCredencial,
+      query: dados.credencial,
+    });
     const escopo = await this.anexoService.resolverEscopoDaCliente({
       agendamentoId,
       credencial,

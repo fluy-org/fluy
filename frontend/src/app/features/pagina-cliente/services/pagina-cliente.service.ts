@@ -29,12 +29,25 @@ export class PaginaClienteService {
   private readonly _fusoHorarioAgendamentos = signal<string | null>(null);
   private readonly _proximoCursorAgendamentos = signal<string | null>(null);
 
+  private meusAgendamentosSolicitado = false;
+
   readonly salao = this._salao.asReadonly();
   readonly procedimentos = this._procedimentos.asReadonly();
   readonly agendamentos = this._agendamentos.asReadonly();
   readonly fusoHorarioAgendamentos = this._fusoHorarioAgendamentos.asReadonly();
   readonly proximoCursorAgendamentos =
     this._proximoCursorAgendamentos.asReadonly();
+
+  /** Pede à página do salão, que pode estar viva na pilha, que abra a lista da cliente. */
+  solicitarMeusAgendamentos(): void {
+    this.meusAgendamentosSolicitado = true;
+  }
+
+  consumirPedidoDeMeusAgendamentos(): boolean {
+    const solicitado = this.meusAgendamentosSolicitado;
+    this.meusAgendamentosSolicitado = false;
+    return solicitado;
+  }
 
   async getEntidade(subdominio: string): Promise<SalaoPublicoResponseDto> {
     const salao = await firstValueFrom(

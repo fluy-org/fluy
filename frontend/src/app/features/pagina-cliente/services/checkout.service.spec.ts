@@ -376,6 +376,37 @@ describe('Checkout: reserva', () => {
         ?.referenciasPendentes,
     ).toBeTrue();
   });
+  it('libera nova tentativa depois de um pagamento recusado', async () => {
+    await reservar();
+    http.post.and.returnValue(of({ ...pagamento, status: 'falhou' as const }));
+    await service.iniciar({ modalidade: 'total', pagador });
+    expect(service.pagamento()?.status).toBe('falhou');
+
+    service.descartarTentativaRecusada();
+
+    expect(service.pagamento()).toBeNull();
+    expect(service.contexto()?.reserva.id).toBe(reserva.id);
+  });
+  it('não descarta um pagamento pendente', async () => {
+    await reservar();
+    http.post.and.returnValue(of(pagamento));
+    await service.iniciar({ modalidade: 'total', pagador });
+    service.descartarTentativaRecusada();
+    expect(service.pagamento()?.status).toBe('pendente');
+  });
+  it('remove somente as reservas do salão informado', async () => {
+    await reservar();
+    http.post.and.returnValue(
+      of({ ...reserva, id: '08080808-0808-4080-8080-080808080808' }),
+    );
+    await service.reservar({ ...entrada, subdominio: 'salao-b' });
+
+    service.removerContextosDoSalao('salao-a');
+
+    expect(service.listarContextos().map((item) => item.subdominio)).toEqual([
+      'salao-b',
+    ]);
+  });
   it('limpa o contexto visível sem perder as reservas que podem ser retomadas', async () => {
     await reservar();
     http.post.and.returnValue(of(pagamento));

@@ -32,7 +32,7 @@ export class AgendamentoPublicoService {
     dados,
   }: {
     salaoId: string;
-    dados: ListarAgendamentosPublicosQueryDto;
+    dados: ListarAgendamentosPublicosQueryDto & { credencial: string };
   }) {
     const sessaoPublica = await this.resolverSessao({
       salaoId,
@@ -57,7 +57,7 @@ export class AgendamentoPublicoService {
   }: {
     id: string;
     salaoId: string;
-    dados: ConsultarAgendamentoPublicoQueryDto;
+    dados: ConsultarAgendamentoPublicoQueryDto & { credencial: string };
   }) {
     const sessaoPublica = await this.resolverSessao({
       salaoId,
@@ -90,7 +90,7 @@ export class AgendamentoPublicoService {
   }: {
     id: string;
     salaoId: string;
-    dados: ConsultarAgendamentoPublicoQueryDto;
+    dados: ConsultarAgendamentoPublicoQueryDto & { credencial: string };
   }) {
     const agendamento = await this.buscarDetalhe({ id, salaoId, dados });
 

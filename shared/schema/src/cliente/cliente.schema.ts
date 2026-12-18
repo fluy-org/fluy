@@ -19,8 +19,8 @@ export const whatsappClienteSchema = whatsappInternacionalSchema;
 const nomeClienteSchema = z
   .string()
   .trim()
-  .min(1, "Informe o nome do cliente.")
-  .max(200, "O nome do cliente deve ter no máximo 200 caracteres.");
+  .min(1, "Informe o nome da cliente.")
+  .max(200, "O nome da cliente deve ter no máximo 200 caracteres.");
 
 export const criarClienteSchema = z
   .object({
@@ -37,7 +37,7 @@ export const atualizarClienteSchema = z
     observacoes: z.string().nullable().optional(),
   })
   .refine((dados) => Object.keys(dados).length > 0, {
-    message: "Informe ao menos um campo para atualizar o cliente.",
+    message: "Informe ao menos um campo para atualizar a cliente.",
   })
   .meta({ id: "AtualizarCliente" });
 

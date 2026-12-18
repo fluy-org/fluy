@@ -529,6 +529,11 @@ export class CheckoutPage implements OnInit, OnDestroy {
     }
   }
 
+  tentarNovamente(): void {
+    this.erro.set(null);
+    this.checkout.descartarTentativaRecusada();
+  }
+
   async atualizar(): Promise<void> {
     if (this.enviando()) return;
     const versao = this.versaoTela;
@@ -541,6 +546,11 @@ export class CheckoutPage implements OnInit, OnDestroy {
     } finally {
       if (versao === this.versaoTela) this.enviando.set(false);
     }
+  }
+
+  async verMeusAgendamentos(): Promise<void> {
+    this.pagina.solicitarMeusAgendamentos();
+    await this.router.navigate(['/s', this.subdominio()]);
   }
 
   async baixarCalendario(): Promise<void> {
@@ -606,18 +616,27 @@ export class CheckoutPage implements OnInit, OnDestroy {
     const subdominio = this.subdominio();
     const id = this.id();
     const credencial = this.pagina.obterCredencial(subdominio);
+    this.erro.set(null);
     this.enviando.set(true);
     try {
       if (credencial && id) {
         await this.pagina.cancelarAgendamento(subdominio, id, credencial);
       }
-    } catch {
-      // Ignora erro se a reserva já tiver sido encerrada ou cancelada
+    } catch (erro) {
+      const reservaJaEncerrada =
+        erro instanceof ApiError &&
+        (erro.status === 404 || erro.status === 409);
+      if (!reservaJaEncerrada) {
+        this.erro.set(
+          'Não foi possível liberar o horário agora. Sua reserva continua ativa. Tente novamente.',
+        );
+        return;
+      }
     } finally {
-      this.checkout.removerContexto({ subdominio, id });
       this.enviando.set(false);
-      await this.router.navigate(['/s', subdominio]);
     }
+    this.checkout.removerContexto({ subdominio, id });
+    await this.router.navigate(['/s', subdominio]);
   }
 
   async escolherNovoHorario(): Promise<void> {

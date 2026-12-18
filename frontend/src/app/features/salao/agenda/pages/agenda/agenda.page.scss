@@ -97,7 +97,7 @@ app-calendario-mes {
   margin-top: var(--fluy-space-2);
 }
 .fab-novo-agendamento ion-fab-button {
-  width: auto;
+  width: 188px;
   height: 48px;
   --border-radius: var(--fluy-radius-pill);
   --padding-start: 16px;
@@ -168,7 +168,7 @@ app-calendario-mes {
       margin: 0 0 0.25rem;
       font-size: 1rem;
       font-weight: 700;
-      color: var(--ion-color-dark, #222);
+      color: var(--fluy-color-title);
     }
 
     p {

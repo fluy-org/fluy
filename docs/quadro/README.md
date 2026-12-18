@@ -24,7 +24,7 @@ As tarefas nasceram de duas fontes, em 12/11/2026:
 
 | ID | Tarefa | Área | Prioridade | Status | Responsável |
 | --- | --- | --- | --- | --- | --- |
-| [FLY-001](./tarefas/FLY-001-identificacao-da-cliente-sem-verificacao.md) | O WhatsApp de outra pessoa dá acesso à conta dela | Cliente · Segurança | **Crítica** | A fazer | — |
+| [FLY-001](./tarefas/FLY-001-identificacao-da-cliente-sem-verificacao.md) | O WhatsApp de outra pessoa dá acesso à conta dela | Cliente · Segurança | **Crítica** | Concluída | — |
 | [FLY-002](./tarefas/FLY-002-agendamento-sem-pagamento-online.md) | Agendar sem pagamento online: salão sem Pix e "pagar no salão" | Cliente · Pagamento | Alta | Concluída | Agente Orquestrador |
 | [FLY-003](./tarefas/FLY-003-reserva-pendente-e-expirada.md) | Reserva pendente e expirada: cliente travada | Cliente · Pagamento | Alta | Concluída | Agente Orquestrador |
 | [FLY-004](./tarefas/FLY-004-checkout-da-cliente.md) | Checkout simples e só de pagamento | Cliente · Pagamento | Alta | Concluída | Agente Orquestrador |

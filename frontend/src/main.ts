@@ -1,5 +1,7 @@
 import { configurarZodPortugues } from '@fluy/schema';
-import { APP_INITIALIZER, enableProdMode } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt';
+import { APP_INITIALIZER, LOCALE_ID, enableProdMode } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouteReuseStrategy, provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
@@ -14,6 +16,7 @@ import { baseUrlInterceptor } from './app/core/interceptors/base-url.interceptor
 import { AuthService } from './app/core/services/auth/auth.service';
 
 configurarZodPortugues();
+registerLocaleData(localePt, 'pt-BR');
 
 if (environment.production) {
   enableProdMode();
@@ -26,6 +29,7 @@ export function initializeAppFactory(authService: AuthService) {
 
 bootstrapApplication(AppComponent, {
   providers: [
+    { provide: LOCALE_ID, useValue: 'pt-BR' },
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideIonicAngular(),
     provideRouter(routes, withPreloading(PreloadAllModules)),

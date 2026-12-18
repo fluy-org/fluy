@@ -37,7 +37,8 @@ ion-button {
 .filtros-periodo ion-card-content {
   display: grid;
   gap: var(--fluy-space-4);
-  padding: 0;
+  // O card corta o rótulo flutuante do select quando não há respiro no topo.
+  padding: var(--fluy-space-2) 0 0;
 }
 
 .periodo-exibido {

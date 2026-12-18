@@ -5,10 +5,8 @@ import { UsuarioService } from '@/modules/usuario/usuario.service';
 import type { ResultadoCriarOuObterSalao } from '@/modules/salao-onboarding/contracts';
 import { QUANTIDADE_SUGESTOES_SUBDOMINIO } from '@/modules/salao-onboarding/salao-onboarding-data';
 import { SalaoRepository } from '@/modules/salao-onboarding/salao-onboarding.repository';
-import {
-  ehViolacaoUnicidade,
-  gerarSugestaoSubdominio,
-} from '@/modules/salao-onboarding/salao-onboarding-utils';
+import { gerarSugestaoSubdominio } from '@/modules/salao-onboarding/salao-onboarding-utils';
+import { ehViolacaoUnicidade } from '@/shared/database/postgres-error.utils';
 
 @Injectable()
 export class SalaoService {

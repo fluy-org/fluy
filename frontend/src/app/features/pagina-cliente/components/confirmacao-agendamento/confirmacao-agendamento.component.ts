@@ -19,9 +19,13 @@ import { formatarDataPorExtenso } from '@app/shared/utils/formatacao';
 import { IonButton, IonIcon, IonImg, IonText } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
+  calendarOutline,
+  cashOutline,
   informationCircleOutline,
+  locationOutline,
   radioButtonOff,
   radioButtonOn,
+  sparklesOutline,
 } from 'ionicons/icons';
 import {
   LIMITE_REFERENCIAS_POR_AGENDAMENTO,
@@ -95,9 +99,13 @@ export class ConfirmacaoAgendamentoComponent implements OnDestroy {
 
   constructor() {
     addIcons({
+      calendarOutline,
+      cashOutline,
       informationCircleOutline,
+      locationOutline,
       radioButtonOff,
       radioButtonOn,
+      sparklesOutline,
     });
   }
 

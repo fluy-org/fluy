@@ -149,6 +149,23 @@ export class CheckoutService {
     localStorage.removeItem(this.chave(input));
   }
 
+  removerContextosDoSalao(subdominio: string): void {
+    for (const { reserva } of this.listarContextos().filter(
+      (contexto) => contexto.subdominio === subdominio,
+    )) {
+      this.removerContexto({ subdominio, id: reserva.id });
+    }
+    if (this._contexto()?.subdominio === subdominio) this.limparContexto();
+  }
+
+  /** A cobrança recusada continua sendo a última da reserva; descartá-la da tela libera uma nova tentativa. */
+  descartarTentativaRecusada(): void {
+    if (this._pagamento()?.status !== 'falhou') return;
+    this.parar();
+    this._pagamento.set(null);
+    this._erroConsulta.set(null);
+  }
+
   registrarReferenciasPendentes(input: {
     subdominio: string;
     id: string;
@@ -270,7 +287,7 @@ export class CheckoutService {
         '/publico/s/' +
           encodeURIComponent(input.subdominio) +
           '/cliente/sessao',
-        { params: { credencial: input.credencial } },
+        { headers: { 'x-cliente-credencial': input.credencial } },
       ),
     );
     if (geracao !== this.geracao) return;
@@ -375,7 +392,7 @@ export class CheckoutService {
               '/' +
               encodeURIComponent(contexto.reserva.id) +
               '/pagamento',
-            { params: { credencial: this.credencial } },
+            { headers: { 'x-cliente-credencial': this.credencial } },
           )
           .pipe(takeUntil(this.cancelamento)),
       );

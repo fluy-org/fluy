@@ -132,7 +132,8 @@
               <h2>Procedimento</h2>
               <p>
                 @if (procedimentoSelecionado(); as procedimento) { {{
-                procedimento.nome }} · {{ procedimento.duracao_min }} min }
+                procedimento.nome }} · {{
+                formatarDuracao(procedimento.duracao_min) }} }
                 @else { Selecione o serviço que será realizado. }
               </p>
             </span>
@@ -154,7 +155,8 @@
               @for (procedimento of procedimentosDisponiveis(); track
               procedimento.id) {
               <ion-select-option [value]="procedimento.id">
-                {{ procedimento.nome }} · {{ procedimento.duracao_min }} min {{
+                {{ procedimento.nome }} · {{
+                formatarDuracao(procedimento.duracao_min) }} {{
                 procedimento.ativo ? '' : ' · Inativo' }}
               </ion-select-option>
               }

@@ -14,7 +14,7 @@ export const listarAvisosQuerySchema = z
   .meta({ id: 'ListarAvisosQuery' });
 
 export const listarAvisosPublicosQuerySchema = listarAvisosQuerySchema
-  .extend({ credencial: credencialSchema })
+  .extend({ credencial: credencialSchema.optional() })
   .meta({ id: 'ListarAvisosPublicosQuery' });
 
 export const reconhecerAvisoPublicoSchema = z

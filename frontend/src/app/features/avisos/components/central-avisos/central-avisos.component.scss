@@ -178,6 +178,18 @@
   right: var(--fluy-space-3);
 }
 
+@media (min-width: 768px) {
+  :host(.central-cabecalho) {
+    position: relative;
+  }
+
+  :host(.central-cabecalho) .painel-avisos {
+    position: absolute;
+    top: 100%;
+    right: 0;
+  }
+}
+
 :host(.central-bloco) {
   display: grid;
   justify-items: end;

@@ -164,7 +164,7 @@ export class ClienteRepository {
           select sum(coalesce(pa.valor, cg.valor, cm.valor, 0))::text
           from ${pagamentoAgendamento} pa
           left join ${cobrancaGateway} cg on cg.id = pa.cobranca_gateway_id and cg.salao_id = ${input.salaoId}
-          left join ${cobrancaManual} cm on cm.id = pa.cobranca_manual_id and cm.salao_id = ${input.salaoId}
+          left join ${cobrancaManual} cm on cm.id = pa.cobranca_manual_id
           where pa.agendamento_id = ${agendamento.id}
             and (cg.status = 'confirmada' or pa.cobranca_manual_id is not null)
         ), '0.00')`,

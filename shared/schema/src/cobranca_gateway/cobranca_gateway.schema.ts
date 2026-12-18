@@ -26,7 +26,9 @@ export const iniciarPagamentoPixSchema = z
 
 export const consultarPagamentoPixQuerySchema = z
   .object({
-    credencial: z.uuid('Informe uma credencial de dispositivo válida.'),
+    credencial: z
+      .uuid('Informe uma credencial de dispositivo válida.')
+      .optional(),
   })
   .strict()
   .meta({ id: 'ConsultarPagamentoPixQuery' });

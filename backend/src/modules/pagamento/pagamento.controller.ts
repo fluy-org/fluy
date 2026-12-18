@@ -43,6 +43,7 @@ import {
 import { PagamentoPublicoService } from '@/modules/pagamento/pagamento-publico.service';
 import { PagamentoService } from '@/modules/pagamento/pagamento.service';
 import { PagamentoSimulacaoService } from '@/modules/pagamento/pagamento-simulacao.service';
+import { exigirCredencialCliente } from '@/shared/credencial-cliente/credencial-cliente.utils';
 import type { TenantContext } from '@/shared/tenant-context/contracts';
 import { TenantFromOwner } from '@/shared/tenant-context/decorators/tenant-from-owner.decorator';
 import { TenantFromPath } from '@/shared/tenant-context/decorators/tenant-from-path.decorator';
@@ -164,7 +165,10 @@ export class PagamentoPublicoController {
     @Query() dados: ConsultarPagamentoPixQueryDto,
     @Headers('x-cliente-credencial') headerCredencial?: string,
   ) {
-    const credencial = headerCredencial || dados.credencial;
+    const credencial = exigirCredencialCliente({
+      cabecalho: headerCredencial,
+      query: dados.credencial,
+    });
     return toPagamentoPixResponse(
       await this.service.consultar({
         salaoId: tenant.salaoId,

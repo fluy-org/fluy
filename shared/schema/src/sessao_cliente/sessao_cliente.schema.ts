@@ -7,6 +7,10 @@ const clientePublicaSchema = z.object({
   verificada: z.boolean().default(false),
 });
 
+export const credencialClienteSchema = z.uuid(
+  'Informe uma credencial de dispositivo válida.',
+);
+
 export const consultarSessaoClienteSchema = z.object({
   credencial: z.string().uuid().optional(),
 });

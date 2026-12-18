@@ -30,18 +30,36 @@ export class AgendaService {
     null,
   );
 
+  private requisicaoAgendaId = 0;
+  private diaSolicitado: string | null = null;
+
   readonly agendaDoDia = this._agendaDoDia.asReadonly();
   readonly agendamento = this._agendamento.asReadonly();
   readonly resumoDoPeriodo = this._resumoDoPeriodo.asReadonly();
   readonly resumoDaFaixa = this._resumoDaFaixa.asReadonly();
 
+  /** Pede à agenda, que fica viva na pilha de telas, que abra neste dia ao voltar. */
+  solicitarDia(data: string): void {
+    this.diaSolicitado = data;
+  }
+
+  consumirDiaSolicitado(): string | null {
+    const data = this.diaSolicitado;
+    this.diaSolicitado = null;
+    return data;
+  }
+
   async getLista(data?: string): Promise<AgendaDiaResponseDto> {
+    const requisicaoId = ++this.requisicaoAgendaId;
     const params = data ? new HttpParams().set('data', data) : undefined;
     const agenda = await firstValueFrom(
       this.http.get<AgendaDiaResponseDto>('/agendamentos', { params }),
     );
 
-    this._agendaDoDia.set(agenda);
+    // Uma troca de dia mais recente não pode ser desfeita por resposta atrasada.
+    if (requisicaoId === this.requisicaoAgendaId) {
+      this._agendaDoDia.set(agenda);
+    }
     return agenda;
   }
 
