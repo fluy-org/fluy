@@ -29,6 +29,8 @@ Uso real no Chrome em 390 × 844 (e conferência rápida em 1280 px), com uma co
 | Procedimentos, Clientes e Lembretes | Sem conexão, a tela pedia para tentar de novo, mas não tinha botão | 2 | Resolvido com "Tentar novamente" | `ac08247` |
 | Faturamento | Campo de período baixo, com rótulo e valor apertados | 1 | Resolvido | `ac08247` |
 | Página da cliente | Sem conexão, dizia "Salão não encontrado"; procedimentos e horários não tinham como tentar de novo | 3 | Resolvido, com mensagem própria para cada caso | `ce5cb34` |
+| Menu | "Disponibilidade" não é a palavra que a dona do salão usa | 1 | Resolvido, agora é "Horários" | `b7d1b80` |
+| Página da cliente | "Outra pessoa" e "Sair" faziam a mesma coisa | 1 | Resolvido com um botão só | `4e2e0fa` |
 
 ## Ficou de fora
 
