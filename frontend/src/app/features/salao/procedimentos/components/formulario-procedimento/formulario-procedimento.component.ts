@@ -85,6 +85,7 @@ export class FormularioProcedimentoComponent implements OnDestroy {
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
   readonly salaoCobraValorTotalOnline = input(false);
+  readonly sinalSemCobranca = input(false);
   readonly sinalSugerido = input<Pick<
     ProcedimentoResponseDto,
     'tipo_sinal' | 'valor_sinal'

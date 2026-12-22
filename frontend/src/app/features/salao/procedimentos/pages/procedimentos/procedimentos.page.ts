@@ -14,6 +14,7 @@ import { ApiError } from '@app/core/errors/api-error';
 import { FormularioProcedimentoComponent } from '@app/features/salao/procedimentos/components/formulario-procedimento/formulario-procedimento.component';
 import { ProcedimentosService } from '@app/features/salao/procedimentos/services/procedimentos.service';
 import { ConfiguracaoService } from '@app/features/salao/configuracao/services/configuracao.service';
+import { EstadoVazioComponent } from '@app/shared/components/estado-vazio/estado-vazio.component';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { ToastService } from '@app/shared/services/toast.service';
 import { formatarDuracao, formatarValor } from '@app/shared/utils/formatacao';
@@ -28,8 +29,6 @@ import {
   IonButton,
   IonCard,
   IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
   IonContent,
   IonHeader,
   IonIcon,
@@ -58,8 +57,7 @@ import { obterUltimoSinal } from '@app/features/salao/procedimentos/procedimento
     IonButton,
     IonCard,
     IonCardContent,
-    IonCardHeader,
-    IonCardTitle,
+    EstadoVazioComponent,
     IonContent,
     IonHeader,
     IonIcon,
@@ -100,6 +98,18 @@ export class ProcedimentosPage implements OnInit {
         config.modalidade_cobranca_online === 'total',
     );
   });
+  // O sinal só é cobrado quando o salão recebe Pix pelo site.
+  readonly sinalSemCobranca = computed(() => {
+    const config = this.pagamentosSalao();
+    return (
+      !!config &&
+      !(
+        config.provedor_pagamento_ativo &&
+        config.receber_pelo_site &&
+        config.pix
+      )
+    );
+  });
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly formularioAberto = signal(false);
@@ -110,6 +120,7 @@ export class ProcedimentosPage implements OnInit {
   readonly erroFormulario = signal<string | null>(null);
   readonly procedimentoAlterandoStatusId = signal<string | null>(null);
   private confirmandoAlteracaoStatus = false;
+  private voltarAoSalvar = false;
   readonly erroAcao = signal<string | null>(null);
   readonly termoPesquisa = signal('');
   readonly filtroStatus = signal<'todos' | 'ativos' | 'inativos'>('todos');
@@ -130,6 +141,11 @@ export class ProcedimentosPage implements OnInit {
 
       return correspondeAoStatus && conteudoPesquisavel.includes(termo);
     });
+  });
+
+  readonly totalProcedimentos = computed(() => {
+    const total = this.procedimentosFiltrados().length;
+    return total === 1 ? '1 procedimento' : `${total} procedimentos`;
   });
 
   // Centraliza no TypeScript a decisao de qual estado visual a pagina deve exibir.
@@ -155,6 +171,7 @@ export class ProcedimentosPage implements OnInit {
     this.voltarPara.set(this.retornoService.obterDestino());
 
     if (this.route.snapshot.queryParamMap.get('novo') === 'true') {
+      this.voltarAoSalvar = true;
       this.abrirFormulario();
       void this.router.navigate([], {
         queryParams: { novo: null },
@@ -166,6 +183,12 @@ export class ProcedimentosPage implements OnInit {
 
   ngOnInit(): void {
     void this.carregar();
+  }
+
+  textoSinal(procedimento: ProcedimentoResponseDto): string {
+    return procedimento.tipo_sinal === 'percentual'
+      ? `Sinal de ${procedimento.valor_sinal}%`
+      : `Sinal de ${formatarValor(procedimento.valor_sinal)}`;
   }
 
   atualizarPesquisa(valor: string | null | undefined): void {
@@ -203,6 +226,7 @@ export class ProcedimentosPage implements OnInit {
   }
 
   aoFecharFormulario(): void {
+    this.voltarAoSalvar = false;
     // Sincroniza o signal quando o usuario fecha o modal por gesto ou backdrop.
     this.erroFormulario.set(null);
     this.imagemSelecionada.set(null);
@@ -264,7 +288,10 @@ export class ProcedimentosPage implements OnInit {
       this.removerImagemAoSalvar.set(false);
       this.formularioAberto.set(false);
       await this.toastService.sucesso('Procedimento salvo');
-      await this.retornoService.voltarParaOrigem();
+      if (this.voltarAoSalvar) {
+        this.voltarAoSalvar = false;
+        await this.retornoService.voltarParaOrigem();
+      }
     } catch (error) {
       if (!(error instanceof ApiError)) {
         throw error;

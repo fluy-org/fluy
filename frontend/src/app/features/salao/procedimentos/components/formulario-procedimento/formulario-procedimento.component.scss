@@ -71,10 +71,7 @@ ion-select {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--fluy-color-border-soft, #e6e6e6);
-  border-radius: 12px;
-  background: transparent;
+  padding-block: 4px;
 }
 
 .sinal-toggle-linha {
@@ -275,4 +272,8 @@ ion-select {
   .seletor-imagem {
     text-align: center;
   }
+}
+
+.campo-apoio.aviso-valor-total {
+  color: var(--fluy-color-warning);
 }
