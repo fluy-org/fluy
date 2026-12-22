@@ -172,6 +172,7 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
   readonly janelasFormulario = signal<JanelaSemanalFormulario[]>([]);
   readonly versaoFormulario = signal(0);
   readonly snapshotSalvo = signal('[]');
+  private jaVisitada = false;
   readonly diaEmEdicao = signal<number | null>(null);
   readonly diasComErro = signal<number[]>([]);
   readonly diasDestacados = signal<number[]>([]);
@@ -247,6 +248,15 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
     this.voltarPara.set(
       this.retornoService.obterDestino() ?? '/painel/agenda',
     );
+
+    // O Ionic mantém a página viva ao trocar de seção: sem recarregar, ela
+    // voltaria com os horários que a pessoa mandou descartar.
+    const profissionalId = this.profissionalSelecionadoId();
+    if (this.jaVisitada && profissionalId && !this.alterado()) {
+      this.limparEstadoTransitorio();
+      void this.carregarDisponibilidade(profissionalId);
+    }
+    this.jaVisitada = true;
   }
 
   ngOnInit(): void {
@@ -265,9 +275,18 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
       return true;
     }
 
-    return this.confirmarDescarteAlteracoes(
+    const descartar = await this.confirmarDescarteAlteracoes(
       'Você fez alterações nos horários que ainda não foram salvas. Deseja sair mesmo assim?',
     );
+
+    if (descartar) {
+      this.snapshotSalvo.set(
+        serializarJanelas(
+          this.janelasFormulario().map((janela) => janela.getRawValue()),
+        ),
+      );
+    }
+    return descartar;
   }
 
   async selecionarProfissional(profissionalId: string): Promise<void> {

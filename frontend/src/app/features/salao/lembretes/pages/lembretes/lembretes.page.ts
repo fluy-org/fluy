@@ -45,6 +45,7 @@ import { FILTROS_PADRAO_LISTA_CLIENTES } from '@app/features/salao/clientes/clie
 import { SeletorClienteComponent } from '@app/features/salao/clientes/components/seletor-cliente/seletor-cliente.component';
 import { ClientesService } from '@app/features/salao/clientes/services/clientes.service';
 import { EstadoVazioComponent } from '@app/shared/components/estado-vazio/estado-vazio.component';
+import { acumularPagina } from '@app/shared/utils/paginacao';
 
 @Component({
   selector: 'app-lembretes',
@@ -75,8 +76,8 @@ import { EstadoVazioComponent } from '@app/shared/components/estado-vazio/estado
 export class LembretesPage implements OnInit {
   private readonly lembretesService = inject(LembretesService);
   private readonly clientesService = inject(ClientesService);
-  private readonly alertController = inject(AlertController);
   private readonly router = inject(Router);
+  private readonly alertController = inject(AlertController);
   private readonly toastService = inject(ToastService);
 
   readonly periodos = PERIODO_LEMBRETE;
@@ -103,6 +104,9 @@ export class LembretesPage implements OnInit {
   readonly clientes = signal<ClienteListaItemResponseDto[]>([]);
   readonly carregandoClientes = signal(false);
   readonly erroClientes = signal<string | null>(null);
+  readonly cursorClientes = signal<string | null>(null);
+  readonly rascunhoIniciado = signal(false);
+  private buscaClientes = '';
   private consultaClientes = 0;
 
   readonly hoje = computed(() => {
@@ -244,6 +248,21 @@ export class LembretesPage implements OnInit {
     void this.buscarClientes();
   }
 
+  escolherCliente(cliente: ClienteListaItemResponseDto): void {
+    this.clienteDoNovoLembrete.set(cliente);
+    this.rascunhoIniciado.set(true);
+  }
+
+  trocarCliente(): void {
+    this.clienteDoNovoLembrete.set(null);
+    void this.buscarClientes();
+  }
+
+  irParaClientes(): void {
+    this.novoLembreteAberto.set(false);
+    void this.router.navigate(['/painel/clientes']);
+  }
+
   fecharNovoLembrete(): void {
     if (!this.salvando()) {
       this.novoLembreteAberto.set(false);
@@ -253,12 +272,14 @@ export class LembretesPage implements OnInit {
   aoFecharNovoLembrete(): void {
     this.novoLembreteAberto.set(false);
     this.clienteDoNovoLembrete.set(null);
+    this.rascunhoIniciado.set(false);
     this.erroFormulario.set(null);
   }
 
   async buscarClientes(busca = ''): Promise<void> {
     // Só a consulta mais recente pode preencher a lista enquanto a pessoa digita.
     const consulta = ++this.consultaClientes;
+    this.buscaClientes = busca;
     this.carregandoClientes.set(true);
     this.erroClientes.set(null);
 
@@ -270,6 +291,7 @@ export class LembretesPage implements OnInit {
 
       if (consulta === this.consultaClientes) {
         this.clientes.set(pagina.itens);
+        this.cursorClientes.set(pagina.proximo_cursor);
       }
     } catch (error) {
       if (consulta === this.consultaClientes) {
@@ -283,6 +305,42 @@ export class LembretesPage implements OnInit {
       if (consulta === this.consultaClientes) {
         this.carregandoClientes.set(false);
       }
+    }
+  }
+
+  async carregarMaisClientes(event: InfiniteScrollCustomEvent): Promise<void> {
+    const cursor = this.cursorClientes();
+    const consulta = this.consultaClientes;
+
+    try {
+      if (!cursor) {
+        return;
+      }
+
+      const pagina = await this.clientesService.getPagina(
+        {
+          ...FILTROS_PADRAO_LISTA_CLIENTES,
+          busca: this.buscaClientes || undefined,
+        },
+        cursor,
+      );
+
+      if (consulta === this.consultaClientes) {
+        this.clientes.update((itens) =>
+          acumularPagina({ itens, novos: pagina.itens }),
+        );
+        this.cursorClientes.set(pagina.proximo_cursor);
+      }
+    } catch (error) {
+      void this.toastService
+        .erro(
+          error instanceof ApiError
+            ? error.message
+            : 'Não foi possível carregar mais clientes.',
+        )
+        .catch(() => {});
+    } finally {
+      await event.target.complete();
     }
   }
 

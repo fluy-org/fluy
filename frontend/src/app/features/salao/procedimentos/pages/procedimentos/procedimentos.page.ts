@@ -151,10 +151,7 @@ export class ProcedimentosPage implements OnInit {
 
   ionViewWillEnter(): void {
     this.voltarPara.set(this.retornoService.obterDestino());
-  }
 
-  ngOnInit(): void {
-    void this.carregar();
     if (this.route.snapshot.queryParamMap.get('novo') === 'true') {
       this.abrirFormulario();
       void this.router.navigate([], {
@@ -163,6 +160,10 @@ export class ProcedimentosPage implements OnInit {
         replaceUrl: true,
       });
     }
+  }
+
+  ngOnInit(): void {
+    void this.carregar();
   }
 
   atualizarPesquisa(valor: string | null | undefined): void {

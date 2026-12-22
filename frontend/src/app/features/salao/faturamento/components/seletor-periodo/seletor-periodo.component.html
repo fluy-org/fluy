@@ -4,7 +4,6 @@
       <ion-select
         label="Período"
         label-placement="stacked"
-        fill="outline"
         interface="popover"
         [value]="selecao()"
         [disabled]="carregando()"
@@ -76,14 +75,12 @@
             type="date"
             label="Data inicial"
             label-placement="stacked"
-            fill="outline"
             formControlName="data_inicio"
           ></ion-input>
           <ion-input
             type="date"
             label="Data final"
             label-placement="stacked"
-            fill="outline"
             formControlName="data_fim"
           ></ion-input>
           <ion-button type="submit" [disabled]="carregando()"

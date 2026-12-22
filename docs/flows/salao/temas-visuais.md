@@ -28,7 +28,9 @@ layout e não sobrepõe o conteúdo.
 Faturamento, Disponibilidade, Revisão do salão, Primeiros passos,
 Configurações e Sair. Tocar em Mais, tocar na alça da barra ou arrastar a barra
 para cima abre o mesmo painel. O menu do topo só existe no desktop, onde a barra
-inferior não aparece: em cada tamanho de tela há um único menu.
+inferior não aparece: em cada tamanho de tela há um único menu. Novo
+agendamento e detalhe do agendamento são telas de foco: no celular ficam sem
+menu, só com o retorno e as próprias ações.
 
 Cartões, campos e caixas se separam do fundo por tom de superfície e sombra
 suave, sem borda clara. Borda forte fica reservada a foco, seleção e erro.

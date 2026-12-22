@@ -22,7 +22,7 @@
             ></span>
           }
         </span>
-        <span class="aba__rotulo">{{ aba.rotulo }}</span>
+        <ion-text class="aba__rotulo">{{ aba.rotulo }}</ion-text>
       </button>
     }
   </nav>
@@ -128,7 +128,6 @@
                           <ion-select
                             label="Tipo de chave"
                             labelPlacement="stacked"
-                            fill="outline"
                             formControlName="tipo_chave"
                           >
                             @for (tipo of tiposChave; track tipo) {
@@ -150,7 +149,6 @@
                             <ion-input
                               label="Chave Pix"
                               labelPlacement="stacked"
-                              fill="outline"
                               formControlName="chave"
                               [placeholder]="placeholdersTipoChave[tipoChaveAtual()]"
                               [inputmode]="inputModeChavePix()"
@@ -167,7 +165,6 @@
                         <ion-input
                           label="Nome do recebedor"
                           labelPlacement="stacked"
-                          fill="outline"
                           formControlName="nome_recebedor"
                           placeholder="Ex.: Ana Silva ou Studio Ana LTDA"
                         ></ion-input>

@@ -19,6 +19,7 @@ import {
   IonHeader,
   IonInput,
   IonTextarea,
+  IonText,
 } from '@ionic/angular/standalone';
 import { extrairDataCivil } from '@app/shared/utils/data-civil';
 import { zodValidator } from '@app/shared/utils/zod-validator';
@@ -46,6 +47,7 @@ import { FeedbackFormularioService } from '@app/shared/services/feedback-formula
     IonContent,
     IonHeader,
     IonInput,
+    IonText,
     IonTextarea,
     ReactiveFormsModule,
   ],

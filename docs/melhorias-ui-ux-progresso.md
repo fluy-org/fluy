@@ -21,3 +21,10 @@ Branch: `feat/melhorias-ui-ux`. Fonte: `docs/melhorias-ui-ux.md`.
 ## Validação
 
 - Inspeção em 390 × 844, temas claro e escuro, com login e API **simulados**. A faixa superior real só dá para confirmar num iPhone.
+- Typecheck, lint e build de produção sem erros; 104 testes passando. O build mantém avisos de tamanho e de template.
+- **Revisão independente:** nenhum bloqueador. Corrigido: edições descartadas que reapareciam em Configurações e Disponibilidade, vazio falso ao tentar de novo na Revisão, troca de cliente que perdia o rascunho do lembrete, lista de clientes incompleta no lembrete, foco no erro de data, formulário de procedimento que não abria com a tela em cache e bordas restantes em Pix e Faturamento.
+- **Mantido de propósito:** Novo agendamento e detalhe do agendamento ficam sem menu no celular, por serem telas de foco.
+
+## Próximo passo
+
+- Conferir num iPhone a cor do topo e o teclado aberto no onboarding. Depois, abrir o PR.

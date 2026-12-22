@@ -143,6 +143,8 @@ export class RevisaoPage {
 
   async carregar(): Promise<void> {
     this.erro.set(null);
+    // Com dados já na tela, atualiza sem piscar o carregamento.
+    this.carregando.set(this.salao() === null);
 
     try {
       const [, , salao, pagamentos] = await Promise.all([

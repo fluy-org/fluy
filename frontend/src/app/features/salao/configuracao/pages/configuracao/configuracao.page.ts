@@ -289,6 +289,7 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   readonly pagamentoOnlineObrigatorio = signal(true);
   readonly formaPagamentoOffline = signal<FormaPagamentoOffline>('no_salao');
   readonly regrasPagamentoAlteradas = signal(false);
+  private jaVisitada = false;
 
   readonly resumoPixCadastrado = computed(() => {
     const salvo = this.pagamentosSalvo()?.pix;
@@ -381,15 +382,29 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   }
 
   ngOnInit(): void {
-    void this.carregarRecebimento();
-    void this.carregarConfiguracao();
-    void this.carregarLinkPublico();
+    this.carregarTudo();
   }
 
   ionViewWillEnter(): void {
     this.voltarPara.set(
       this.retornoService.obterDestino() ?? '/painel/agenda',
     );
+
+    // O Ionic mantém a página viva ao trocar de seção: sem recarregar, ela
+    // voltaria com edições descartadas ou dados alterados em outra tela.
+    if (this.jaVisitada && !this.temAlteracoesNaoSalvas()) {
+      this.sucessoRecebimento.set(null);
+      this.sucessoDadosSalao.set(null);
+      this.mensagemSucesso.set(null);
+      this.carregarTudo();
+    }
+    this.jaVisitada = true;
+  }
+
+  private carregarTudo(): void {
+    void this.carregarRecebimento();
+    void this.carregarConfiguracao();
+    void this.carregarLinkPublico();
   }
 
   async abrirAba(aba: AbaConfiguracao): Promise<void> {
@@ -497,7 +512,16 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
 
     await alerta.present();
     const { role } = await alerta.onDidDismiss();
-    return role === 'confirm';
+
+    if (role !== 'confirm') {
+      return false;
+    }
+
+    this.formularioRecebimento.markAsPristine();
+    this.formularioDadosSalao.markAsPristine();
+    this.formulario.markAsPristine();
+    this.regrasPagamentoAlteradas.set(false);
+    return true;
   }
 
   aoDigitarChavePix(event: CustomEvent<{ value?: string | null }>): void {
