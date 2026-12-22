@@ -34,15 +34,17 @@ menu, só com o retorno e as próprias ações.
 
 Cartões, campos e caixas se separam do fundo por tom de superfície e sombra
 suave, sem borda clara. Borda forte fica reservada a foco, seleção e erro.
-Barras de ação fixas (como "Alterações não salvas") ficam acima da navegação
-inferior.
+Formulários e modais mantêm Cancelar e Salvar em um rodapé fixo, fora da
+rolagem e acima da navegação inferior. Em Disponibilidade e Configurações o
+rodapé aparece quando há algo para salvar. Botões secundários têm fundo suave;
+contorno fica para ações destrutivas ou de nova tentativa.
 
 A agenda oferece cinco datas em torno do dia selecionado, além do calendário
 mensal. Continua mostrando somente os atendimentos de um dia, sem grade
 semanal. Encerrados aparecem compactos; valores completos ficam no detalhe.
 
-Clientes usam iniciais e status. Procedimentos mantêm edição e ativação no
-menu de ações de cada cartão. Faturamento reúne os indicadores em um cartão
+Clientes usam iniciais e status. Tocar no cartão de um procedimento abre a
+edição; ativar e desativar ficam no menu de ações do cartão. Faturamento reúne os indicadores em um cartão
 e apresenta recebimentos por método antes dos atendimentos.
 
 ## Formulários e configurações
@@ -54,7 +56,8 @@ de clientes; procedimento mantém upload, remoção da imagem e todos os campos.
 As ações desses dois formulários ficam fora da rolagem, sem cobrir o conteúdo.
 
 Disponibilidade mostra um resumo por dia e permite expandir a edição dos
-intervalos. Ativar um dia abre sua edição. Alterações e cópia para o próximo
+intervalos. "Adicionar pausa" divide o período em dois, com almoço das 12h às
+13h como ponto de partida. Ativar um dia abre sua edição. Alterações e cópia para o próximo
 dia continuam dependendo da ação Salvar. Configurações mantém o link público
 e todas as regras existentes.
 
@@ -67,14 +70,13 @@ e todas as regras existentes.
 ## Lista de lembretes e refinamentos
 
 Lembretes apresenta ícone de origem, data, cliente e texto em cartões compactos.
-As ações Concluir, Editar e Excluir ficam em uma área expansível. Não existe
+As ações Concluir, Editar e Excluir ficam visíveis em cada cartão. Não existe
 estado “Enviado”: a referência visual não altera os estados reais nem cria
 envio automático. Os filtros continuam consultando o backend.
 
-Clientes mantém a ordenação disponível em um controle expansível; busca e
-segmentação permanecem iguais. Agenda distingue visualmente as reservas dos
+Clientes mantém busca, segmentação, status e ordenação sempre visíveis. Agenda distingue visualmente as reservas dos
 agendados e preserva os valores pagos/pendentes. Faturamento mostra ícones por
 método e o intervalo compacto no celular, mantendo o ano e o fuso explícitos.
 
-Verificar também teclado nas áreas expansíveis, ações dos lembretes, os cinco
+Verificar também ações dos lembretes, os cinco
 atalhos inferiores, nomes longos e intervalos que atravessam o ano.
