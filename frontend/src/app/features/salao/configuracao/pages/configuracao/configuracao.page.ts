@@ -161,7 +161,6 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   readonly salvando = signal(false);
   readonly erroCarregamento = signal<string | null>(null);
   readonly erroFormulario = signal<string | null>(null);
-  readonly mensagemSucesso = signal<string | null>(null);
   readonly salao = signal<SalaoResponseDto | null>(null);
   readonly carregandoLinkPublico = signal(true);
   readonly erroLinkPublico = signal<string | null>(null);
@@ -169,7 +168,6 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   readonly buscandoCep = signal(false);
   readonly erroCep = signal<string | null>(null);
   readonly erroDadosSalao = signal<string | null>(null);
-  readonly sucessoDadosSalao = signal<string | null>(null);
 
   readonly formularioDadosSalao = new FormGroup(
     {
@@ -220,7 +218,6 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     },
     {
       validators: zodValidator(criarSalaoSchema),
-      updateOn: 'blur',
     },
   );
 
@@ -278,8 +275,13 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   readonly carregandoRecebimento = signal(true);
   readonly salvandoRecebimento = signal(false);
   readonly erroRecebimento = signal<string | null>(null);
-  readonly sucessoRecebimento = signal<string | null>(null);
   readonly recebimentoCarregado = signal(false);
+  readonly salvandoAba = computed(
+    () =>
+      this.salvandoRecebimento() ||
+      this.salvandoDadosSalao() ||
+      this.salvando(),
+  );
   readonly pagamentosSalvo = signal<PagamentosSalaoResponseDto | null>(null);
   readonly editandoPix = signal(false);
   readonly provedorPagamentoAtivo = signal(true);
@@ -288,7 +290,18 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   readonly modalidadeCobrancaOnline = signal<ModalidadeCobrancaOnline>('sinal');
   readonly pagamentoOnlineObrigatorio = signal(true);
   readonly formaPagamentoOffline = signal<FormaPagamentoOffline>('no_salao');
-  readonly regrasPagamentoAlteradas = signal(false);
+  // Compara com o que está salvo: voltar à escolha original não é alteração.
+  readonly regrasPagamentoAlteradas = computed(() => {
+    const salvo = this.pagamentosSalvo();
+    return (
+      !!salvo &&
+      (salvo.receber_pelo_site !== this.receberPeloSite() ||
+        salvo.modalidade_cobranca_online !== this.modalidadeCobrancaOnline() ||
+        salvo.pagamento_online_obrigatorio !==
+          this.pagamentoOnlineObrigatorio() ||
+        salvo.forma_pagamento_offline !== this.formaPagamentoOffline())
+    );
+  });
   private jaVisitada = false;
 
   readonly resumoPixCadastrado = computed(() => {
@@ -393,9 +406,6 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     // O Ionic mantém a página viva ao trocar de seção: sem recarregar, ela
     // voltaria com edições descartadas ou dados alterados em outra tela.
     if (this.jaVisitada && !this.temAlteracoesNaoSalvas()) {
-      this.sucessoRecebimento.set(null);
-      this.sucessoDadosSalao.set(null);
-      this.mensagemSucesso.set(null);
       this.carregarTudo();
     }
     this.jaVisitada = true;
@@ -454,9 +464,7 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   definirReceberPeloSite(ativo: boolean): void {
     if (this.receberPeloSite() === ativo) return;
     this.receberPeloSite.set(ativo);
-    this.regrasPagamentoAlteradas.set(true);
     this.erroRecebimento.set(null);
-    this.sucessoRecebimento.set(null);
     if (ativo && !this.pagamentosSalvo()?.pix) {
       this.editandoPix.set(true);
     }
@@ -464,26 +472,19 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
 
   definirModalidadeCobranca(modalidade: ModalidadeCobrancaOnline): void {
     this.modalidadeCobrancaOnline.set(modalidade);
-    this.regrasPagamentoAlteradas.set(true);
-    this.sucessoRecebimento.set(null);
   }
 
   definirPagamentoObrigatorio(obrigatorio: boolean): void {
     this.pagamentoOnlineObrigatorio.set(obrigatorio);
-    this.regrasPagamentoAlteradas.set(true);
-    this.sucessoRecebimento.set(null);
   }
 
   definirFormaOffline(forma: FormaPagamentoOffline): void {
     this.formaPagamentoOffline.set(forma);
-    this.regrasPagamentoAlteradas.set(true);
-    this.sucessoRecebimento.set(null);
   }
 
   iniciarEdicaoPix(): void {
     this.editandoPix.set(true);
     this.erroRecebimento.set(null);
-    this.sucessoRecebimento.set(null);
   }
 
   cancelarEdicaoPix(): void {
@@ -500,28 +501,84 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
       return true;
     }
 
+    if (
+      !(await this.confirmarDescarte(
+        'Você fez alterações que ainda não foram salvas. Deseja sair mesmo assim?',
+      ))
+    ) {
+      return false;
+    }
+
+    this.formularioDadosSalao.markAsPristine();
+    this.formulario.markAsPristine();
+    this.restaurarPagamentos();
+    return true;
+  }
+
+  mostrarSalvar(aba: AbaConfiguracao): boolean {
+    if (this.abaAlterada(aba)) {
+      return true;
+    }
+
+    // Na primeira vez a opção já vem marcada, mas só vale depois de salva.
+    const pagamentos = this.pagamentosSalvo();
+    return (
+      aba === 'recebimento' &&
+      this.recebimentoCarregado() &&
+      !!pagamentos &&
+      !pagamentos.pagamento_configurado_em
+    );
+  }
+
+  salvarAba(aba: AbaConfiguracao): void {
+    if (aba === 'recebimento') void this.salvarRecebimento();
+    if (aba === 'dados') void this.salvarDadosSalao();
+    if (aba === 'regras') void this.salvarConfiguracao();
+  }
+
+  async descartarAba(aba: AbaConfiguracao): Promise<void> {
+    const confirmado = await this.confirmarDescarte(
+      'Deseja descartar as alterações que ainda não foram salvas?',
+    );
+    if (!confirmado) {
+      return;
+    }
+
+    if (aba === 'recebimento') {
+      this.erroRecebimento.set(null);
+      this.restaurarPagamentos();
+    }
+    const salao = this.salao();
+    if (aba === 'dados' && salao) {
+      this.erroDadosSalao.set(null);
+      this.preencherDadosSalao(salao);
+    }
+    if (aba === 'regras') {
+      this.erroFormulario.set(null);
+      await this.carregarConfiguracao();
+    }
+  }
+
+  private restaurarPagamentos(): void {
+    const salvo = this.pagamentosSalvo();
+    if (salvo) {
+      this.aplicarPagamentosSalvos(salvo);
+    }
+  }
+
+  private async confirmarDescarte(mensagem: string): Promise<boolean> {
     const alerta = await this.alertController.create({
       header: 'Alterações não salvas',
-      message:
-        'Você fez alterações que ainda não foram salvas. Deseja sair mesmo assim?',
+      message: mensagem,
       buttons: [
         { text: 'Ficar', role: 'cancel' },
-        { text: 'Sair sem salvar', role: 'confirm' },
+        { text: 'Descartar', role: 'confirm' },
       ],
     });
 
     await alerta.present();
     const { role } = await alerta.onDidDismiss();
-
-    if (role !== 'confirm') {
-      return false;
-    }
-
-    this.formularioRecebimento.markAsPristine();
-    this.formularioDadosSalao.markAsPristine();
-    this.formulario.markAsPristine();
-    this.regrasPagamentoAlteradas.set(false);
-    return true;
+    return role === 'confirm';
   }
 
   aoDigitarChavePix(event: CustomEvent<{ value?: string | null }>): void {
@@ -599,7 +656,6 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
 
   async salvarRecebimento(): Promise<void> {
     if (this.salvandoRecebimento() || !this.recebimentoCarregado()) return;
-    this.sucessoRecebimento.set(null);
     this.erroRecebimento.set(null);
 
     const querOnline = this.receberPeloSite();
@@ -653,15 +709,15 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
         resultado.data,
       );
       this.aplicarPagamentosSalvos(atualizado);
-      this.sucessoRecebimento.set('Configurações de pagamento salvas.');
       void this.toastService.sucesso('Pagamentos salvos').catch(() => {});
       await this.retornoService.voltarParaOrigem();
     } catch (erro) {
-      this.erroRecebimento.set(
+      const mensagem =
         erro instanceof ApiError
           ? erro.message
-          : 'Não foi possível salvar as configurações de pagamento.',
-      );
+          : 'Não foi possível salvar as configurações de pagamento.';
+      this.erroRecebimento.set(mensagem);
+      void this.toastService.erro(mensagem).catch(() => {});
     } finally {
       this.salvandoRecebimento.set(false);
     }
@@ -674,7 +730,6 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     this.modalidadeCobrancaOnline.set(dados.modalidade_cobranca_online);
     this.pagamentoOnlineObrigatorio.set(dados.pagamento_online_obrigatorio);
     this.formaPagamentoOffline.set(dados.forma_pagamento_offline);
-    this.regrasPagamentoAlteradas.set(false);
 
     if (dados.pix) {
       this.preencherFormularioPix(dados.pix);
@@ -716,7 +771,6 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     this.formulario.markAllAsTouched();
     this.formulario.updateValueAndValidity();
     this.erroFormulario.set(null);
-    this.mensagemSucesso.set(null);
 
     // O mesmo schema usado pela API valida o objeto completo antes do PUT.
     const resultado = atualizarConfiguracaoSalaoSchema.safeParse(
@@ -759,15 +813,15 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
         await this.configuracaoService.updateEntidade(resultado.data);
 
       this.preencherFormulario(configuracaoAtualizada);
-      this.mensagemSucesso.set('Configurações salvas com sucesso.');
       void this.toastService.sucesso('Configurações salvas').catch(() => {});
       await this.retornoService.voltarParaOrigem();
     } catch (error) {
-      this.erroFormulario.set(
+      const mensagem =
         error instanceof ApiError
           ? error.message
-          : 'Não foi possível salvar as configurações.',
-      );
+          : 'Não foi possível salvar as configurações.';
+      this.erroFormulario.set(mensagem);
+      void this.toastService.erro(mensagem).catch(() => {});
     } finally {
       this.salvando.set(false);
     }
@@ -872,7 +926,6 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     }
 
     this.erroDadosSalao.set(null);
-    this.sucessoDadosSalao.set(null);
     this.formularioDadosSalao.markAllAsTouched();
     this.formularioDadosSalao.updateValueAndValidity();
 
@@ -915,15 +968,15 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
       );
       this.salao.set(atualizado);
       this.preencherDadosSalao(atualizado);
-      this.sucessoDadosSalao.set('Dados do salão salvos com sucesso.');
       void this.toastService.sucesso('Dados do salão salvos').catch(() => {});
       await this.retornoService.voltarParaOrigem();
     } catch (error) {
-      this.erroDadosSalao.set(
+      const mensagem =
         error instanceof ApiError
           ? error.message
-          : 'Não foi possível salvar os dados do salão.',
-      );
+          : 'Não foi possível salvar os dados do salão.';
+      this.erroDadosSalao.set(mensagem);
+      void this.toastService.erro(mensagem).catch(() => {});
     } finally {
       this.salvandoDadosSalao.set(false);
     }

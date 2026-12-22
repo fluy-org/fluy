@@ -141,7 +141,7 @@ describe('ConfiguracaoPage', () => {
     expect(updateSalaoAtual).toHaveBeenCalledWith(
       jasmine.objectContaining({ nome: 'Studio Ana', complemento: null }),
     );
-    expect(component.sucessoDadosSalao()).toBe('Dados do salão salvos com sucesso.');
+    expect(toastSucesso).toHaveBeenCalledWith('Dados do salão salvos');
     expect(toastSucesso).toHaveBeenCalledWith('Dados do salão salvos');
   });
 
