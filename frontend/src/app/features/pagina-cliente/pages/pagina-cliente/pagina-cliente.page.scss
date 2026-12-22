@@ -86,12 +86,6 @@ ion-content {
   text-decoration: none;
 }
 
-.acoes-conta {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--fluy-space-2);
-}
-
 .cartao-identificacao form app-field-error:empty {
   display: none;
 }

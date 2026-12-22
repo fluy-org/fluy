@@ -297,18 +297,14 @@
         >
           Meus agendamentos
         </ion-button>
-        <div class="acoes-conta">
-          <ion-button
-            type="button"
-            class="fluy-botao-suave"
-            (click)="agendarComoOutraPessoa()"
-          >
-            Outra pessoa
-          </ion-button>
-          <ion-button type="button" class="fluy-botao-suave" (click)="sair()">
-            Sair
-          </ion-button>
-        </div>
+        <ion-button
+          type="button"
+          expand="block"
+          class="fluy-botao-suave"
+          (click)="sair()"
+        >
+          Sair ou trocar de pessoa
+        </ion-button>
       </section>
       } @else if (exibirFormulario()) {
       <section class="cartao-identificacao">

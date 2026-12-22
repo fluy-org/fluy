@@ -337,17 +337,6 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     }
   }
 
-  async agendarComoOutraPessoa(): Promise<void> {
-    const subdominio = this.obterSubdominio();
-    await this.paginaClienteService.revogarSessao(subdominio);
-    this.checkout.removerContextosDoSalao(subdominio);
-    this.credencialCliente.set(null);
-    this.paginaClienteService.limparAgendamentos();
-    this.cliente.set(null);
-    this.formulario.reset();
-    this.exibirFormulario.set(true);
-  }
-
   async sair(): Promise<void> {
     const subdominio = this.obterSubdominio();
     await this.paginaClienteService.revogarSessao(subdominio);

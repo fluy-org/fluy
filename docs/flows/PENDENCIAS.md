@@ -12,7 +12,7 @@
 ## Atualização de 18/12/2026 (revisão final da versão de demonstração)
 
 - **Link mágico ainda não implementado** (decidido nos itens 5 e 7). Efeitos conhecidos na demonstração:
-  - A cliente já cadastrada que troca de aparelho, limpa o navegador ou toca em "Sair" volta a se identificar, mas não recupera o histórico nem os avisos anteriores.
+  - A cliente já cadastrada que troca de aparelho, limpa o navegador ou toca em "Sair ou trocar de pessoa" volta a se identificar, mas não recupera o histórico nem os avisos anteriores.
   - Retomar ou pagar uma reserva só funciona no aparelho em que ela foi feita.
 - **Credencial da cliente nas consultas públicas:** trafega no cabeçalho `x-cliente-credencial`, para não ficar registrada em URLs. A query continua aceita como alternativa.
 - **Sair ou agendar como outra pessoa** remove do aparelho os atalhos "Retomar pagamento" daquele salão, porque a nova identificação não tem acesso à reserva anterior. A reserva segue valendo até o prazo e depois expira sozinha.
@@ -140,7 +140,7 @@ Este documento consolida as decisões que foram **explicitamente adiadas** duran
   - Nunca expõe o nome cadastrado da cliente (exibe o nome informado na identificação daquele dispositivo).
   - Histórico de agendamentos, imagens de referência e avisos anteriores ficam ocultos para a sessão não-verificada.
   - Agendamentos criados durante uma sessão não-verificada ficam vinculados àquela sessão (`sessao_cliente_id`) e só podem ser visualizados ou cancelados por ela.
-  - Sessões possuem expiração deslizante (90 dias) e suporte a revogação explícita (`DELETE /publico/s/:subdominio/cliente/sessao`) via botão "Sair" e "Agendar como outra pessoa".
+  - Sessões possuem expiração deslizante (90 dias) e suporte a revogação explícita (`DELETE /publico/s/:subdominio/cliente/sessao`) via botão "Sair ou trocar de pessoa".
   - Rate limiting dedicado no endpoint de identificação por IP (5/min) e por WhatsApp (3/min) com resposta amigável em português.
   - Credencial do cliente trafega em header `x-cliente-credencial`, saindo da query string.
 - **Recuperação de acesso completo:** Realizada via link mágico enviado pelo salão (conforme item 5).
