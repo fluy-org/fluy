@@ -25,7 +25,7 @@
         <div class="bloco__cabecalho">
           <h2 id="revisao-procedimentos">Procedimentos</h2>
           <ion-button
-            fill="clear"
+            class="fluy-botao-suave"
             size="small"
             routerLink="/painel/procedimentos"
             [queryParams]="retorno"
@@ -37,7 +37,7 @@
         @for (procedimento of procedimentosAtivos(); track procedimento.id) {
           <div class="linha">
             <ion-text class="linha__rotulo">{{ procedimento.nome }}</ion-text>
-            <ion-text>
+            <ion-text class="linha__valor">
               {{ formatarDuracao(procedimento.duracao_min) }} ·
               {{ formatarValor(procedimento.preco) }}
             </ion-text>
@@ -55,7 +55,7 @@
         <div class="bloco__cabecalho">
           <h2 id="revisao-horarios">Dias e horários</h2>
           <ion-button
-            fill="clear"
+            class="fluy-botao-suave"
             size="small"
             routerLink="/painel/disponibilidade"
             [queryParams]="retorno"
@@ -89,7 +89,7 @@
         <div class="bloco__cabecalho">
           <h2 id="revisao-recebimento">Recebimento</h2>
           <ion-button
-            fill="clear"
+            class="fluy-botao-suave"
             size="small"
             routerLink="/painel/configuracao"
             [queryParams]="{ aba: 'recebimento', retorno: '/painel/revisao' }"
@@ -117,7 +117,7 @@
           <div class="bloco__cabecalho">
             <h2 id="revisao-dados">Dados do salão</h2>
             <ion-button
-              fill="clear"
+              class="fluy-botao-suave"
               size="small"
               routerLink="/painel/configuracao"
               [queryParams]="{ aba: 'dados', retorno: '/painel/revisao' }"

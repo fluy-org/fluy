@@ -11,13 +11,12 @@
 
   <div class="status-operacao__texto">
     @if (pronto()) {
-      <strong>Tudo certo para você operar</strong>
-      <ion-text>Você já pode compartilhar seu salão.</ion-text>
+      <strong>Salão pronto para agendar</strong>
       @if (mostrarRevisao()) {
         <a routerLink="/painel/revisao">Revisar meu salão</a>
       }
     } @else {
-      <strong>Seu salão ainda não está pronto para operar</strong>
+      <strong>Falta pouco para receber agendamentos</strong>
       <ion-text>{{ textoPendencias() }}</ion-text>
     }
   </div>

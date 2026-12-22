@@ -150,6 +150,7 @@ ion-progress-bar {
   gap: 0.75rem;
 
   ion-icon {
+    flex-shrink: 0;
     font-size: 1.75rem;
     margin-top: 0.125rem;
   }
@@ -161,7 +162,9 @@ ion-progress-bar {
 }
 
 .passo-acao {
+  min-height: 44px;
   margin: 0;
+  font-size: 14px;
 }
 
 .feedback {

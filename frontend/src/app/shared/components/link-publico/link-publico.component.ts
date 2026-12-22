@@ -15,6 +15,7 @@ import { addIcons } from 'ionicons';
 import {
   checkmarkOutline,
   copyOutline,
+  openOutline,
   shareSocialOutline,
 } from 'ionicons/icons';
 
@@ -37,7 +38,6 @@ export class LinkPublicoComponent {
 
   readonly copiando = signal(false);
   readonly copiado = signal(false);
-  readonly mensagemFeedback = signal<string | null>(null);
   readonly erroFeedback = signal<string | null>(null);
 
   readonly urlFinal = computed(() => {
@@ -57,10 +57,15 @@ export class LinkPublicoComponent {
     ).toString();
   });
 
+  readonly enderecoVisivel = computed(() =>
+    this.urlFinal().replace(/^https?:\/\//, ''),
+  );
+
   constructor() {
     addIcons({
       copyOutline,
       checkmarkOutline,
+      openOutline,
       shareSocialOutline,
     });
   }
@@ -77,10 +82,8 @@ export class LinkPublicoComponent {
     try {
       await navigator.clipboard.writeText(url);
       this.copiado.set(true);
-      this.mensagemFeedback.set('Link copiado com sucesso!');
       setTimeout(() => {
         this.copiado.set(false);
-        this.mensagemFeedback.set(null);
       }, 3000);
     } catch {
       this.erroFeedback.set(

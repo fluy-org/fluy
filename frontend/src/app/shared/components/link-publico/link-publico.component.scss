@@ -25,31 +25,31 @@
 .link-publico-corpo {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.625rem;
 }
 
 .link-url-box {
   padding: 0.625rem 0.75rem;
   background-color: var(--fluy-color-input);
   border-radius: var(--fluy-radius-lg);
-  font-family: monospace;
-  font-size: 0.875rem;
-  word-break: break-all;
+  font-size: 14px;
+  overflow-wrap: anywhere;
   user-select: all;
   color: var(--fluy-color-title);
 }
 
 .link-acoes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
+}
 
-  ion-button {
-    margin: 0;
-    --border-radius: 6px;
-  }
+.link-compartilhar {
+  min-height: 44px;
+  margin: 0;
+  font-size: 14px;
 }
 
 .link-feedback {
-  min-height: 1.25rem;
+  font-size: 13px;
 }

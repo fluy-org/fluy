@@ -66,3 +66,7 @@ h3 {
   min-height: 240px;
   text-align: center;
 }
+.linha__valor {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

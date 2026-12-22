@@ -76,9 +76,7 @@
             </p>
             <ion-button
               class="passo-acao"
-              [fill]="s.tem_procedimento_ativo ? 'outline' : 'solid'"
-              color="primary"
-              size="small"
+              [class.fluy-botao-suave]="s.tem_procedimento_ativo"
               (click)="irParaProcedimentos()"
             >
               {{ s.tem_procedimento_ativo ? 'Ver procedimentos' : 'Cadastrar procedimento' }}
@@ -108,12 +106,10 @@
             </p>
             <ion-button
               class="passo-acao"
-              [fill]="s.tem_disponibilidade ? 'outline' : 'solid'"
-              color="primary"
-              size="small"
+              [class.fluy-botao-suave]="s.tem_disponibilidade"
               (click)="irParaDisponibilidade()"
             >
-              {{ s.tem_disponibilidade ? 'Ver disponibilidade' : 'Configurar horários' }}
+              {{ s.tem_disponibilidade ? 'Ver horários' : 'Configurar horários' }}
               <ion-icon name="arrow-forward-outline" slot="end" aria-hidden="true"></ion-icon>
             </ion-button>
           </ion-card-content>
@@ -144,13 +140,10 @@
                 }}
               </p>
               <ion-button
-                class="passo-acao"
-                fill="outline"
-                color="primary"
-                size="small"
+                class="passo-acao fluy-botao-suave"
                 (click)="irParaConfiguracaoPagamentos(false)"
               >
-                Alterar em Configurações
+                Alterar
                 <ion-icon name="arrow-forward-outline" slot="end" aria-hidden="true"></ion-icon>
               </ion-button>
             } @else {
