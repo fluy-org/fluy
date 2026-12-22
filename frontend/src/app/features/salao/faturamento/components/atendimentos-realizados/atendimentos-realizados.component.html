@@ -84,7 +84,7 @@
                   }}</ion-text>
                   @if (atendimento.valor_pendente > 0) {
                     <ion-badge class="aviso-pendente"
-                      >Restante pendente</ion-badge
+                      >Falta receber</ion-badge
                     >
                   }
                 </td>
@@ -110,59 +110,51 @@
                   ></ion-icon>
                 </a>
               </h3>
+              <ion-text class="contexto-mobile">{{
+                atendimento.procedimento.nome
+              }}</ion-text>
+              <ion-text class="contexto-mobile">{{
+                atendimento.ocorreu_em | horaSalao: fusoHorario() : 'data-hora'
+              }}</ion-text>
               <dl>
-                <div class="contexto-mobile">
-                  <dt>Procedimento</dt>
-                  <dd>
-                    <ion-text>{{ atendimento.procedimento.nome }}</ion-text>
-                  </dd>
-                </div>
-                <div class="contexto-mobile">
-                  <dt>Data da conclusão</dt>
-                  <dd>
-                    <ion-text>{{
-                      atendimento.ocorreu_em
-                        | horaSalao: fusoHorario() : 'data-hora'
-                    }}</ion-text>
-                  </dd>
-                </div>
                 <div>
                   <dt>Valor total</dt>
                   <dd>
-                    <ion-text>{{
+                    <ion-text class="valor-mobile">{{
                       formatarValor(atendimento.valor_total)
                     }}</ion-text>
                   </dd>
                 </div>
-                <div>
-                  <dt>Sinal</dt>
-                  <dd>
-                    <app-pagamento-faturamento
-                      [pagamento]="atendimento.sinal"
-                    ></app-pagamento-faturamento>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Restante</dt>
-                  <dd>
-                    <app-pagamento-faturamento
-                      [pagamento]="atendimento.restante"
-                    ></app-pagamento-faturamento>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Valor pendente</dt>
-                  <dd>
-                    <ion-text>{{
-                      formatarValor(atendimento.valor_pendente)
-                    }}</ion-text>
-                    @if (atendimento.valor_pendente > 0) {
-                      <ion-badge class="aviso-pendente"
-                        >Restante pendente</ion-badge
-                      >
-                    }
-                  </dd>
-                </div>
+                @if (atendimento.sinal) {
+                  <div>
+                    <dt>Sinal</dt>
+                    <dd>
+                      <app-pagamento-faturamento
+                        [pagamento]="atendimento.sinal"
+                      ></app-pagamento-faturamento>
+                    </dd>
+                  </div>
+                }
+                @if (atendimento.restante) {
+                  <div>
+                    <dt>{{ atendimento.sinal ? 'Restante' : 'Pago' }}</dt>
+                    <dd>
+                      <app-pagamento-faturamento
+                        [pagamento]="atendimento.restante"
+                      ></app-pagamento-faturamento>
+                    </dd>
+                  </div>
+                }
+                @if (atendimento.valor_pendente > 0) {
+                  <div>
+                    <dt>Falta receber</dt>
+                    <dd>
+                      <ion-text class="valor-mobile">{{
+                        formatarValor(atendimento.valor_pendente)
+                      }}</ion-text>
+                    </dd>
+                  </div>
+                }
               </dl>
               <a
                 class="link-detalhe"
