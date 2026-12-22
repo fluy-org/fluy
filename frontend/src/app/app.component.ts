@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 import { filter } from 'rxjs';
+import { CampoFocadoService } from '@app/core/services/campo-focado/campo-focado.service';
 
 @Component({
   selector: 'app-root',
@@ -16,6 +17,8 @@ export class AppComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
+    inject(CampoFocadoService).manterVisivel();
+
     this.router.events
       .pipe(
         filter(

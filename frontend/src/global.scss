@@ -288,6 +288,15 @@ ion-header[class] {
 }
 
 /*
+ * No iPhone, o Ionic soma a altura do teclado ao espaçamento da rolagem. Quando
+ * a tela também encolhe, a área de rolagem passa do próprio limite e cobre as
+ * barras de ação logo abaixo.
+ */
+ion-content:not([fullscreen]) {
+  overflow: hidden;
+}
+
+/*
  * Área de rolagem segura para todas as páginas.
  * O espaço fixo também protege a última ação nos simuladores de celular,
  * onde env(safe-area-inset-bottom) normalmente retorna zero.
