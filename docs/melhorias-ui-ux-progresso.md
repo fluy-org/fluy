@@ -1,6 +1,6 @@
 # Progresso — Melhorias UI/UX
 
-Branch: `feat/melhorias-ui-ux`. Fonte: `docs/melhorias-ui-ux.md`.
+Branch: `feat/rudney/melhorias-ui-ux`. Fonte: `docs/melhorias-ui-ux.md`.
 
 ## Feito
 
