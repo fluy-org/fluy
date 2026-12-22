@@ -17,13 +17,7 @@
 }
 
 ion-searchbar {
-  --background: var(--fluy-color-input);
-  --border-radius: var(--fluy-radius-lg);
-  --box-shadow: none;
-  border: 1px solid var(--fluy-color-border-soft);
-  border-radius: 10px;
   margin-bottom: var(--fluy-space-3);
-  padding-inline: 0;
 }
 
 .lembretes-filtros {
@@ -49,12 +43,8 @@ ion-searchbar {
   text-align: center;
 }
 
-.feedback-card {
-  margin-inline: 0;
-  border: 1px solid var(--fluy-color-border-soft);
-  border-radius: var(--fluy-radius-lg);
-  box-shadow: var(--fluy-shadow-sm);
-  text-align: center;
+.novo-lembrete {
+  margin: 0 0 var(--fluy-space-3);
 }
 
 .lembretes-lista {

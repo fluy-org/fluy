@@ -3,13 +3,12 @@ import { Router } from '@angular/router';
 import {
   ORIGEM_LEMBRETE,
   PERIODO_LEMBRETE,
+  type ClienteListaItemResponseDto,
   type LembreteResponseDto,
 } from '@fluy/schema';
 import {
   AlertController,
   InfiniteScrollCustomEvent,
-  IonCard,
-  IonCardContent,
   IonContent,
   IonHeader,
   IonInfiniteScroll,
@@ -20,6 +19,8 @@ import {
   IonSelectOption,
   IonSpinner,
   IonText,
+  IonButton,
+  IonIcon,
 } from '@ionic/angular/standalone';
 import { ApiError } from '@app/core/errors/api-error';
 import type {
@@ -38,6 +39,12 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
 import { NavegacaoPainelComponent } from '@app/shared/components/navegacao-painel/navegacao-painel.component';
 import { ToastService } from '@app/shared/services/toast.service';
 import { extrairDataCivil } from '@app/shared/utils/data-civil';
+import { addIcons } from 'ionicons';
+import { addOutline, notificationsOutline } from 'ionicons/icons';
+import { FILTROS_PADRAO_LISTA_CLIENTES } from '@app/features/salao/clientes/clientes-data';
+import { SeletorClienteComponent } from '@app/features/salao/clientes/components/seletor-cliente/seletor-cliente.component';
+import { ClientesService } from '@app/features/salao/clientes/services/clientes.service';
+import { EstadoVazioComponent } from '@app/shared/components/estado-vazio/estado-vazio.component';
 
 @Component({
   selector: 'app-lembretes',
@@ -48,8 +55,10 @@ import { extrairDataCivil } from '@app/shared/utils/data-civil';
     FormularioLembreteComponent,
     HeaderComponent,
     NavegacaoPainelComponent,
-    IonCard,
-    IonCardContent,
+    EstadoVazioComponent,
+    SeletorClienteComponent,
+    IonButton,
+    IonIcon,
     IonContent,
     IonHeader,
     IonInfiniteScroll,
@@ -65,6 +74,7 @@ import { extrairDataCivil } from '@app/shared/utils/data-civil';
 })
 export class LembretesPage implements OnInit {
   private readonly lembretesService = inject(LembretesService);
+  private readonly clientesService = inject(ClientesService);
   private readonly alertController = inject(AlertController);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
@@ -86,6 +96,14 @@ export class LembretesPage implements OnInit {
   readonly lembreteEmEdicao = signal<LembreteResponseDto | null>(null);
   readonly salvando = signal(false);
   readonly erroFormulario = signal<string | null>(null);
+  readonly novoLembreteAberto = signal(false);
+  readonly clienteDoNovoLembrete = signal<ClienteListaItemResponseDto | null>(
+    null,
+  );
+  readonly clientes = signal<ClienteListaItemResponseDto[]>([]);
+  readonly carregandoClientes = signal(false);
+  readonly erroClientes = signal<string | null>(null);
+  private consultaClientes = 0;
 
   readonly hoje = computed(() => {
     const fusoHorario = this.lembretesService.fusoHorario();
@@ -110,6 +128,10 @@ export class LembretesPage implements OnInit {
 
     return this.usaFiltrosPadrao() ? 'vazio' : 'sem-resultados';
   });
+
+  constructor() {
+    addIcons({ addOutline, notificationsOutline });
+  }
 
   ngOnInit(): void {
     void this.carregar();
@@ -205,11 +227,95 @@ export class LembretesPage implements OnInit {
 
     try {
       await this.lembretesService.deleteEntidade(lembrete.id);
+      void this.toastService.sucesso('Lembrete excluído').catch(() => {});
     } catch (error) {
       this.tratarErroAcao({
         error,
         mensagemPadrao: 'Não foi possível excluir o lembrete.',
       });
+    }
+  }
+
+  abrirNovoLembrete(): void {
+    this.erroFormulario.set(null);
+    this.clienteDoNovoLembrete.set(null);
+    this.clientes.set([]);
+    this.novoLembreteAberto.set(true);
+    void this.buscarClientes();
+  }
+
+  fecharNovoLembrete(): void {
+    if (!this.salvando()) {
+      this.novoLembreteAberto.set(false);
+    }
+  }
+
+  aoFecharNovoLembrete(): void {
+    this.novoLembreteAberto.set(false);
+    this.clienteDoNovoLembrete.set(null);
+    this.erroFormulario.set(null);
+  }
+
+  async buscarClientes(busca = ''): Promise<void> {
+    // Só a consulta mais recente pode preencher a lista enquanto a pessoa digita.
+    const consulta = ++this.consultaClientes;
+    this.carregandoClientes.set(true);
+    this.erroClientes.set(null);
+
+    try {
+      const pagina = await this.clientesService.getPagina({
+        ...FILTROS_PADRAO_LISTA_CLIENTES,
+        busca: busca || undefined,
+      });
+
+      if (consulta === this.consultaClientes) {
+        this.clientes.set(pagina.itens);
+      }
+    } catch (error) {
+      if (consulta === this.consultaClientes) {
+        this.erroClientes.set(
+          error instanceof ApiError
+            ? error.message
+            : 'Não foi possível carregar as clientes.',
+        );
+      }
+    } finally {
+      if (consulta === this.consultaClientes) {
+        this.carregandoClientes.set(false);
+      }
+    }
+  }
+
+  async criarLembrete(dados: {
+    texto: string;
+    data_alvo: string;
+  }): Promise<void> {
+    const cliente = this.clienteDoNovoLembrete();
+
+    if (!cliente || this.salvando()) {
+      return;
+    }
+
+    this.salvando.set(true);
+    this.erroFormulario.set(null);
+
+    try {
+      await this.lembretesService.setEntidade({
+        cliente_id: cliente.id,
+        ...dados,
+      });
+      this.novoLembreteAberto.set(false);
+      void this.toastService.sucesso('Lembrete criado').catch(() => {});
+      // A lista é ordenada e filtrada no servidor, então é refeita.
+      void this.carregar();
+    } catch (error) {
+      this.erroFormulario.set(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível criar o lembrete.',
+      );
+    } finally {
+      this.salvando.set(false);
     }
   }
 
@@ -243,6 +349,7 @@ export class LembretesPage implements OnInit {
     try {
       await this.lembretesService.updateEntidade({ id: lembrete.id, dados });
       this.lembreteEmEdicao.set(null);
+      void this.toastService.sucesso('Lembrete atualizado').catch(() => {});
       // A data nova pode tirar o lembrete do período filtrado ou mudar sua
       // posição na ordem: a lista é refeita no servidor.
       void this.carregar();

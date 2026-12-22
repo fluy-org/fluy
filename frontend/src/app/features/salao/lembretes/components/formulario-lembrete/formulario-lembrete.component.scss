@@ -13,6 +13,16 @@ form {
   padding: var(--fluy-space-5) 0 0;
 }
 
+.cliente-escolhida {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fluy-space-3);
+  padding: var(--fluy-space-2) var(--fluy-space-3);
+  border-radius: var(--fluy-radius-lg);
+  background: var(--fluy-color-surface-muted);
+}
+
 .mensagem-erro {
   margin: 0;
   color: var(--fluy-color-danger);

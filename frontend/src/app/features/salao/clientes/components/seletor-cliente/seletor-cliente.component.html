@@ -1,0 +1,45 @@
+<ion-header>
+  <app-header [titulo]="titulo()" [fechavel]="true" (fechar)="fechar.emit()"></app-header>
+</ion-header>
+
+<ion-content class="ion-padding fluy-page-safe">
+  <ion-searchbar
+    aria-label="Buscar cliente"
+    placeholder="Buscar por nome ou WhatsApp"
+    [debounce]="250"
+    (ionInput)="buscar.emit($event.detail.value?.trim() ?? '')"
+  ></ion-searchbar>
+
+  @if (erro(); as mensagem) {
+    <div class="estado" role="alert">
+      <ion-text color="danger">{{ mensagem }}</ion-text>
+      <ion-button fill="outline" (click)="tentarNovamente.emit()">
+        Tentar novamente
+      </ion-button>
+    </div>
+  } @else if (carregando() && clientes().length === 0) {
+    <div class="estado">
+      <ion-spinner aria-label="Carregando clientes"></ion-spinner>
+    </div>
+  } @else {
+    <div class="opcoes">
+      @for (cliente of clientes(); track cliente.id) {
+        <button type="button" class="opcao" (click)="selecionar.emit(cliente)">
+          <span class="opcao__inicial" aria-hidden="true">
+            {{ cliente.nome.charAt(0).toUpperCase() }}
+          </span>
+          <span class="opcao__identificacao">
+            <strong>{{ cliente.nome }}</strong>
+            <small>{{ formatarWhatsapp(cliente.whatsapp) }}</small>
+          </span>
+        </button>
+      } @empty {
+        <app-estado-vazio
+          icone="people-outline"
+          titulo="Nenhuma cliente encontrada"
+          descricao="Tente outro nome ou cadastre a cliente na tela Clientes."
+        ></app-estado-vazio>
+      }
+    </div>
+  }
+</ion-content>

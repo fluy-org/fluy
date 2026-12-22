@@ -6,6 +6,8 @@ import {
   input,
   output,
   signal,
+  ElementRef,
+  inject,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type { LembreteResponseDto } from '@fluy/schema';
@@ -29,6 +31,7 @@ const dadosLembreteSchema = criarLembreteSchema.pick({
 });
 
 import { HeaderComponent } from '@app/shared/components/header/header.component';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 @Component({
   selector: 'app-formulario-lembrete',
@@ -48,14 +51,18 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
   ],
 })
 export class FormularioLembreteComponent {
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   // Nulo cria; preenchido edita o lembrete informado.
   readonly lembrete = input<LembreteResponseDto | null>(null);
   readonly fusoHorario = input<string | null>(null);
+  readonly clienteNome = input<string | null>(null);
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
 
   readonly salvar = output<{ texto: string; data_alvo: string }>();
   readonly cancelar = output<void>();
+  readonly trocarCliente = output<void>();
   readonly erroValidacao = signal<string | null>(null);
   readonly dataSelecionada = signal('');
   readonly modoData = signal<'semana' | 'mes' | 'personalizada' | null>(null);
@@ -111,9 +118,13 @@ export class FormularioLembreteComponent {
     );
 
     if (!resultado.success) {
-      this.erroValidacao.set(
-        resultado.error.issues[0]?.message ?? 'Revise os dados informados.',
-      );
+      const mensagem =
+        resultado.error.issues[0]?.message ?? 'Revise os dados informados.';
+      this.erroValidacao.set(mensagem);
+      this.feedbackFormulario.avisarCamposInvalidos({
+        container: this.elementRef.nativeElement,
+        mensagem,
+      });
       return;
     }
 

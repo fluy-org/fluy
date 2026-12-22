@@ -11,13 +11,16 @@ import type { VisibilidadeAnexo } from '@fluy/schema';
 import { IonButton, IonImg, IonSpinner, IonText } from '@ionic/angular/standalone';
 import type { AnexoAgendamentoVisual } from '@app/features/salao/anexos/contracts';
 import { AnexosAgendamentoService } from '@app/features/salao/anexos/services/anexos-agendamento.service';
+import { addIcons } from 'ionicons';
+import { attachOutline, imagesOutline } from 'ionicons/icons';
+import { EstadoVazioComponent } from '@app/shared/components/estado-vazio/estado-vazio.component';
 
 @Component({
   selector: 'app-galeria-cliente',
   templateUrl: './galeria-cliente.component.html',
   styleUrls: ['./galeria-cliente.component.scss'],
   standalone: true,
-  imports: [IonButton, IonImg, IonSpinner, IonText],
+  imports: [EstadoVazioComponent, IonButton, IonImg, IonSpinner, IonText],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GaleriaClienteComponent implements OnInit, OnDestroy {
@@ -26,13 +29,19 @@ export class GaleriaClienteComponent implements OnInit, OnDestroy {
 
   readonly clienteId = input.required<string>();
   readonly titulo = input.required<string>();
+  readonly tituloVazio = input.required<string>();
   readonly mensagemVazia = input.required<string>();
+  readonly icone = input.required<string>();
   readonly visibilidade = input.required<VisibilidadeAnexo>();
   readonly itens = signal<AnexoAgendamentoVisual[]>([]);
   readonly proximoCursor = signal<string | null>(null);
   readonly carregando = signal(true);
   readonly carregandoMais = signal(false);
   readonly erro = signal<string | null>(null);
+
+  constructor() {
+    addIcons({ attachOutline, imagesOutline });
+  }
 
   ngOnInit(): void {
     void this.carregar();

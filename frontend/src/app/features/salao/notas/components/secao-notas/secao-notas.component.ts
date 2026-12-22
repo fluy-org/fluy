@@ -8,6 +8,7 @@ import {
   output,
   signal,
   untracked,
+  ElementRef,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import type { NotaResponseDto } from '@fluy/schema';
@@ -24,6 +25,11 @@ import type { EscopoAnotacao } from '@app/shared/contracts';
 import { VerMaisComponent } from '@app/shared/components/ver-mais/ver-mais.component';
 import { HoraSalaoPipe } from '@app/shared/pipes/hora-salao.pipe';
 import { zodValidator } from '@app/shared/utils/zod-validator';
+import { addIcons } from 'ionicons';
+import { createOutline } from 'ionicons/icons';
+import { EstadoVazioComponent } from '@app/shared/components/estado-vazio/estado-vazio.component';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
+import { ToastService } from '@app/shared/services/toast.service';
 
 // Bloco embutível (exceção registrada no CLAUDE.md do frontend): a ficha e o
 // detalhe do agendamento listam e gerenciam notas do mesmo jeito, só com
@@ -35,6 +41,7 @@ import { zodValidator } from '@app/shared/utils/zod-validator';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EstadoVazioComponent,
     HoraSalaoPipe,
     IonButton,
     IonText,
@@ -44,6 +51,9 @@ import { zodValidator } from '@app/shared/utils/zod-validator';
   ],
 })
 export class SecaoNotasComponent {
+  private readonly toastService = inject(ToastService);
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly notasService = inject(NotasService);
   private readonly alertController = inject(AlertController);
 
@@ -87,6 +97,7 @@ export class SecaoNotasComponent {
   });
 
   constructor() {
+    addIcons({ createOutline });
     effect(() => {
       const escopo = this.escopo();
 
@@ -128,9 +139,7 @@ export class SecaoNotasComponent {
     const texto = textoNotaSchema.safeParse(this.texto.value);
 
     if (!texto.success) {
-      this.erroFormulario.set(
-        texto.error.issues[0]?.message ?? 'Revise o texto informado.',
-      );
+      this.erroFormulario.set(this.avisarTextoInvalido(texto.error.issues));
       return;
     }
 
@@ -146,6 +155,7 @@ export class SecaoNotasComponent {
       });
       this.texto.reset();
       this.notasAlteradas.emit(true);
+      void this.toastService.sucesso('Nota adicionada').catch(() => {});
     } catch (error) {
       if (!(error instanceof ApiError)) {
         throw error;
@@ -184,9 +194,7 @@ export class SecaoNotasComponent {
     const texto = textoNotaSchema.safeParse(this.textoEdicao.value);
 
     if (!texto.success) {
-      this.erroEdicao.set(
-        texto.error.issues[0]?.message ?? 'Revise o texto informado.',
-      );
+      this.erroEdicao.set(this.avisarTextoInvalido(texto.error.issues));
       return;
     }
 
@@ -198,6 +206,7 @@ export class SecaoNotasComponent {
         dados: { texto: texto.data },
       });
       this.notaEmEdicaoId.set(null);
+      void this.toastService.sucesso('Nota atualizada').catch(() => {});
     } catch (error) {
       if (!(error instanceof ApiError)) {
         throw error;
@@ -235,12 +244,24 @@ export class SecaoNotasComponent {
       this.notasAlteradas.emit(
         this.notas().length > 0 || this.proximoCursor() !== null,
       );
+      void this.toastService.sucesso('Nota excluída').catch(() => {});
     } catch (error) {
       this.tratarErro({
         error,
         mensagemOffline: 'Sem conexão. A nota não foi excluída.',
       });
     }
+  }
+
+  private avisarTextoInvalido(
+    issues: ReadonlyArray<{ message: string }>,
+  ): string {
+    const mensagem = issues[0]?.message ?? 'Revise o texto informado.';
+    this.feedbackFormulario.avisarCamposInvalidos({
+      container: this.elementRef.nativeElement,
+      mensagem,
+    });
+    return mensagem;
   }
 
   private async carregar(escopo: EscopoAnotacao): Promise<void> {

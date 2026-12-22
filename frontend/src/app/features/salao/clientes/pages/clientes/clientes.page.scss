@@ -26,13 +26,6 @@
   margin: 0;
 }
 
-ion-searchbar {
-  --background: var(--fluy-color-input);
-  --border-radius: var(--fluy-radius-lg);
-  --box-shadow: var(--fluy-shadow-sm);
-  padding-inline: 0;
-}
-
 .feedback {
   display: grid;
   place-items: center;
@@ -82,12 +75,6 @@ ion-searchbar {
 .adicionar-cliente {
   margin: 0 0 12px;
   min-height: 44px;
-}
-ion-searchbar {
-  border: 1px solid var(--fluy-color-border);
-  border-radius: 12px;
-  padding: 0;
-  --box-shadow: none;
 }
 .clientes-filtros {
   gap: 8px;

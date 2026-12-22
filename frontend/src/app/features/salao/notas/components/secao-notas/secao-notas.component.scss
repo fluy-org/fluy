@@ -1,5 +1,9 @@
 :host {
   display: block;
+  padding: var(--fluy-space-4);
+  border-radius: 20px;
+  background: var(--fluy-color-surface);
+  box-shadow: var(--fluy-shadow-md);
 }
 
 .titulo {
@@ -62,7 +66,7 @@
 }
 
 .nova-nota > ion-button {
-  margin: 0;
+  justify-self: stretch;
 }
 
 .mensagem-erro {
@@ -70,9 +74,4 @@
   margin: 0;
   color: var(--fluy-color-danger);
   font-size: var(--fluy-font-size-small);
-}
-
-.vazio {
-  margin: 0;
-  color: var(--fluy-color-muted);
 }

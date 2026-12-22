@@ -27,12 +27,16 @@
     ></app-ver-mais>
   }
 } @else {
-  <p class="vazio">Nenhum lembrete ativo.</p>
+  <app-estado-vazio
+    icone="notifications-outline"
+    titulo="Nenhum lembrete ativo"
+    descricao="Programe um retorno ou uma tarefa para esta cliente."
+  ></app-estado-vazio>
 }
 
 @if (!somenteLeitura()) {
   <ion-button
-    class="adicionar"
+    class="adicionar fluy-acao-secao"
     expand="block"
     fill="outline"
     (click)="abrirFormulario()"

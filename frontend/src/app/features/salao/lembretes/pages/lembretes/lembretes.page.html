@@ -11,6 +11,11 @@
       (ionInput)="atualizarPesquisa($event.detail.value)"
     ></ion-searchbar>
 
+    <ion-button class="novo-lembrete" expand="block" (click)="abrirNovoLembrete()">
+      <ion-icon slot="start" name="add-outline" aria-hidden="true"></ion-icon>
+      Novo lembrete
+    </ion-button>
+
     <div class="lembretes-filtros">
       <ion-select
         aria-label="Filtrar lembretes por data"
@@ -59,15 +64,17 @@
       <ion-text color="danger"><p>{{ erro() }}</p></ion-text>
     </div>
     } @case ('vazio') {
-    <ion-card class="feedback-card">
-      <ion-card-content>Nenhum lembrete ativo.</ion-card-content>
-    </ion-card>
+    <app-estado-vazio
+      icone="notifications-outline"
+      titulo="Nenhum lembrete ativo"
+      descricao="Crie um lembrete para não esquecer de retornar a uma cliente."
+    ></app-estado-vazio>
     } @case ('sem-resultados') {
-    <ion-card class="feedback-card">
-      <ion-card-content>
-        Nenhum lembrete encontrado para estes filtros.
-      </ion-card-content>
-    </ion-card>
+    <app-estado-vazio
+      icone="notifications-outline"
+      titulo="Nenhum lembrete encontrado"
+      descricao="Mude a busca ou os filtros para ver outros lembretes."
+    ></app-estado-vazio>
     } @case ('lista') {
     <section class="lembretes-lista" aria-label="Lista de lembretes">
       @for (lembrete of lembretes(); track lembrete.id) {
@@ -96,6 +103,36 @@
   </section>
 </ion-content>
 <app-navegacao-painel></app-navegacao-painel>
+
+<ion-modal
+  [isOpen]="novoLembreteAberto()"
+  (didDismiss)="aoFecharNovoLembrete()"
+>
+  <ng-template>
+    @if (clienteDoNovoLembrete(); as cliente) {
+      <app-formulario-lembrete
+        [clienteNome]="cliente.nome"
+        [fusoHorario]="fusoHorario()"
+        [salvando]="salvando()"
+        [erroExterno]="erroFormulario()"
+        (salvar)="criarLembrete($event)"
+        (trocarCliente)="clienteDoNovoLembrete.set(null)"
+        (cancelar)="fecharNovoLembrete()"
+      ></app-formulario-lembrete>
+    } @else {
+      <app-seletor-cliente
+        titulo="Lembrete para qual cliente?"
+        [clientes]="clientes()"
+        [carregando]="carregandoClientes()"
+        [erro]="erroClientes()"
+        (buscar)="buscarClientes($event)"
+        (selecionar)="clienteDoNovoLembrete.set($event)"
+        (tentarNovamente)="buscarClientes()"
+        (fechar)="fecharNovoLembrete()"
+      ></app-seletor-cliente>
+    }
+  </ng-template>
+</ion-modal>
 
 <ion-modal [isOpen]="lembreteEmEdicao() !== null" (didDismiss)="fecharEdicao()">
   <ng-template>

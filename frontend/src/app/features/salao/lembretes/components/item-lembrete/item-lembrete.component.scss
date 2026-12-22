@@ -6,8 +6,9 @@
   display: grid;
   gap: var(--fluy-space-2);
   padding: var(--fluy-space-3);
-  border: 1px solid var(--fluy-color-border-soft);
-  border-radius: var(--fluy-radius-md);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--fluy-color-surface-muted);
 }
 
 .lembrete--atrasado {
