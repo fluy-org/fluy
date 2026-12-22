@@ -157,6 +157,12 @@
   z-index: 1001;
 }
 
+@media (max-width: 900px) {
+  :host(.central-flutuante) {
+    right: var(--fluy-space-2);
+  }
+}
+
 :host(.central-flutuante) .acionador {
   color: var(--fluy-color-title);
   --color: var(--fluy-color-title);

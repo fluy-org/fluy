@@ -34,7 +34,7 @@
   --fluy-color-background: #fcfbff;
   --fluy-color-surface: #ffffff;
   --fluy-color-surface-muted: #f1edff;
-  --fluy-color-input: #fbfaff;
+  --fluy-color-input: #f6f3ff;
   --fluy-color-overlay: rgba(18, 12, 42, 0.58);
 
   /* Textos */
@@ -74,6 +74,8 @@
   --fluy-color-info-rgb: 37, 99, 235;
   --fluy-color-info-bg: #eff6ff;
   --fluy-color-info-border: #bfdbfe;
+
+  --fluy-color-on-status: #ffffff;
 
   /* Tipografia */
   --fluy-font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont,
@@ -133,13 +135,35 @@
 
   --ion-color-success: var(--fluy-color-success);
   --ion-color-success-rgb: var(--fluy-color-success-rgb);
+  --ion-color-success-contrast: var(--fluy-color-on-status);
   --ion-color-danger: var(--fluy-color-danger);
   --ion-color-danger-rgb: var(--fluy-color-danger-rgb);
+  --ion-color-danger-contrast: var(--fluy-color-on-status);
   --ion-color-warning: var(--fluy-color-warning);
   --ion-color-warning-rgb: var(--fluy-color-warning-rgb);
   --ion-color-medium: var(--fluy-color-muted);
+  --ion-color-medium-contrast: var(--fluy-color-on-status);
   --ion-color-light: var(--fluy-color-surface-muted);
   --ion-color-light-contrast: var(--fluy-color-title);
+  --ion-color-dark: var(--fluy-color-title);
+  --ion-color-dark-contrast: var(--fluy-color-background);
+
+  /*
+   * Sem estas variantes o Ionic usa os cinzas e pastéis do tema claro padrão,
+   * que viram bordas e fundos brancos no tema escuro.
+   */
+  --ion-color-success-shade: color-mix(in srgb, var(--fluy-color-success) 88%, black);
+  --ion-color-success-tint: color-mix(in srgb, var(--fluy-color-success) 90%, white);
+  --ion-color-danger-shade: color-mix(in srgb, var(--fluy-color-danger) 88%, black);
+  --ion-color-danger-tint: color-mix(in srgb, var(--fluy-color-danger) 90%, white);
+  --ion-color-warning-shade: color-mix(in srgb, var(--fluy-color-warning) 88%, black);
+  --ion-color-warning-tint: color-mix(in srgb, var(--fluy-color-warning) 90%, white);
+  --ion-color-medium-shade: color-mix(in srgb, var(--fluy-color-muted) 88%, black);
+  --ion-color-medium-tint: color-mix(in srgb, var(--fluy-color-muted) 90%, white);
+  --ion-color-light-shade: var(--fluy-color-border-soft);
+  --ion-color-light-tint: var(--fluy-color-surface-muted);
+  --ion-color-dark-shade: color-mix(in srgb, var(--fluy-color-title) 88%, black);
+  --ion-color-dark-tint: color-mix(in srgb, var(--fluy-color-title) 90%, white);
   --ion-toolbar-background: var(--fluy-color-background);
   --ion-toolbar-color: var(--fluy-color-title);
 
@@ -169,7 +193,8 @@
     --fluy-color-background: #100c27;
     --fluy-color-surface: #1b1436;
     --fluy-color-surface-muted: #251c43;
-    --fluy-color-input: #201a39;
+    --fluy-color-input: #281f47;
+    --fluy-color-on-status: #100c27;
     --fluy-color-overlay: rgba(4, 3, 15, 0.8);
     --fluy-gradient-summary: linear-gradient(135deg, #32163e 0%, #251949 100%);
     --fluy-shadow-brand: 0 8px 20px rgba(183, 70, 255, 0.22);

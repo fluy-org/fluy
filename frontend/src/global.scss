@@ -86,9 +86,8 @@ ion-item {
 ion-card {
   --background: var(--fluy-color-surface);
   --color: var(--fluy-color-body);
-  border: 1px solid var(--fluy-color-border-soft);
   border-radius: 18px;
-  box-shadow: var(--fluy-shadow-sm);
+  box-shadow: var(--fluy-shadow-md);
 }
 
 ion-button {
@@ -140,14 +139,16 @@ ion-button[fill='outline'] {
   --color: var(--fluy-color-primary);
 }
 
-ion-searchbar {
-  --background: var(--fluy-color-input);
+/* O [class] vence a especificidade dos estilos internos do Ionic. */
+ion-searchbar[class] {
+  --background: var(--fluy-color-surface-muted);
   --color: var(--fluy-color-body);
   --placeholder-color: var(--fluy-color-placeholder);
   --icon-color: var(--fluy-color-muted);
   --clear-button-color: var(--fluy-color-muted);
   --box-shadow: none;
   --border-radius: 14px;
+  padding: 0;
 }
 
 ion-input,
@@ -155,9 +156,9 @@ ion-textarea {
   --color: var(--fluy-color-body);
 }
 
-ion-input,
-ion-textarea,
-ion-select {
+ion-input[class],
+ion-textarea[class],
+ion-select[class] {
   --placeholder-color: var(--fluy-color-placeholder);
   --placeholder-opacity: 1;
   --highlight-color-focused: var(--fluy-color-focus);
@@ -186,12 +187,12 @@ ion-select::part(icon) {
 ion-input:not(ion-item ion-input):not([fill='outline']),
 ion-textarea:not(ion-item ion-textarea):not([fill='outline']),
 ion-select:not(ion-item ion-select):not([fill='outline']) {
-  --background: var(--fluy-color-input);
+  --background: transparent;
   --padding-start: var(--fluy-space-3);
   --padding-end: var(--fluy-space-3);
   background: var(--fluy-color-input);
-  border: 1px solid var(--fluy-color-border);
-  border-radius: var(--fluy-radius-md);
+  border: 1px solid var(--fluy-color-border-soft);
+  border-radius: var(--fluy-radius-lg);
 }
 
 ion-textarea:not(ion-item ion-textarea):not([fill='outline']) {
@@ -207,6 +208,15 @@ ion-input:not(ion-item ion-input):not([fill='outline']):focus-within,
 ion-textarea:not(ion-item ion-textarea):not([fill='outline']):focus-within,
 ion-select:not(ion-item ion-select):not([fill='outline']):focus-within {
   border-color: var(--fluy-color-focus);
+}
+
+ion-input:not(ion-item ion-input).ng-invalid.ng-touched,
+ion-textarea:not(ion-item ion-textarea).ng-invalid.ng-touched,
+ion-select:not(ion-item ion-select).ng-invalid.ng-touched,
+ion-input:not(ion-item ion-input)[data-invalido='true'],
+app-campo-whatsapp.ng-invalid.ng-touched ion-input:not(ion-item ion-input) {
+  --border-color: var(--fluy-color-danger);
+  border-color: var(--fluy-color-danger) !important;
 }
 
 ion-modal {
@@ -249,6 +259,33 @@ ion-menu ion-toolbar {
  * controlado pelos tokens definidos em theme/variables.scss.
  */
 /* @import '@ionic/angular/css/palettes/dark.system.css'; */
+
+/* Ação principal de um bloco de conteúdo: mesmo tamanho em toda a ficha. */
+.fluy-acao-secao {
+  min-height: 44px;
+  margin-inline: 0;
+  margin-bottom: 0;
+}
+
+/* A sombra padrão do Ionic vira uma faixa cinza sob o cabeçalho no tema claro. */
+ion-header[class] {
+  box-shadow: none;
+}
+
+/* Evita que o texto pareça cortado ao passar por baixo do cabeçalho. */
+.fluy-cabecalho-suave {
+  position: relative;
+  box-shadow: none;
+}
+
+.fluy-cabecalho-suave::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 16px;
+  background: linear-gradient(var(--fluy-color-background), transparent);
+  pointer-events: none;
+}
 
 /*
  * Área de rolagem segura para todas as páginas.

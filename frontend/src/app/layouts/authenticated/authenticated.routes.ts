@@ -12,6 +12,13 @@ export const AUTHENTICATED_ROUTES: Routes = [
       ).then((m) => m.PrimeirosPassosPage),
   },
   {
+    path: 'revisao',
+    loadComponent: () =>
+      import(
+        '@app/features/salao/primeiros-passos/pages/revisao/revisao.page'
+      ).then((m) => m.RevisaoPage),
+  },
+  {
     path: 'agenda',
     loadChildren: () =>
       import('@app/features/salao/agenda/agenda.routes').then(
