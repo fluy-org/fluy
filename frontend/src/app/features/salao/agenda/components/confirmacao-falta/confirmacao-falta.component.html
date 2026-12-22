@@ -30,24 +30,23 @@
   @if (erroExterno()) {
     <p class="mensagem-erro">{{ erroExterno() }}</p>
   }
-
-  <div class="acoes-formulario">
-    <ion-button
-      type="button"
-      fill="outline"
-      [disabled]="salvando()"
-      (click)="cancelarFalta()"
-    >
-      Voltar
-    </ion-button>
-
-    <ion-button
-      type="button"
-      color="danger"
-      [disabled]="salvando()"
-      (click)="confirmarFalta()"
-    >
-      {{ salvando() ? 'Marcando...' : 'Marcar falta' }}
-    </ion-button>
-  </div>
 </ion-content>
+<div class="fluy-rodape-formulario">
+  <ion-button
+    type="button"
+    fill="clear"
+    color="medium"
+    [disabled]="salvando()"
+    (click)="cancelarFalta()"
+  >
+    Voltar
+  </ion-button>
+  <ion-button
+    type="button"
+    color="danger"
+    [disabled]="salvando()"
+    (click)="confirmarFalta()"
+  >
+    {{ salvando() ? 'Marcando...' : 'Marcar falta' }}
+  </ion-button>
+</div>

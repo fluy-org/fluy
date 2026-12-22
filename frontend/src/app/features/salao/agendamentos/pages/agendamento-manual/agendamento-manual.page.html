@@ -106,7 +106,7 @@
               <span>Não encontrou a cliente?</span>
               <ion-button
                 type="button"
-                fill="clear"
+                class="fluy-botao-suave"
                 size="small"
                 (click)="abrirFormularioCliente()"
               >
@@ -255,7 +255,11 @@
 
 @if (!carregandoInicial()) {
 <div class="agendamento-actions" role="group" aria-label="Ações do agendamento">
-  <ion-button type="button" fill="outline" (click)="cancelarAgendamento()">
+  <ion-button
+    type="button"
+    class="fluy-botao-suave"
+    (click)="cancelarAgendamento()"
+  >
     Cancelar
   </ion-button>
   <ion-button

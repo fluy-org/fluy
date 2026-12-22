@@ -8,6 +8,7 @@ import {
   ElementRef,
   inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type {
   AgendamentoDetalheResponseDto,
@@ -100,6 +101,12 @@ export class FormularioConclusaoComponent {
     { validators: zodValidator(concluirAgendamentoSchema) },
   );
 
+  constructor() {
+    this.formulario.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.erroValidacao.set(null));
+  }
+
   alternarAnexos(): void {
     this.anexosAbertos.update((aberto) => !aberto);
   }
@@ -134,7 +141,7 @@ export class FormularioConclusaoComponent {
     // consciente do fluxo 07 é a tela, não o contrato.
     if (this.metodoExigido() && !this.valorNaoRecebido() && !metodoPagamento) {
       this.avisarErro(
-        'Selecione o método do pagamento ou marque que não recebeu o valor pendente.',
+        'Escolha como recebeu ou marque que não recebeu o valor pendente.',
       );
       return;
     }

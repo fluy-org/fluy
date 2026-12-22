@@ -137,6 +137,14 @@ export class FormularioRemarcacaoComponent {
     this.formulario.markAllAsTouched();
     this.erroValidacao.set(null);
 
+    const { data, hora_inicio } = this.formulario.getRawValue();
+    if (!data || !hora_inicio) {
+      this.avisarErro(
+        data ? 'Escolha o novo horário.' : 'Escolha o novo dia e o horário.',
+      );
+      return;
+    }
+
     const resultado = remarcarAgendamentoSchema.safeParse(
       this.formulario.getRawValue(),
     );

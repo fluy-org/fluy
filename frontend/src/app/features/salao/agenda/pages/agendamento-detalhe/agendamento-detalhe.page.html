@@ -35,10 +35,6 @@
           [agendamento]="detalhe"
         ></app-detalhe-agendamento>
 
-        @for (aviso of avisos(); track aviso) {
-          <p class="aviso">{{ aviso }}</p>
-        }
-
         <ion-segment
           class="abas-detalhe"
           [value]="abaAtiva()"
@@ -100,11 +96,11 @@
             expand="block"
             (click)="acionar('concluir')"
           >
-            Concluir atendimento
+            Concluir
           </ion-button>
         }
         <ion-button
-          fill="outline"
+          class="fluy-botao-suave rodape-acoes__mais"
           aria-label="Mais ações"
           (click)="abrirMaisAcoes()"
         >

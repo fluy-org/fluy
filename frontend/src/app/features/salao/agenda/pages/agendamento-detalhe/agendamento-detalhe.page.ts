@@ -62,7 +62,6 @@ import {
   ACOES_DO_ATENDIMENTO,
   ACOES_SEM_ATENDIMENTO,
   ESTILO_ACAO_AGENDAMENTO,
-  ROTULO_AVISO_ACAO_AGENDAMENTO,
 } from '@app/features/salao/agenda/agenda-data';
 
 import type { EstadoPaginaDetalhe } from '@app/features/salao/agenda/contracts';
@@ -179,12 +178,6 @@ export class AgendamentoDetalhePage implements OnInit {
 
   readonly acoesSemAtendimento = computed(() =>
     this.montarAcoes(ACOES_SEM_ATENDIMENTO),
-  );
-
-  readonly avisos = computed(() =>
-    (this.agendamento()?.avisos ?? []).map(
-      (aviso) => ROTULO_AVISO_ACAO_AGENDAMENTO[aviso] ?? aviso,
-    ),
   );
 
   constructor() {
@@ -388,7 +381,7 @@ export class AgendamentoDetalhePage implements OnInit {
     return this.executarAcao({
       operacao: (id) => this.agendaService.cancelar({ id, dados }),
       mensagemOffline: 'Sem conexão. O cancelamento não foi registrado.',
-      mensagemSucesso: 'Agendamento cancelado. A cliente foi avisada.',
+      mensagemSucesso: 'Agendamento cancelado. Avise a cliente pelo WhatsApp.',
     });
   }
 

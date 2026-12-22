@@ -85,7 +85,7 @@
     </div>
     @switch (relacaoComHoje()) {
       @case ('passado') {
-        <h2>Nenhum atendimento neste dia.</h2>
+        <h2>Nenhum atendimento neste dia</h2>
         <ion-text color="medium">
           <p>Não há registros de atendimentos para esta data.</p>
         </ion-text>
@@ -93,16 +93,13 @@
       @case ('hoje') {
         <h2>Nenhum atendimento hoje</h2>
         <ion-text color="medium">
-          <p>
-            Nenhum atendimento hoje. Compartilhe seu link para receber
-            agendamentos
-          </p>
+          <p>Marque um horário ou compartilhe seu link com as clientes.</p>
         </ion-text>
       }
       @case ('futuro') {
-        <h2>Nenhum atendimento marcado ainda.</h2>
+        <h2>Nenhum atendimento marcado</h2>
         <ion-text color="medium">
-          <p>Adicione um atendimento para começar ou aguarde novas reservas.</p>
+          <p>Marque um horário ou aguarde as reservas pelo seu link.</p>
         </ion-text>
       }
     }
@@ -115,16 +112,6 @@
         <ion-icon slot="start" name="add-outline" aria-hidden="true"></ion-icon>
         Novo agendamento
       </ion-button>
-      @if (relacaoComHoje() === 'hoje' && setup()?.subdominio) {
-        <ion-button fill="outline" (click)="compartilharLinkPublico()">
-          <ion-icon
-            slot="start"
-            name="share-social-outline"
-            aria-hidden="true"
-          ></ion-icon>
-          Compartilhar link
-        </ion-button>
-      }
     </div>
   </div>
   } @case ('lista') { @if (agenda) { @let agrupados = grupos();

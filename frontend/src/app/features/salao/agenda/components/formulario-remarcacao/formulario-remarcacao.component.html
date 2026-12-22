@@ -46,7 +46,7 @@
             {{ formulario.controls.hora_inicio.value }}
           </strong>
         </p>
-        <p class="resumo__aviso">A cliente será notificada da alteração.</p>
+        <p class="resumo__aviso">O aviso aparece para a cliente na página do salão. Combine também pelo WhatsApp.</p>
       </section>
     }
 
@@ -61,24 +61,23 @@
     @if (erroExterno()) {
       <p class="mensagem-erro">{{ erroExterno() }}</p>
     }
-
-    <div class="acoes-formulario">
-      <ion-button
-        type="button"
-        fill="outline"
-        [disabled]="salvando()"
-        (click)="cancelarFormulario()"
-      >
-        Voltar
-      </ion-button>
-
-      <ion-button
-        type="button"
-        [disabled]="salvando() || avaliando()"
-        (click)="enviarFormulario()"
-      >
-        {{ avaliando() ? 'Verificando horário…' : salvando() ? 'Remarcando...' : 'Remarcar' }}
-      </ion-button>
-    </div>
   </form>
 </ion-content>
+<div class="fluy-rodape-formulario">
+  <ion-button
+    type="button"
+    fill="clear"
+    color="medium"
+    [disabled]="salvando()"
+    (click)="cancelarFormulario()"
+  >
+    Voltar
+  </ion-button>
+  <ion-button
+    type="button"
+    [disabled]="salvando() || avaliando()"
+    (click)="enviarFormulario()"
+  >
+    {{ avaliando() ? 'Verificando...' : salvando() ? 'Remarcando...' : 'Remarcar' }}
+  </ion-button>
+</div>

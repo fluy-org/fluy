@@ -14,7 +14,6 @@ import {
   addOutline,
   alertCircleOutline,
   closeOutline,
-  shareSocialOutline,
 } from 'ionicons/icons';
 import {
   IonContent,
@@ -77,7 +76,6 @@ export class AgendaPage implements OnInit, OnDestroy {
       addOutline,
       alertCircleOutline,
       closeOutline,
-      shareSocialOutline,
     });
   }
   private readonly agendaService = inject(AgendaService);

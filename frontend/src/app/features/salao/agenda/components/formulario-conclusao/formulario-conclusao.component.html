@@ -44,6 +44,9 @@
           </ion-select-option>
         }
       </ion-select>
+      @if (erroValidacao(); as erro) {
+        <ion-text class="mensagem-erro" role="alert">{{ erro }}</ion-text>
+      }
 
       <ion-toggle
         class="valor-nao-recebido"
@@ -88,27 +91,33 @@
       }
     </div>
 
-    @if (erroValidacao()) {
-      <ion-text class="mensagem-erro">{{ erroValidacao() }}</ion-text>
-    }
-
     @if (erroExterno()) {
       <ion-text class="mensagem-erro">{{ erroExterno() }}</ion-text>
     }
 
-    <div class="acoes-formulario">
-      <ion-button
-        type="button"
-        fill="outline"
-        [disabled]="salvando()"
-        (click)="cancelarFormulario()"
-      >
-        Cancelar
-      </ion-button>
-
-      <ion-button type="submit" [disabled]="salvando()">
-        {{ salvando() ? "Concluindo..." : "Concluir atendimento" }}
-      </ion-button>
-    </div>
+    <button
+      type="submit"
+      class="fluy-submit-oculto"
+      tabindex="-1"
+      aria-hidden="true"
+    ></button>
   </form>
 </ion-content>
+<div class="fluy-rodape-formulario">
+  <ion-button
+    type="button"
+    fill="clear"
+    color="medium"
+    [disabled]="salvando()"
+    (click)="cancelarFormulario()"
+  >
+    Cancelar
+  </ion-button>
+  <ion-button
+    type="button"
+    [disabled]="salvando()"
+    (click)="enviarFormulario()"
+  >
+    {{ salvando() ? 'Concluindo...' : 'Concluir' }}
+  </ion-button>
+</div>

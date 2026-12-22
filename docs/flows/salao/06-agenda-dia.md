@@ -34,7 +34,7 @@ Ao abrir o detalhe:
 
 ## Variações
 
-- **Dia sem agendamentos:** exibe estado vazio contextualizado conforme a data no fuso do salão (passado: `"Nenhum atendimento neste dia."`; hoje: `"Nenhum atendimento hoje. Compartilhe seu link para receber agendamentos"` com atalho de compartilhamento; futuro: `"Nenhum atendimento marcado ainda."`), sempre com botão de **Novo agendamento** além do botão flutuante fixo.
+- **Dia sem agendamentos:** exibe estado vazio contextualizado conforme a data no fuso do salão (passado: `"Nenhum atendimento neste dia"`; hoje: `"Nenhum atendimento hoje"`; futuro: `"Nenhum atendimento marcado"`), com a orientação de marcar um horário ou usar o link. O compartilhamento fica só na faixa do topo. O estado vem sempre com botão de **Novo agendamento** além do botão flutuante fixo.
 - **Agenda cheia:** todos os slots ocupados; UI destaca isso.
 - **Existem `Reservado`s expirando em breve:** UI destaca (ex.: "aguardando pagamento, expira em 5min").
 - **Cliente cancelou de última hora:** notificação em tempo real; card do agendamento vai para `Cancelado`.
