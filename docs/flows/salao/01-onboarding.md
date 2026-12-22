@@ -43,7 +43,7 @@ estado `sem-salao` direciona ao onboarding e `com-salao` direciona ao painel.
    - 3. Cadastrar chave Pix (recomendado — atalho para `/painel/configuracao`, explicando que sem Pix clientes pagam tudo no salão e não há sinal antecipado).
    - 4. Compartilhar link público (com botões de copiar e compartilhar via Web Share API / WhatsApp).
 11. Enquanto houver pendências obrigatórias (sem procedimento ativo ou sem disponibilidade):
-   - A agenda exibe card de destaque "Falta pouco para receber agendamentos" com o próximo passo e atalho para o checklist.
+   - A agenda exibe, logo abaixo do cabeçalho, uma barra de status "Seu salão ainda não está pronto para operar" com o que falta e atalho para o checklist. Sem pendências, a barra passa a "Tudo certo para você operar", com atalhos para compartilhar o link e para a **Revisão do salão**. Forma de recebimento não impede o salão de operar.
    - A página pública exibe "Este salão ainda está configurando a agenda" com botão para contato via WhatsApp.
 12. Demais configurações **assumem defaults sensatos** e ficam disponíveis para ajuste posterior em Configurações:
    - Granularidade: 30min
@@ -52,7 +52,10 @@ estado `sem-salao` direciona ao onboarding e `com-salao` direciona ao painel.
    - Antecedência mínima: 2h
    - Antecedência máxima: 60 dias
    - Informações pré-procedimento, mensagem personalizada: vazios (opcional editar)
-13. O link público do salão fica acessível a qualquer momento em Primeiros passos, no topo da agenda e em Configurações (mesmo que a consulta de regras falhe).
+   - As telas abertas pelo checklist ou pela revisão voltam para a origem depois de salvar. Abertas diretamente, permanecem onde estão.
+   - O checklist pode ser pulado ou concluído a qualquer momento, seguindo para a Agenda. Com os 4 passos completos, mostra o estado "Tudo pronto!".
+   - A **Revisão do salão** (`/painel/revisao`) resume procedimentos ativos, dias e horários, recebimento e dados do salão, cada um com atalho para editar.
+13. O link público do salão fica acessível a qualquer momento em Primeiros passos, na barra de status da agenda (quando o salão está pronto) e em Configurações, na aba Página de agendamento (mesmo que a consulta de regras falhe).
 14. Salão pode explorar demais configurações no painel a qualquer momento.
 
 ## Variações

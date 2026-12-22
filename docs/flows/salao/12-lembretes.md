@@ -28,6 +28,13 @@ Permitir que o salão registre "to-dos futuros" relacionados a clientes (manuten
 5. Se tem data alvo: no dia, sistema notifica o salão.
 6. Se não tem data: só fica como observação no histórico da cliente / no agendamento.
 
+## Passo a passo (novo lembrete pela tela de lembretes)
+
+1. Salão acessa "Lembretes" e toca em "Novo lembrete".
+2. Busca e escolhe a cliente.
+3. Preenche texto e data alvo (obrigatória neste caminho).
+4. Sistema salva e atualiza a lista respeitando os filtros ativos.
+
 ## Passo a passo (aba de lembretes)
 
 1. Salão acessa aba "Lembretes".

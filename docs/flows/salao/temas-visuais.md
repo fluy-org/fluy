@@ -19,9 +19,21 @@ seus rótulos para não depender somente de cor.
 
 As quatro páginas principais compartilham navegação inferior no celular,
 agora também disponível em Lembretes, com cinco destinos fixos para não
-trocar a posição dos atalhos entre páginas. A navegação usa
+trocar a posição dos atalhos entre páginas: Agenda, Procedimentos, Clientes,
+Lembretes e **Mais**. A navegação usa
 ícones acima dos rótulos e indicação da seção atual. A barra participa do
-layout e não sobrepõe o conteúdo. As outras funções seguem acessíveis no menu.
+layout e não sobrepõe o conteúdo. 
+
+**Mais** abre um painel que sobe da borda inferior com Novo agendamento,
+Faturamento, Disponibilidade, Revisão do salão, Primeiros passos,
+Configurações e Sair. Tocar em Mais, tocar na alça da barra ou arrastar a barra
+para cima abre o mesmo painel. O menu do topo só existe no desktop, onde a barra
+inferior não aparece: em cada tamanho de tela há um único menu.
+
+Cartões, campos e caixas se separam do fundo por tom de superfície e sombra
+suave, sem borda clara. Borda forte fica reservada a foco, seleção e erro.
+Barras de ação fixas (como "Alterações não salvas") ficam acima da navegação
+inferior.
 
 A agenda oferece cinco datas em torno do dia selecionado, além do calendário
 mensal. Continua mostrando somente os atendimentos de um dia, sem grade
