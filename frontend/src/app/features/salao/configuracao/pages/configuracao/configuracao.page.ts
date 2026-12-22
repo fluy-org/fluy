@@ -10,8 +10,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   type AbstractControl,
   FormControl,
@@ -60,9 +60,13 @@ import {
 import { addIcons } from 'ionicons';
 import {
   informationCircleOutline,
+  linkOutline,
+  optionsOutline,
   qrCodeOutline,
   storefrontOutline,
+  walletOutline,
 } from 'ionicons/icons';
+import type { AbaConfiguracao } from '@app/features/salao/configuracao/contracts';
 import { ApiError } from '@app/core/errors/api-error';
 import type { PodeDesativarPagina } from '@app/core/guards/alteracoes-nao-salvas.guard';
 import {
@@ -71,11 +75,13 @@ import {
   OPCOES_MODALIDADE_COBRANCA_ONLINE,
   PLACEHOLDERS_TIPO_CHAVE_PIX,
   ROTULOS_TIPO_CHAVE_PIX,
+  ABAS_CONFIGURACAO,
 } from '@app/features/salao/configuracao/configuracao-data';
 import {
   formatarChavePixParaInput,
   mascararChavePix,
   zodNumeroValidator,
+  resolverAbaConfiguracao,
 } from '@app/features/salao/configuracao/configuracao-utils';
 import { ConfiguracaoService } from '@app/features/salao/configuracao/services/configuracao.service';
 import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
@@ -88,6 +94,9 @@ import { ToastService } from '@app/shared/services/toast.service';
 import { validationError } from '@app/shared/utils/validation-error';
 import { aplicarErrosZodNoFormulario } from '@app/shared/utils/zod-form-errors';
 import { zodValidator } from '@app/shared/utils/zod-validator';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
+import { NavegacaoPainelComponent } from '@app/shared/components/navegacao-painel/navegacao-painel.component';
+import { RetornoService } from '@app/shared/services/retorno.service';
 
 @Component({
   selector: 'app-configuracao',
@@ -101,6 +110,7 @@ import { zodValidator } from '@app/shared/utils/zod-validator';
     FieldErrorComponent,
     HeaderComponent,
     LinkPublicoComponent,
+    NavegacaoPainelComponent,
     IonButton,
     IonCard,
     IonCardContent,
@@ -123,17 +133,30 @@ import { zodValidator } from '@app/shared/utils/zod-validator';
   ],
 })
 export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
-  private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly retornoService = inject(RetornoService);
   private readonly configuracaoService = inject(ConfiguracaoService);
   private readonly cepService = inject(CepService);
   private readonly alertController = inject(AlertController);
   private readonly toastService = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
-  readonly secaoPagamentos =
-    viewChild<ElementRef<HTMLElement>>('secaoPagamentos');
+  private readonly conteudo = viewChild(IonContent);
+  private readonly parametros = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
 
+  readonly abas = ABAS_CONFIGURACAO;
+  readonly abaAtiva = computed(() =>
+    resolverAbaConfiguracao({
+      aba: this.parametros().get('aba'),
+      secao: this.parametros().get('secao'),
+    }),
+  );
+  readonly voltarPara = signal('/painel/agenda');
   readonly carregando = signal(true);
   readonly salvando = signal(false);
   readonly erroCarregamento = signal<string | null>(null);
@@ -334,8 +357,11 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   constructor() {
     addIcons({
       informationCircleOutline,
+      linkOutline,
+      optionsOutline,
       qrCodeOutline,
       storefrontOutline,
+      walletOutline,
     });
 
     this.formularioRecebimento.controls.tipo_chave.valueChanges
@@ -360,6 +386,45 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     void this.carregarLinkPublico();
   }
 
+  ionViewWillEnter(): void {
+    this.voltarPara.set(
+      this.retornoService.obterDestino() ?? '/painel/agenda',
+    );
+  }
+
+  async abrirAba(aba: AbaConfiguracao): Promise<void> {
+    if (aba === this.abaAtiva()) {
+      return;
+    }
+
+    await this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { aba, secao: null },
+      queryParamsHandling: 'merge',
+    });
+    await this.conteudo()?.scrollToTop();
+  }
+
+  abaAlterada(aba: AbaConfiguracao): boolean {
+    switch (aba) {
+      case 'recebimento':
+        return this.formularioRecebimento.dirty || this.regrasPagamentoAlteradas();
+      case 'dados':
+        return this.formularioDadosSalao.dirty;
+      case 'regras':
+        return this.formulario.dirty;
+      case 'pagina':
+        return false;
+    }
+  }
+
+  private avisarCamposInvalidos(mensagem?: string): void {
+    this.feedbackFormulario.avisarCamposInvalidos({
+      container: this.elementRef.nativeElement,
+      mensagem,
+    });
+  }
+
   @HostListener('window:beforeunload', ['$event'])
   aoFecharAba(event: BeforeUnloadEvent): void {
     if (this.temAlteracoesNaoSalvas()) {
@@ -368,12 +433,7 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   }
 
   temAlteracoesNaoSalvas(): boolean {
-    return (
-      this.formulario.dirty ||
-      this.formularioRecebimento.dirty ||
-      this.regrasPagamentoAlteradas() ||
-      this.formularioDadosSalao.dirty
-    );
+    return this.abas.some(({ valor }) => this.abaAlterada(valor));
   }
 
   definirReceberPeloSite(ativo: boolean): void {
@@ -491,18 +551,17 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
         if (!dados.pix) {
           this.editandoPix.set(true);
         }
+        // Sem limpar, recarregar a página depois de salvar outra escolha
+        // religaria o Pix na tela.
+        void this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { ativarPix: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        });
       }
 
       this.recebimentoCarregado.set(true);
-
-      if (this.route.snapshot.queryParamMap.get('secao') === 'pagamentos') {
-        setTimeout(() => {
-          this.secaoPagamentos()?.nativeElement.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-          });
-        }, 120);
-      }
     } catch (erro) {
       this.erroRecebimento.set(
         erro instanceof ApiError
@@ -539,11 +598,11 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
         aplicarErrosZodNoFormulario({
           formulario: this.formularioRecebimento,
           issues: resultadoPix.error.issues,
-          container: this.elementRef.nativeElement,
         });
-        this.erroRecebimento.set(
-          'Cadastre uma chave Pix válida para ativar pagamentos pelo site.',
-        );
+        const mensagem =
+          'Cadastre uma chave Pix válida para ativar pagamentos pelo site.';
+        this.erroRecebimento.set(mensagem);
+        this.avisarCamposInvalidos(mensagem);
         return;
       }
       pixValidado = resultadoPix.data;
@@ -560,6 +619,7 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     const resultado = atualizarPagamentosSalaoSchema.safeParse(payload);
     if (!resultado.success) {
       this.erroRecebimento.set('Revise as configurações de pagamento.');
+      this.avisarCamposInvalidos('Revise as configurações de pagamento.');
       return;
     }
 
@@ -571,6 +631,7 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
       this.aplicarPagamentosSalvos(atualizado);
       this.sucessoRecebimento.set('Configurações de pagamento salvas.');
       void this.toastService.sucesso('Pagamentos salvos').catch(() => {});
+      await this.retornoService.voltarParaOrigem();
     } catch (erro) {
       this.erroRecebimento.set(
         erro instanceof ApiError
@@ -642,9 +703,9 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
       aplicarErrosZodNoFormulario({
         formulario: this.formulario,
         issues: resultado.error.issues,
-        container: this.elementRef.nativeElement,
       });
       this.erroFormulario.set('Revise os campos destacados.');
+      this.avisarCamposInvalidos();
       return;
     }
 
@@ -661,9 +722,9 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
       aplicarErrosZodNoFormulario({
         formulario: this.formulario,
         issues: [{ path: ['antecedencia_min_horas'], message: mensagem }],
-        container: this.elementRef.nativeElement,
       });
       this.erroFormulario.set(mensagem);
+      this.avisarCamposInvalidos(mensagem);
       return;
     }
 
@@ -676,6 +737,7 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
       this.preencherFormulario(configuracaoAtualizada);
       this.mensagemSucesso.set('Configurações salvas com sucesso.');
       void this.toastService.sucesso('Configurações salvas').catch(() => {});
+      await this.retornoService.voltarParaOrigem();
     } catch (error) {
       this.erroFormulario.set(
         error instanceof ApiError
@@ -800,9 +862,9 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
       aplicarErrosZodNoFormulario({
         formulario: this.formularioDadosSalao,
         issues: resultado.error.issues,
-        container: this.elementRef.nativeElement,
       });
       this.erroDadosSalao.set('Revise os campos destacados.');
+      this.avisarCamposInvalidos();
       return;
     }
 
@@ -831,6 +893,7 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
       this.preencherDadosSalao(atualizado);
       this.sucessoDadosSalao.set('Dados do salão salvos com sucesso.');
       void this.toastService.sucesso('Dados do salão salvos').catch(() => {});
+      await this.retornoService.voltarParaOrigem();
     } catch (error) {
       this.erroDadosSalao.set(
         error instanceof ApiError

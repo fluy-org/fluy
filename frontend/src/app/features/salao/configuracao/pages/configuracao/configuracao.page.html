@@ -1,13 +1,38 @@
 <ion-header>
   <app-header
     titulo="Configurações do salão"
-    voltarPara="/painel/agenda"
+    [voltarPara]="voltarPara()"
   ></app-header>
+  <nav class="abas-configuracao" aria-label="Seções de configuração">
+    @for (aba of abas; track aba.valor) {
+      <button
+        type="button"
+        class="aba"
+        [class.aba--ativa]="abaAtiva() === aba.valor"
+        [attr.aria-current]="abaAtiva() === aba.valor ? 'page' : null"
+        (click)="abrirAba(aba.valor)"
+      >
+        <span class="aba__icone">
+          <ion-icon [name]="aba.icone" aria-hidden="true"></ion-icon>
+          @if (abaAlterada(aba.valor)) {
+            <span
+              class="aba__pendente"
+              role="img"
+              aria-label="Alterações não salvas"
+            ></span>
+          }
+        </span>
+        <span class="aba__rotulo">{{ aba.rotulo }}</span>
+      </button>
+    }
+  </nav>
 </ion-header>
 
 <ion-content class="configuration-page fluy-page-safe">
   <main class="page-content">
-    <section #secaoPagamentos aria-labelledby="titulo-pagamentos">
+    @switch (abaAtiva()) {
+    @case ('recebimento') {
+    <section aria-labelledby="titulo-pagamentos">
       <ion-card class="configuration-card section-card">
         <ion-card-header>
           <ion-card-title id="titulo-pagamentos">
@@ -228,11 +253,14 @@
                 }
               </div>
 
-              <div class="pix-actions">
+              <div class="form-actions">
+                @if (abaAlterada('recebimento')) {
+                  <ion-text class="alteracoes-pendentes">Alterações não salvas</ion-text>
+                }
                 <ion-button
                   type="button"
                   [disabled]="salvandoRecebimento()"
-                  class="save-button pix-save-button"
+                  class="save-button"
                   (click)="salvarRecebimento()"
                 >
                   @if (salvandoRecebimento()) {
@@ -244,29 +272,56 @@
               </div>
             </div>
           } @else {
-            <ion-button (click)="carregarRecebimento()">Tentar novamente</ion-button>
+            <div class="feedback" role="alert">
+              <ion-text color="danger">{{ erroRecebimento() }}</ion-text>
+              <ion-button fill="outline" (click)="carregarRecebimento()">Tentar novamente</ion-button>
+            </div>
           }
         </ion-card-content>
       </ion-card>
     </section>
+    }
 
+    @case ('pagina') {
     <section aria-labelledby="titulo-link-publico">
-      <ion-card class="configuration-card public-link-card">
+      <ion-card class="configuration-card section-card">
+        <ion-card-header>
+          <ion-card-title id="titulo-link-publico">
+            Página de agendamento
+          </ion-card-title>
+        </ion-card-header>
         <ion-card-content>
+          <ion-text class="section-description">
+            Compartilhe este link para suas clientes agendarem diretamente com o
+            seu salão.
+          </ion-text>
           @if (carregandoLinkPublico()) {
             <div class="public-link-loading" role="status">
               <ion-spinner name="crescent" aria-label="Carregando link de agendamento"></ion-spinner>
               <ion-text>Carregando link...</ion-text>
             </div>
           } @else if (linkPublico()) {
-            <app-link-publico [url]="linkPublico()"></app-link-publico>
+            <app-link-publico
+              [url]="linkPublico()"
+              [compacto]="true"
+            ></app-link-publico>
+            <ion-button
+              class="editar-endereco"
+              fill="clear"
+              size="small"
+              (click)="abrirAba('dados')"
+            >
+              Alterar o endereço do link
+            </ion-button>
           } @else if (erroLinkPublico(); as erro) {
             <ion-text color="danger">{{ erro }}</ion-text>
           }
         </ion-card-content>
       </ion-card>
     </section>
+    }
 
+    @case ('dados') {
     <section aria-labelledby="titulo-dados-salao">
       <ion-card class="configuration-card section-card">
         <ion-card-header>
@@ -300,6 +355,9 @@
               </div>
 
               <div class="form-actions">
+                @if (abaAlterada('dados')) {
+                  <ion-text class="alteracoes-pendentes">Alterações não salvas</ion-text>
+                }
                 <ion-button type="submit" [disabled]="salvandoDadosSalao()" class="save-button">
                   @if (salvandoDadosSalao()) {
                     <ion-spinner name="crescent" aria-label="Salvando dados do salão"></ion-spinner>
@@ -315,7 +373,9 @@
         </ion-card-content>
       </ion-card>
     </section>
+    }
 
+    @case ('regras') {
     @if (carregando()) {
     <div class="feedback" role="status">
       <ion-spinner aria-label="Carregando configurações"></ion-spinner>
@@ -469,6 +529,9 @@
       </div>
 
       <div class="form-actions">
+        @if (abaAlterada('regras')) {
+          <ion-text class="alteracoes-pendentes">Alterações não salvas</ion-text>
+        }
         <ion-button type="submit" [disabled]="salvando()" class="save-button">
           @if (salvando()) {
           <ion-spinner name="crescent" aria-label="Salvando"></ion-spinner>
@@ -477,5 +540,9 @@
       </div>
     </form>
     }
+    }
+    }
   </main>
 </ion-content>
+
+<app-navegacao-painel></app-navegacao-painel>

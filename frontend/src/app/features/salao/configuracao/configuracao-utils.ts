@@ -7,6 +7,10 @@ import type { TipoChavePix } from '@fluy/schema';
 import type { z } from 'zod';
 import { formatarCpf, limparCpf } from '@app/shared/utils/cpf';
 import { validationError } from '@app/shared/utils/validation-error';
+import {
+  ABA_CONFIGURACAO,
+  type AbaConfiguracao,
+} from '@app/features/salao/configuracao/contracts';
 
 export function zodNumeroValidator(schema: z.ZodType): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -94,4 +98,19 @@ export function mascararChavePix({
       return `${limpa.slice(0, 4)}••••-••••-${limpa.slice(-4)}`;
     }
   }
+}
+
+// `secao=pagamentos` é o formato de links antigos, que podem estar salvos.
+export function resolverAbaConfiguracao({
+  aba,
+  secao,
+}: {
+  aba: string | null;
+  secao: string | null;
+}): AbaConfiguracao {
+  if (secao === 'pagamentos') {
+    return 'recebimento';
+  }
+
+  return ABA_CONFIGURACAO.find((valor) => valor === aba) ?? 'recebimento';
 }

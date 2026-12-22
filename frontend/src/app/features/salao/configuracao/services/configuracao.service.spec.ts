@@ -3,13 +3,19 @@ import { HttpClient } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { ConfiguracaoService } from './configuracao.service';
 
-describe('Configuração de recebimento Pix', () => {
+describe('Configuração de pagamentos', () => {
   const dados = {
-    tipo_chave: 'email' as const,
-    chave: 'salao@example.com',
-    nome_recebedor: 'Salão',
+    receber_pelo_site: false,
+    modalidade_cobranca_online: 'sinal' as const,
+    pagamento_online_obrigatorio: true,
+    forma_pagamento_offline: 'no_salao' as const,
   };
-  const resposta = { ...dados, atualizado_em: '2030-01-01T00:00:00.000Z' };
+  const resposta = {
+    ...dados,
+    pagamento_configurado_em: '2030-01-01T00:00:00.000Z',
+    provedor_pagamento_ativo: true,
+    pix: null,
+  };
   let http: jasmine.SpyObj<HttpClient>;
   let service: ConfiguracaoService;
   beforeEach(() => {
@@ -19,31 +25,31 @@ describe('Configuração de recebimento Pix', () => {
       () => new ConfiguracaoService(),
     );
   });
-  it('consulta e reabre dados do recebimento', async () => {
+  it('consulta e reabre a configuração de pagamentos', async () => {
     http.get.and.returnValue(of(resposta));
-    expect(await service.getRecebimento()).toEqual(resposta);
+    expect(await service.getPagamentos()).toEqual(resposta);
     expect(http.get).toHaveBeenCalledWith(
-      '/salao/configuracao/recebimento-pix',
+      '/salao/configuracao/pagamentos',
     );
-    expect(service.recebimento()).toEqual(resposta);
+    expect(service.pagamentos()).toEqual(resposta);
   });
   it('salva com retorno canônico sem novo GET', async () => {
     http.put.and.returnValue(of(resposta));
-    await service.updateRecebimento(dados);
+    await service.updatePagamentos(dados);
     expect(http.put).toHaveBeenCalledWith(
-      '/salao/configuracao/recebimento-pix',
+      '/salao/configuracao/pagamentos',
       dados,
     );
-    expect(service.recebimento()).toEqual(resposta);
+    expect(service.pagamentos()).toEqual(resposta);
     expect(http.get).not.toHaveBeenCalled();
   });
   it('erro de salvamento preserva estado anterior e não simula sucesso', async () => {
     http.get.and.returnValue(of(resposta));
-    await service.getRecebimento();
+    await service.getPagamentos();
     http.put.and.returnValue(throwError(() => new Error('Indisponível')));
     await expectAsync(
-      service.updateRecebimento({ ...dados, chave: 'outra@example.com' }),
+      service.updatePagamentos({ ...dados, receber_pelo_site: true }),
     ).toBeRejected();
-    expect(service.recebimento()).toEqual(resposta);
+    expect(service.pagamentos()).toEqual(resposta);
   });
 });

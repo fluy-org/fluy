@@ -1,7 +1,10 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import type {
   ConfiguracaoSalaoResponseDto,
-  RecebimentoPixResponseDto,
+  PagamentosSalaoResponseDto,
   SalaoResponseDto,
 } from '@fluy/schema';
 import { ApiError } from '@app/core/errors/api-error';
@@ -9,6 +12,9 @@ import { CepService } from '@app/shared/services/cep.service';
 import { ToastService } from '@app/shared/services/toast.service';
 import { ConfiguracaoService } from '@app/features/salao/configuracao/services/configuracao.service';
 import { ConfiguracaoPage } from './configuracao.page';
+
+@Component({ template: '' })
+class PaginaVaziaComponent {}
 
 describe('ConfiguracaoPage', () => {
   const configuracao: ConfiguracaoSalaoResponseDto = {
@@ -36,18 +42,26 @@ describe('ConfiguracaoPage', () => {
     fuso_horario: 'America/Sao_Paulo',
     criado_em: '2026-10-22T12:30:00.000Z',
   };
-  const recebimento: RecebimentoPixResponseDto = {
-    tipo_chave: 'email',
-    chave: 'contato@salao.com',
-    nome_recebedor: 'Ana Silva',
-    atualizado_em: '2026-10-22T12:30:00.000Z',
+  const pagamentos: PagamentosSalaoResponseDto = {
+    receber_pelo_site: true,
+    modalidade_cobranca_online: 'sinal',
+    pagamento_online_obrigatorio: true,
+    forma_pagamento_offline: 'no_salao',
+    pagamento_configurado_em: '2026-10-22T12:30:00.000Z',
+    provedor_pagamento_ativo: true,
+    pix: {
+      tipo_chave: 'email',
+      chave: 'contato@salao.com',
+      nome_recebedor: 'Ana Silva',
+      atualizado_em: '2026-10-22T12:30:00.000Z',
+    },
   };
 
   let getEntidade: jasmine.Spy;
   let getSalaoAtual: jasmine.Spy;
   let updateSalaoAtual: jasmine.Spy;
-  let getRecebimento: jasmine.Spy;
-  let updateRecebimento: jasmine.Spy;
+  let getPagamentos: jasmine.Spy;
+  let updatePagamentos: jasmine.Spy;
   let buscarPorCep: jasmine.Spy;
   let toastSucesso: jasmine.Spy;
 
@@ -55,8 +69,8 @@ describe('ConfiguracaoPage', () => {
     getEntidade = jasmine.createSpy().and.resolveTo(configuracao);
     getSalaoAtual = jasmine.createSpy().and.resolveTo(salao);
     updateSalaoAtual = jasmine.createSpy().and.resolveTo(salao);
-    getRecebimento = jasmine.createSpy().and.resolveTo(recebimento);
-    updateRecebimento = jasmine.createSpy().and.resolveTo(recebimento);
+    getPagamentos = jasmine.createSpy().and.resolveTo(pagamentos);
+    updatePagamentos = jasmine.createSpy().and.resolveTo(pagamentos);
     buscarPorCep = jasmine
       .createSpy()
       .and.resolveTo({ status: 'nao_encontrado' });
@@ -65,15 +79,19 @@ describe('ConfiguracaoPage', () => {
     await TestBed.configureTestingModule({
       imports: [ConfiguracaoPage],
       providers: [
+        provideRouter([
+          { path: 'painel/configuracao', component: ConfiguracaoPage },
+          { path: 'painel/primeiros-passos', component: PaginaVaziaComponent },
+        ]),
         {
           provide: ConfiguracaoService,
           useValue: {
             getEntidade,
             getSalaoAtual,
             updateSalaoAtual,
-            getRecebimento,
+            getPagamentos,
             updateEntidade: jasmine.createSpy().and.resolveTo(configuracao),
-            updateRecebimento,
+            updatePagamentos,
           },
         },
         {
@@ -142,11 +160,13 @@ describe('ConfiguracaoPage', () => {
   });
 
   it('exibe resumo mascarado da chave Pix e normaliza CPF ao salvar', async () => {
-    updateRecebimento.and.resolveTo({
-      tipo_chave: 'cpf',
-      chave: '52998224725',
-      nome_recebedor: 'Ana Silva',
-      atualizado_em: '2026-10-22T12:30:00.000Z',
+    updatePagamentos.and.resolveTo({
+      ...pagamentos,
+      pix: {
+        tipo_chave: 'cpf',
+        chave: '52998224725',
+        nome_recebedor: 'Ana Silva',
+      },
     });
 
     const fixture = TestBed.createComponent(ConfiguracaoPage);
@@ -155,19 +175,66 @@ describe('ConfiguracaoPage', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(component.resumoPixCadastrado()).toBe('E-mail co•••@salao.com');
+    expect(component.resumoPixCadastrado()).toBe(
+      'E-mail co•••@salao.com · Ana Silva',
+    );
 
+    component.iniciarEdicaoPix();
     component.formularioRecebimento.controls.tipo_chave.setValue('cpf');
     component.formularioRecebimento.controls.chave.setValue('529.982.247-25');
     await component.salvarRecebimento();
 
-    expect(updateRecebimento).toHaveBeenCalledWith({
-      tipo_chave: 'cpf',
-      chave: '52998224725',
-      nome_recebedor: 'Ana Silva',
-    });
-    expect(component.resumoPixCadastrado()).toBe('CPF •••.982.247-••');
-    expect(toastSucesso).toHaveBeenCalledWith('Chave Pix salva');
+    expect(updatePagamentos).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        pix: {
+          tipo_chave: 'cpf',
+          chave: '52998224725',
+          nome_recebedor: 'Ana Silva',
+        },
+      }),
+    );
+    expect(component.resumoPixCadastrado()).toBe(
+      'CPF •••.982.247-•• · Ana Silva',
+    );
+    expect(toastSucesso).toHaveBeenCalledWith('Pagamentos salvos');
+  });
+
+  it('abre a aba da URL, inclusive em links antigos', async () => {
+    const harness = await RouterTestingHarness.create();
+    let component = await harness.navigateByUrl(
+      '/painel/configuracao?aba=dados',
+      ConfiguracaoPage,
+    );
+    expect(component.abaAtiva()).toBe('dados');
+
+    await component.abrirAba('regras');
+    expect(component.abaAtiva()).toBe('regras');
+    expect(TestBed.inject(Router).url).toBe('/painel/configuracao?aba=regras');
+
+    component = await harness.navigateByUrl(
+      '/painel/configuracao?secao=pagamentos',
+      ConfiguracaoPage,
+    );
+    expect(component.abaAtiva()).toBe('recebimento');
+  });
+
+  it('so volta depois de salvar quando veio de outra tela', async () => {
+    const harness = await RouterTestingHarness.create();
+    const router = TestBed.inject(Router);
+    let component = await harness.navigateByUrl(
+      '/painel/configuracao?aba=dados',
+      ConfiguracaoPage,
+    );
+    await harness.fixture.whenStable();
+    await component.salvarDadosSalao();
+    expect(router.url).toBe('/painel/configuracao?aba=dados');
+
+    component = await harness.navigateByUrl(
+      '/painel/configuracao?aba=dados&retorno=/painel/primeiros-passos',
+      ConfiguracaoPage,
+    );
+    await component.salvarDadosSalao();
+    expect(router.url).toBe('/painel/primeiros-passos');
   });
 
   it('permite sair sem alerta quando nenhum formulario esta sujo', async () => {
