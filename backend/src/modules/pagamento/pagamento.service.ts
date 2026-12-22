@@ -26,6 +26,11 @@ import {
   type PagamentoRepositoryPort,
 } from '@/modules/pagamento/contracts';
 import { RecebimentoPixService } from '@/modules/salao-configuracao/recebimento-pix.service';
+import {
+  avaliarPagamentoOnlineDisponivel,
+  avaliarRegraPagamento,
+  type ConfiguracaoPagamentoAvaliacao,
+} from '@/modules/salao-configuracao/pagamento-regra.utils';
 import { emCentavos } from '@/modules/agendamento/agendamento-utils';
 import {
   alocarPagamento,
@@ -278,7 +283,18 @@ export class PagamentoService {
       throw new BadRequestException('Não há sinal para cobrar.');
     }
 
-    const configuracao = await this.recebimentoPix.buscar(input.salaoId);
+    const { configuracao } = await this.recebimentoPix.buscarPagamentos(
+      input.salaoId,
+    );
+    const erroInicial = this.validarRegraNovaTentativa({
+      configuracao,
+      reserva,
+      modalidade: input.modalidade,
+    });
+    if (erroInicial) {
+      throw new ConflictException(erroInicial);
+    }
+
     const recebedor: RecebedorPix = {
       tipoChave: configuracao.pix_tipo_chave as RecebedorPix['tipoChave'],
       chave: configuracao.pix_chave!,
@@ -303,10 +319,20 @@ export class PagamentoService {
       ...cotacao,
       recebedor,
       agora,
+      validarNovaTentativa: ({ configuracao: configuracaoAtual, reserva: reservaAtual }) =>
+        this.validarRegraNovaTentativa({
+          configuracao: configuracaoAtual,
+          reserva: reservaAtual,
+          modalidade: input.modalidade,
+        }),
     });
 
     if (!cobranca) {
       throw new ConflictException('A reserva expirou ou foi encerrada.');
+    }
+
+    if ('erro' in cobranca) {
+      throw new ConflictException(cobranca.erro);
     }
 
     return this.continuarTentativa({
@@ -315,6 +341,40 @@ export class PagamentoService {
       expiraEm: reserva.expira_em,
       salaoId: input.salaoId,
     });
+  }
+
+  private validarRegraNovaTentativa({
+    configuracao,
+    reserva,
+    modalidade,
+  }: {
+    configuracao: ConfiguracaoPagamentoAvaliacao | undefined;
+    reserva: { preco_total: string; valor_sinal: string };
+    modalidade: IniciarPagamentoInput['modalidade'];
+  }): string | null {
+    if (
+      !configuracao ||
+      !avaliarPagamentoOnlineDisponivel({
+        configuracao,
+        provedorAtivo: this.recebimentoPix.provedorPagamentoAtivo(),
+      })
+    ) {
+      return 'O pagamento online não está mais disponível neste salão. Refaça seu agendamento.';
+    }
+
+    const regra = avaliarRegraPagamento({
+      preco: Number(reserva.preco_total),
+      valorSinal: Number(reserva.valor_sinal),
+      pagamentoOnlineDisponivel: true,
+      modalidadeCobrancaOnline: configuracao.modalidade_cobranca_online,
+      pagamentoOnlineObrigatorio: configuracao.pagamento_online_obrigatorio,
+    });
+
+    if (!regra.permiteOnline || !regra.modalidadesAceitas.includes(modalidade)) {
+      return 'A forma de pagamento deste salão foi alterada. Volte e refaça seu agendamento.';
+    }
+
+    return null;
   }
 
   private async continuarTentativa({

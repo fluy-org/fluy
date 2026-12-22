@@ -1,6 +1,18 @@
-import type { TipoChavePix } from './configuracao_salao.enums.js';
+import type {
+  FormaPagamentoOffline,
+  ModalidadeCobrancaOnline,
+  TipoChavePix,
+} from './configuracao_salao.enums.js';
 import { relations } from 'drizzle-orm';
-import { pgTable, uuid, integer, text, varchar, timestamp } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 import { salao } from '@schema/salao/salao.table.js';
 
 export const configuracaoSalao = pgTable('configuracao_salao', {
@@ -16,6 +28,23 @@ export const configuracaoSalao = pgTable('configuracao_salao', {
   antecedencia_max_dias: integer('antecedencia_max_dias').notNull().default(60),
   mensagem_confirmacao: text('mensagem_confirmacao'),
   politica_atraso: text('politica_atraso'),
+  receber_pelo_site: boolean('receber_pelo_site').notNull().default(false),
+  modalidade_cobranca_online: varchar('modalidade_cobranca_online', {
+    length: 20,
+  })
+    .notNull()
+    .default('sinal')
+    .$type<ModalidadeCobrancaOnline>(),
+  pagamento_online_obrigatorio: boolean('pagamento_online_obrigatorio')
+    .notNull()
+    .default(true),
+  forma_pagamento_offline: varchar('forma_pagamento_offline', { length: 20 })
+    .notNull()
+    .default('no_salao')
+    .$type<FormaPagamentoOffline>(),
+  pagamento_configurado_em: timestamp('pagamento_configurado_em', {
+    withTimezone: true,
+  }),
   pix_tipo_chave: varchar('pix_tipo_chave', { length: 20 }).$type<TipoChavePix>(),
   pix_chave: varchar('pix_chave', { length: 200 }),
   pix_nome_recebedor: varchar('pix_nome_recebedor', { length: 200 }),

@@ -113,3 +113,94 @@ ion-progress-bar {
   text-align: center;
   padding: 2rem 1rem;
 }
+
+.opcoes-recebimento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.opcao-recebimento-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0.875rem;
+  border-radius: 12px;
+  border: 1px solid var(--fluy-color-border, #d9d9d9);
+  background: var(--fluy-color-surface, #fff);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  ion-icon {
+    font-size: 1.35rem;
+    color: var(--fluy-color-accent, var(--ion-color-primary));
+  }
+
+  strong {
+    color: var(--fluy-color-title, #222);
+    font-size: 0.9375rem;
+  }
+
+  ion-text {
+    color: var(--fluy-color-muted, #666);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  .opcao-nota {
+    color: var(--ion-color-warning-shade, #946200);
+    font-weight: 600;
+  }
+
+  &--ativa {
+    border-color: var(--fluy-color-accent, var(--ion-color-primary));
+    background: var(--fluy-color-booking-bg, rgba(124, 58, 237, 0.06));
+  }
+}
+
+.offline-inline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--fluy-color-border-soft, #ececec);
+}
+
+.offline-inline-titulo {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fluy-color-title, #222);
+}
+
+.offline-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.offline-pill {
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--fluy-color-border, #d9d9d9);
+  background: var(--fluy-color-surface, #fff);
+  color: var(--fluy-color-body, #333);
+  font-size: 0.8125rem;
+  cursor: pointer;
+
+  &--selecionada {
+    border-color: var(--fluy-color-accent, var(--ion-color-primary));
+    background: var(--fluy-color-booking-bg, rgba(124, 58, 237, 0.1));
+    color: var(--fluy-color-accent, var(--ion-color-primary));
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 560px) {
+  .opcoes-recebimento {
+    grid-template-columns: 1fr;
+  }
+}

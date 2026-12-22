@@ -41,6 +41,9 @@ describe('salao.mapper', () => {
         temProcedimentoAtivo: true,
         temDisponibilidade: false,
         temPix: true,
+        pagamentoConfigurado: true,
+        receberPeloSite: true,
+        provedorPagamentoAtivo: true,
         subdominio: 'salao-da-ana',
       };
 
@@ -48,6 +51,9 @@ describe('salao.mapper', () => {
         tem_procedimento_ativo: true,
         tem_disponibilidade: false,
         tem_pix: true,
+        pagamento_configurado: true,
+        receber_pelo_site: true,
+        provedor_pagamento_ativo: true,
         subdominio: 'salao-da-ana',
       });
     });
@@ -69,6 +75,9 @@ describe('salao.mapper', () => {
             politica_atraso: null,
             tolerancia_atraso_min: 15,
             prazo_reserva_min: 20,
+            modalidade_cobranca_online: 'sinal',
+            pagamento_online_obrigatorio: true,
+            forma_pagamento_offline: 'no_salao',
           } as never,
           pagamentoOnlineDisponivel: true,
         }),

@@ -56,6 +56,7 @@
         [cancelando]="cancelandoAgendamento()"
         [erroCancelamento]="erroCancelamento()"
         [contatoWhatsapp]="salaoAtual.contato_whatsapp"
+        [formaPagamentoOffline]="salaoAtual.forma_pagamento_offline"
         (voltar)="fecharMeusAgendamentos()"
         (selecionar)="abrirDetalheAgendamento($event)"
         (fecharDetalhe)="fecharDetalheAgendamento()"
@@ -109,6 +110,22 @@
           {{ erroCalendario() }}
         </ion-text>
         }
+        @if (mostrarBotaoWhatsappPagamentoFinal() && urlWhatsappPagamentoFinal()) {
+        <ion-button
+          type="button"
+          expand="block"
+          [href]="urlWhatsappPagamentoFinal()"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <ion-icon
+            slot="start"
+            name="logo-whatsapp"
+            aria-hidden="true"
+          ></ion-icon>
+          Combinar pagamento no WhatsApp
+        </ion-button>
+        }
         <ion-button
           type="button"
           expand="block"
@@ -127,6 +144,15 @@
         <ion-button
           type="button"
           expand="block"
+          fill="outline"
+          (click)="abrirMeusAgendamentosAposConfirmar()"
+        >
+          Ver meus agendamentos
+        </ion-button>
+        <ion-button
+          type="button"
+          expand="block"
+          [fill]="mostrarBotaoWhatsappPagamentoFinal() ? 'clear' : 'solid'"
           (click)="fecharAgendamentoConfirmado()"
         >
           Fechar
@@ -178,6 +204,9 @@
         [procedimentos]="procedimentos()"
         [procedimentoSelecionadoId]="procedimentoSelecionado()?.id ?? null"
         [pagamentoOnlineDisponivel]="salaoAtual.pagamento_online_disponivel"
+        [modalidadeCobrancaOnline]="salaoAtual.modalidade_cobranca_online"
+        [pagamentoOnlineObrigatorio]="salaoAtual.pagamento_online_obrigatorio"
+        [formaPagamentoOffline]="salaoAtual.forma_pagamento_offline"
         [contatoWhatsapp]="salaoAtual.contato_whatsapp"
         [carregando]="carregandoCatalogo()"
         [erro]="erroCatalogo()"

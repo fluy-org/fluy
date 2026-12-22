@@ -46,26 +46,34 @@
     </div>
   </div>
 
-  @if (procedimento().valor_sinal > 0) {
-    @if (!salao().pagamento_online_disponivel) {
+  <section class="mini-recibo" aria-label="Resumo de valores">
+    <div class="mini-recibo-linha">
+      <ion-text>Valor do procedimento</ion-text>
+      <strong>{{ formatarPreco(procedimento().preco) }}</strong>
+    </div>
+    <div class="mini-recibo-linha mini-recibo-linha--destaque">
+      <ion-text>Para confirmar agora</ion-text>
+      <strong>{{ resumoPagarAgora() }}</strong>
+    </div>
+    @if (valorRestanteDepois() > 0) {
+      <div class="mini-recibo-linha">
+        <ion-text>Restante depois</ion-text>
+        <strong>{{ formatarPreco(valorRestanteDepois()) }}</strong>
+      </div>
+    }
+  </section>
+
+  @if (procedimento().preco > 0) {
+    @if (!regraPagamento().permiteOnline) {
       <aside class="pagamento-aviso" aria-label="Informações de pagamento">
-        <h2>Pagamento no salão</h2>
-        <ion-text>
-          Este salão não recebe pagamentos online. O valor do procedimento será pago diretamente no salão no momento do atendimento.
-        </ion-text>
+        <h2>Pagamento</h2>
+        <ion-text>{{ descricaoOffline() }}</ion-text>
       </aside>
-    } @else if (procedimento().politica_sinal === 'obrigatorio') {
+    } @else if (regraPagamento().exigeOnline) {
       <section class="pagamento-sinal" aria-labelledby="titulo-sinal">
-        <h2 id="titulo-sinal">Sinal para confirmação</h2>
-        <div class="sinal-destaque">
-          <div>
-            <ion-text>Valor do sinal</ion-text>
-            <strong class="sinal-valor">{{ formatarPreco(procedimento().valor_sinal) }}</strong>
-          </div>
-          <ion-text class="sinal-obrigatorio-tag">Obrigatório</ion-text>
-        </div>
+        <h2 id="titulo-sinal">Pagamento para confirmação</h2>
         <ion-text class="sinal-instrucoes">
-          Você terá {{ salao().prazo_reserva_min }} minutos para pagar via Pix após confirmar.
+          {{ textoOpcaoOnline() }}
         </ion-text>
         <div class="sinal-alerta">
           <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
@@ -75,7 +83,7 @@
     } @else {
       <section class="pagamento-escolha" aria-labelledby="titulo-escolha-pagamento">
         <h2 id="titulo-escolha-pagamento">Como deseja pagar?</h2>
-        <ion-text>Este salão permite adiantar o sinal ou pagar no atendimento.</ion-text>
+        <ion-text>Você pode pagar agora com Pix ou deixar para depois.</ion-text>
 
         <div class="opcoes-pagamento" role="radiogroup" aria-labelledby="titulo-escolha-pagamento">
           <div
@@ -96,10 +104,8 @@
               }
             </div>
             <div class="opcao-info">
-              <strong>Pagar sinal online agora</strong>
-              <ion-text>
-                Sinal de {{ formatarPreco(procedimento().valor_sinal) }} via Pix (prazo de {{ salao().prazo_reserva_min }} min).
-              </ion-text>
+              <strong>Pagar agora com Pix</strong>
+              <ion-text>{{ textoOpcaoOnline() }}</ion-text>
               <ion-text class="opcao-apoio">Tenha seu CPF e app do banco prontos.</ion-text>
             </div>
           </div>
@@ -122,8 +128,8 @@
               }
             </div>
             <div class="opcao-info">
-              <strong>Pagar no salão no dia do atendimento</strong>
-              <ion-text>Sem pagamento antecipado. Pague no momento do atendimento.</ion-text>
+              <strong>{{ textoAcaoOffline() }}</strong>
+              <ion-text>{{ descricaoOffline() }}</ion-text>
             </div>
           </div>
         </div>

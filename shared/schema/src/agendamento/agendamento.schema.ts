@@ -82,7 +82,6 @@ export const criarAgendamentoPublicoSchema = criarAgendamentoSchema
   .extend({
     credencial: z.uuid('Informe uma credencial de dispositivo válida.'),
     opcao_pagamento: z.enum(OPCAO_PAGAMENTO_AGENDAMENTO).optional(),
-    pagamento_no_salao: z.boolean().optional(),
   })
   .meta({ id: 'CriarAgendamentoPublico' });
 

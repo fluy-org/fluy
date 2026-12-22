@@ -1,5 +1,21 @@
 # Pagamentos
 
+## Atualização de 21/12/2026 (Configuração de pagamento pelo site por salão)
+
+- **Política centralizada no salão (`configuracao_salao`):**
+  - `receber_pelo_site` (padrão `false`): liga/desliga cobrança Pix pelo site sem apagar a chave Pix cadastrada.
+  - `modalidade_cobranca_online`: `'sinal'` (padrão), `'total'` ou `'cliente_escolhe'`.
+  - `pagamento_online_obrigatorio` (padrão `true`): define se pagar pelo site é obrigatório para confirmar ou opcional (permitindo pagar fora do site).
+  - `forma_pagamento_offline`: `'no_salao'` (padrão), `'whatsapp'` ou `'ambos'` — usado quando o recebimento online está desligado, indisponível, opcional ou não aplicável ao serviço.
+  - `pagamento_configurado_em`: registra quando o salão concluiu a escolha (diferenciando "nunca configurou" de "escolheu não receber pelo site").
+- **Endpoint único e atômico:** `GET/PUT /salao/configuracao/pagamentos` substitui `GET/PUT /salao/configuracao/recebimento-pix`. Permite salvar a intenção `receber_pelo_site = true` mesmo com `PAYMENT_PROVIDER=disabled` (mantendo `pagamento_online_disponivel = false` na API pública até ativar o provedor).
+- **Procedimento simplificado:** `procedimento.politica_sinal` foi removido; o procedimento define apenas se cobra sinal e quanto (`tipo_sinal` + `valor_sinal`), seguindo a regra de obrigatoriedade do salão.
+- **Validação de modalidade no início do pagamento:** `PagamentoService.iniciar` mantém retries de tentativas já criadas, mas para novas cobranças valida sob lock a configuração atual e a modalidade permitida (`409 Conflict` se a regra mudou entre a reserva e o pagamento).
+- **Cancelamento justo (sem reembolso automático):**
+  - Só sinal pago: avisa que o sinal não será devolvido.
+  - Pagou acima do sinal com sinal configurado: avisa que o sinal não será devolvido e orienta combinar devolução ou remarcação do restante com o salão (com atalho de WhatsApp).
+  - Pagou total sem sinal configurado: orienta combinar devolução ou remarcação do valor pago com o salão (com atalho de WhatsApp).
+
 ## Atualização de 24/11/2026 (FLY-005: Confiabilidade do pagamento online)
 
 - **Prazo decidido por `ocorridoEm`:** a validação de pagamento dentro do prazo de reserva usa a data e hora do pagamento informadas pelo provedor bancário (`ocorridoEm`), e não a hora do processamento (`agora`). Pagamentos feitos dentro do prazo mesmo com webhook atrasado são confirmados normalmente (`agendado`).

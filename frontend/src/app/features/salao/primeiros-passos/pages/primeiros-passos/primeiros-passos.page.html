@@ -98,35 +98,103 @@
           </ion-card-content>
         </ion-card>
 
-        <!-- Passo 3: Chave Pix -->
-        <ion-card class="passo-card" [class.passo-card--concluido]="s.tem_pix">
+        <!-- Passo 3: Pagamentos -->
+        <ion-card class="passo-card" [class.passo-card--concluido]="s.pagamento_configurado">
           <ion-card-header>
             <div class="passo-status">
               <ion-icon
-                [name]="s.tem_pix ? 'checkmark-circle' : 'ellipse-outline'"
-                [color]="s.tem_pix ? 'success' : 'medium'"
+                [name]="s.pagamento_configurado ? 'checkmark-circle' : 'ellipse-outline'"
+                [color]="s.pagamento_configurado ? 'success' : 'medium'"
                 aria-hidden="true"
               ></ion-icon>
               <div>
-                <ion-card-subtitle>Passo 3 · Recomendado</ion-card-subtitle>
-                <ion-card-title>Cadastre sua chave Pix</ion-card-title>
+                <ion-card-subtitle>Passo 3 · Escolha uma opção</ion-card-subtitle>
+                <ion-card-title>Como você quer receber?</ion-card-title>
               </div>
             </div>
           </ion-card-header>
           <ion-card-content>
-            <p>
-              Sem Pix, suas clientes pagam tudo no salão e você não recebe sinal antecipado para evitar faltas.
-            </p>
-            <ion-button
-              class="passo-acao"
-              [fill]="s.tem_pix ? 'outline' : 'solid'"
-              color="primary"
-              size="small"
-              (click)="irParaConfiguracao()"
-            >
-              {{ s.tem_pix ? 'Alterar chave Pix' : 'Cadastrar chave Pix' }}
-              <ion-icon name="arrow-forward-outline" slot="end" aria-hidden="true"></ion-icon>
-            </ion-button>
+            @if (s.pagamento_configurado) {
+              <p>
+                {{
+                  s.receber_pelo_site
+                    ? 'Configurado para receber por Pix pelo site.'
+                    : 'Configurado para receber no salão ou pelo WhatsApp.'
+                }}
+              </p>
+              <ion-button
+                class="passo-acao"
+                fill="outline"
+                color="primary"
+                size="small"
+                (click)="irParaConfiguracaoPagamentos(false)"
+              >
+                Alterar em Configurações
+                <ion-icon name="arrow-forward-outline" slot="end" aria-hidden="true"></ion-icon>
+              </ion-button>
+            } @else {
+              <p>
+                Escolha se prefere receber direto no atendimento/WhatsApp ou cobrar por Pix pelo site.
+              </p>
+              <div class="opcoes-recebimento">
+                <button
+                  type="button"
+                  class="opcao-recebimento-card"
+                  [class.opcao-recebimento-card--ativa]="escolhendoOffline()"
+                  (click)="abrirEscolhaOffline()"
+                >
+                  <ion-icon name="storefront-outline" aria-hidden="true"></ion-icon>
+                  <strong>No salão ou WhatsApp</strong>
+                  <ion-text>Agendamento direto, sem pagamento pelo site.</ion-text>
+                </button>
+
+                <button
+                  type="button"
+                  class="opcao-recebimento-card"
+                  (click)="irParaConfiguracaoPagamentos(true)"
+                >
+                  <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
+                  <strong>Pix pelo site</strong>
+                  <ion-text>Evite faltas cobrando sinal ou valor total ao agendar.</ion-text>
+                  @if (!s.provedor_pagamento_ativo) {
+                    <ion-text class="opcao-nota">Indisponível no momento</ion-text>
+                  }
+                </button>
+              </div>
+
+              @if (escolhendoOffline()) {
+                <div class="offline-inline">
+                  <ion-text class="offline-inline-titulo">Como suas clientes pagam?</ion-text>
+                  <div class="offline-pills" role="radiogroup" aria-label="Como suas clientes pagam">
+                    @for (opcao of opcoesOffline; track opcao.valor) {
+                      <button
+                        type="button"
+                        role="radio"
+                        class="offline-pill"
+                        [class.offline-pill--selecionada]="formaOfflineSelecionada() === opcao.valor"
+                        [attr.aria-checked]="formaOfflineSelecionada() === opcao.valor"
+                        (click)="selecionarFormaOffline(opcao.valor)"
+                      >
+                        {{ opcao.rotuloCurto }}
+                      </button>
+                    }
+                  </div>
+                  @if (erroPagamento(); as erroPag) {
+                    <ion-text color="danger" role="alert">{{ erroPag }}</ion-text>
+                  }
+                  <ion-button
+                    size="small"
+                    [disabled]="salvandoPagamento()"
+                    (click)="confirmarPagamentoOffline()"
+                  >
+                    @if (salvandoPagamento()) {
+                      <ion-spinner name="crescent" slot="start"></ion-spinner>
+                    }
+                    Confirmar
+                  </ion-button>
+                </div>
+              }
+            }
           </ion-card-content>
         </ion-card>
 

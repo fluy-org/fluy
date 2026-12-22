@@ -14,6 +14,11 @@ import {
   type ProcedimentoPublicoResponseDto,
   type SalaoPublicoResponseDto,
 } from '@fluy/schema';
+import {
+  avaliarRegraPagamentoCliente,
+  textoAcaoFormaOffline,
+  textoDescricaoFormaOffline,
+} from '@app/features/pagina-cliente/pagina-cliente-utils';
 import { gerarUrlMapaSalao } from '@app/shared/utils/salao-utils';
 import { formatarDataPorExtenso } from '@app/shared/utils/formatacao';
 import { IonButton, IonIcon, IonImg, IonText } from '@ionic/angular/standalone';
@@ -71,30 +76,91 @@ export class ConfirmacaoAgendamentoComponent implements OnDestroy {
 
   readonly opcaoPagamento = signal<'online' | 'no_salao'>('online');
 
+  readonly regraPagamento = computed(() => {
+    const salao = this.salao();
+    const procedimento = this.procedimento();
+    return avaliarRegraPagamentoCliente({
+      preco: procedimento.preco,
+      valorSinal: procedimento.valor_sinal,
+      pagamentoOnlineDisponivel: salao.pagamento_online_disponivel,
+      modalidadeCobrancaOnline: salao.modalidade_cobranca_online,
+      pagamentoOnlineObrigatorio: salao.pagamento_online_obrigatorio,
+    });
+  });
+
   readonly podeEscolherPagamento = computed(() => {
-    return (
-      this.salao().pagamento_online_disponivel &&
-      this.procedimento().valor_sinal > 0 &&
-      this.procedimento().politica_sinal === 'opcional'
-    );
+    const regra = this.regraPagamento();
+    return regra.permiteOnline && !regra.exigeOnline;
   });
 
   readonly devePagarNoSalao = computed(() => {
-    if (!this.salao().pagamento_online_disponivel) return true;
-    if (this.procedimento().valor_sinal === 0) return true;
-    if (this.podeEscolherPagamento() && this.opcaoPagamento() === 'no_salao') return true;
+    const regra = this.regraPagamento();
+    if (!regra.permiteOnline) return true;
+    if (this.podeEscolherPagamento() && this.opcaoPagamento() === 'no_salao') {
+      return true;
+    }
     return false;
+  });
+
+  readonly textoAcaoOffline = computed(() =>
+    textoAcaoFormaOffline(this.salao().forma_pagamento_offline),
+  );
+
+  readonly descricaoOffline = computed(() =>
+    textoDescricaoFormaOffline(this.salao().forma_pagamento_offline),
+  );
+
+  readonly resumoPagarAgora = computed(() => {
+    const procedimento = this.procedimento();
+    if (procedimento.preco === 0) return 'Gratuito';
+    if (this.devePagarNoSalao()) {
+      const forma = this.salao().forma_pagamento_offline;
+      if (forma === 'whatsapp') return 'R$ 0,00 · Combinar no WhatsApp';
+      if (forma === 'ambos') return 'R$ 0,00 · No salão ou WhatsApp';
+      return 'R$ 0,00 · No atendimento';
+    }
+
+    const modalidades = this.regraPagamento().modalidadesAceitas;
+    if (modalidades.length === 2) {
+      return `A partir de ${this.formatarPreco(procedimento.valor_sinal)} (sinal ou total)`;
+    }
+    if (modalidades[0] === 'sinal') {
+      return this.formatarPreco(procedimento.valor_sinal);
+    }
+    return this.formatarPreco(procedimento.preco);
+  });
+
+  readonly valorRestanteDepois = computed(() => {
+    if (this.devePagarNoSalao()) return 0;
+    const modalidades = this.regraPagamento().modalidadesAceitas;
+    if (modalidades.length !== 1 || modalidades[0] !== 'sinal') return 0;
+    const restante = this.procedimento().preco - this.procedimento().valor_sinal;
+    return restante > 0 ? restante : 0;
+  });
+
+  readonly textoOpcaoOnline = computed(() => {
+    const modalidades = this.regraPagamento().modalidadesAceitas;
+    if (modalidades.length === 2) {
+      return `Sinal de ${this.formatarPreco(this.procedimento().valor_sinal)} ou valor total via Pix (prazo de ${this.salao().prazo_reserva_min} min).`;
+    }
+    if (modalidades[0] === 'sinal') {
+      return `Sinal de ${this.formatarPreco(this.procedimento().valor_sinal)} via Pix (prazo de ${this.salao().prazo_reserva_min} min).`;
+    }
+    return `Valor total de ${this.formatarPreco(this.procedimento().preco)} via Pix (prazo de ${this.salao().prazo_reserva_min} min).`;
   });
 
   readonly textoBotaoConfirmar = computed(() => {
     if (this.salvando()) return 'Preparando...';
-    if (this.devePagarNoSalao()) {
-      if (this.procedimento().valor_sinal === 0) {
-        return 'Confirmar sem pagamento antecipado';
-      }
-      return 'Confirmar agendamento (pagar no salão)';
+    if (this.devePagarNoSalao()) return 'Confirmar agendamento';
+
+    const modalidades = this.regraPagamento().modalidadesAceitas;
+    if (modalidades.length === 2) {
+      return `Ir para pagamento (a partir de ${this.formatarPreco(this.procedimento().valor_sinal)})`;
     }
-    return 'Reservar e ir ao pagamento';
+    if (modalidades[0] === 'sinal') {
+      return `Reservar e pagar sinal (${this.formatarPreco(this.procedimento().valor_sinal)})`;
+    }
+    return `Reservar e pagar ${this.formatarPreco(this.procedimento().preco)}`;
   });
 
   constructor() {

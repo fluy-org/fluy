@@ -14,6 +14,7 @@ import type {
   AgendamentoClienteResponseDto,
   AgendamentoPublicoDetalheResponseDto,
   EstadoAgendamento,
+  FormaPagamentoOffline,
 } from '@fluy/schema';
 import {
   IonBadge,
@@ -27,12 +28,21 @@ import {
 } from '@ionic/angular/standalone';
 import { ESTILO_ESTADO_AGENDAMENTO } from '@app/shared/utils/estado-agendamento';
 import { formatarDuracao, formatarValor } from '@app/shared/utils/formatacao';
+import { gerarUrlWhatsapp } from '@app/shared/utils/salao-utils';
+import {
+  aceitaWhatsappOffline,
+  gerarMensagemWhatsappCancelamento,
+  gerarMensagemWhatsappPagamento,
+  rotuloFormaPagamentoOffline,
+} from '@app/features/pagina-cliente/pagina-cliente-utils';
+import { extrairDataCivil } from '@app/shared/utils/data-civil';
 import { addIcons } from 'ionicons';
 import {
   alertCircleOutline,
   arrowBackOutline,
   calendarClearOutline,
   calendarOutline,
+  logoWhatsapp,
   sparklesOutline,
   timeOutline,
 } from 'ionicons/icons';
@@ -77,6 +87,7 @@ export class MeusAgendamentosComponent implements OnDestroy {
   readonly cancelando = input(false);
   readonly erroCancelamento = input<string | null>(null);
   readonly contatoWhatsapp = input<string | null>(null);
+  readonly formaPagamentoOffline = input<FormaPagamentoOffline>('no_salao');
 
   readonly voltar = output<void>();
   readonly selecionar = output<string>();
@@ -101,6 +112,7 @@ export class MeusAgendamentosComponent implements OnDestroy {
       arrowBackOutline,
       calendarClearOutline,
       calendarOutline,
+      logoWhatsapp,
       sparklesOutline,
       timeOutline,
     });
@@ -240,15 +252,79 @@ export class MeusAgendamentosComponent implements OnDestroy {
     }
     if (item.estado === 'reservado') return 'Aguardando pagamento';
     if (this.ehReservaExpirada(item)) return 'Pagamento expirado';
-    if (item.estado === 'concluido') return 'Pago no salão';
-    if (item.pagamento_no_salao) return 'Pagamento no salão';
+    if (item.estado === 'concluido') {
+      return `Pago (${rotuloFormaPagamentoOffline(this.formaPagamentoOffline()).toLowerCase()})`;
+    }
+    if (item.pagamento_no_salao) {
+      return `Pagamento ${rotuloFormaPagamentoOffline(this.formaPagamentoOffline()).toLowerCase()}`;
+    }
     if (item.valor_sinal === 0) return 'Sem sinal';
     return 'Sem pagamento online';
   }
 
+  mostrarWhatsappPagamento(item: AgendamentoPublicoDetalheResponseDto): boolean {
+    return (
+      item.estado === 'agendado' &&
+      item.preco_total > 0 &&
+      (item.valor_pago ?? 0) === 0 &&
+      aceitaWhatsappOffline(this.formaPagamentoOffline()) &&
+      Boolean(this.contatoWhatsapp())
+    );
+  }
+
+  obterUrlWhatsappPagamento(item: AgendamentoPublicoDetalheResponseDto): string {
+    const numero = this.contatoWhatsapp();
+    if (!numero) return '';
+    const data = extrairDataCivil({
+      instante: item.inicio_em,
+      fusoHorario: item.fuso_horario,
+    });
+    const hora = new Intl.DateTimeFormat('pt-BR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: item.fuso_horario,
+    }).format(new Date(item.inicio_em));
+
+    return (
+      gerarUrlWhatsapp({
+        numero,
+        mensagem: gerarMensagemWhatsappPagamento({
+          procedimento: item.procedimento.nome,
+          data,
+          hora,
+          valor: item.preco_total,
+        }),
+      }) ?? ''
+    );
+  }
+
+  obterUrlWhatsappCancelamento(item: AgendamentoPublicoDetalheResponseDto): string {
+    const numero = this.contatoWhatsapp();
+    if (!numero) return '';
+    return (
+      gerarUrlWhatsapp({
+        numero,
+        mensagem: gerarMensagemWhatsappCancelamento({
+          procedimento: item.procedimento.nome,
+          valorPago: item.valor_pago ?? 0,
+          valorSinal: item.valor_sinal,
+        }),
+      }) ?? ''
+    );
+  }
+
+  obterTipoCancelamentoPago(
+    item: AgendamentoPublicoDetalheResponseDto,
+  ): 'sem_pagamento' | 'so_sinal' | 'com_restante' | 'total_sem_sinal' {
+    const pago = item.valor_pago ?? 0;
+    if (pago <= 0) return 'sem_pagamento';
+    if (item.valor_sinal <= 0) return 'total_sem_sinal';
+    if (pago > item.valor_sinal) return 'com_restante';
+    return 'so_sinal';
+  }
+
   obterUrlWhatsapp(numero: string): string {
-    const limpo = numero.replace(/\D/g, '');
-    return limpo ? `https://wa.me/${limpo}` : '';
+    return gerarUrlWhatsapp({ numero }) ?? '';
   }
 
   formatarDuracao(duracaoMin: number): string {

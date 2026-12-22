@@ -20,7 +20,10 @@ describe('PagamentoService', () => {
     buscarCobrancaPorId: jest.fn(),
     listarCobrancasPendentesParaReconciliacao: jest.fn(),
   };
-  const recebimentoPix = { buscar: jest.fn() };
+  const recebimentoPix = {
+    buscarPagamentos: jest.fn(),
+    provedorPagamentoAtivo: jest.fn(),
+  };
   const provider = {
     name: 'fake',
     quotePix: jest.fn(),
@@ -58,10 +61,18 @@ describe('PagamentoService', () => {
       expira_em: new Date('2030-01-01T00:15:00.000Z'),
     });
     repository.buscarTentativaAtiva.mockResolvedValue(undefined);
-    recebimentoPix.buscar.mockResolvedValue({
-      pix_tipo_chave: 'email',
-      pix_chave: 'salao@example.com',
-      pix_nome_recebedor: 'Salão A',
+    recebimentoPix.provedorPagamentoAtivo.mockReturnValue(true);
+    recebimentoPix.buscarPagamentos.mockResolvedValue({
+      provedorPagamentoAtivo: true,
+      configuracao: {
+        receber_pelo_site: true,
+        modalidade_cobranca_online: 'cliente_escolhe',
+        pagamento_online_obrigatorio: true,
+        pix_tipo_chave: 'email',
+        pix_chave: 'salao@example.com',
+        pix_nome_recebedor: 'Salão A',
+        pix_atualizado_em: new Date('2026-01-01T00:00:00.000Z'),
+      },
     });
     provider.quotePix.mockResolvedValue({
       valorSalaoCentavos: 2500,
@@ -150,6 +161,30 @@ describe('PagamentoService', () => {
     ).resolves.toEqual(expect.objectContaining({ id: 'cobranca-existente' }));
     expect(provider.quotePix).not.toHaveBeenCalled();
     expect(repository.criarOuBuscarTentativa).not.toHaveBeenCalled();
+  });
+
+  it('recusa nova tentativa quando modalidade não é permitida pela regra atual do salão', async () => {
+    recebimentoPix.buscarPagamentos.mockResolvedValueOnce({
+      provedorPagamentoAtivo: true,
+      configuracao: {
+        receber_pelo_site: true,
+        modalidade_cobranca_online: 'total',
+        pagamento_online_obrigatorio: true,
+        pix_tipo_chave: 'email',
+        pix_chave: 'salao@example.com',
+        pix_nome_recebedor: 'Salão A',
+        pix_atualizado_em: new Date('2026-01-01T00:00:00.000Z'),
+      },
+    });
+
+    await expect(
+      service.iniciar({
+        ...entrada,
+        modalidade: 'sinal',
+        agora: new Date('2030-01-01T00:00:00.000Z'),
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(provider.quotePix).not.toHaveBeenCalled();
   });
 
   it('não cria pagamento para reserva alheia ou expirada', async () => {

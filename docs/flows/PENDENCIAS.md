@@ -1,5 +1,14 @@
 # Pendências e decisões adiadas
 
+## Atualização de 21/12/2026 (Configuração de pagamento pelo salão — Fase 1)
+
+- **Substitui a decisão de 23/11/2026 sobre `politica_sinal` por procedimento:** a obrigatoriedade e modalidade de pagamento agora vivem em `configuracao_salao` (`receber_pelo_site`, `modalidade_cobranca_online`, `pagamento_online_obrigatorio`, `forma_pagamento_offline`, `pagamento_configurado_em`). O procedimento define apenas se cobra sinal e quanto (`tipo_sinal`, `valor_sinal`).
+- **Decisões fechadas:**
+  - `PAYMENT_PROVIDER=disabled`: permite salvar `receber_pelo_site = true` como intenção (mantendo `pagamento_online_disponivel = false` na API pública até ativar o provedor).
+  - Mudança de configuração entre reserva e início de cobrança: valida contra a configuração atual sob lock; se incompatível, retorna `409 Conflict`.
+  - Cancelamento com valor pago: separa o sinal (não devolvido) do restante/total sem sinal (combinar devolução ou remarcação com o salão via WhatsApp).
+- **Fase 2 pendente:** permitir pagar o **restante online** após o sinal já ter confirmado o agendamento e permitir converter reserva `reservado` opcional em `agendado` sem cancelar o horário.
+
 ## Atualização de 18/12/2026 (revisão final da versão de demonstração)
 
 - **Link mágico ainda não implementado** (decidido nos itens 5 e 7). Efeitos conhecidos na demonstração:

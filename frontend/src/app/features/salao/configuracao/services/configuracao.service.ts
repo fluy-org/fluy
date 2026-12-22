@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import type {
   AtualizarConfiguracaoSalaoDto,
-  AtualizarRecebimentoPixDto,
+  AtualizarPagamentosSalaoDto,
   AtualizarSalaoDto,
-  RecebimentoPixResponseDto,
   ConfiguracaoSalaoResponseDto,
+  PagamentosSalaoResponseDto,
   SalaoResponseDto,
 } from '@fluy/schema';
 import { firstValueFrom } from 'rxjs';
@@ -16,36 +16,32 @@ export class ConfiguracaoService {
   private readonly _configuracao = signal<ConfiguracaoSalaoResponseDto | null>(
     null,
   );
+  private readonly _pagamentos = signal<PagamentosSalaoResponseDto | null>(null);
+  readonly pagamentos = this._pagamentos.asReadonly();
+  readonly configuracao = this._configuracao.asReadonly();
 
-  private readonly _recebimento = signal<RecebimentoPixResponseDto | null>(
-    null,
-  );
-  readonly recebimento = this._recebimento.asReadonly();
-
-  async getRecebimento(): Promise<RecebimentoPixResponseDto> {
+  async getPagamentos(): Promise<PagamentosSalaoResponseDto> {
     const dados = await firstValueFrom(
-      this.http.get<RecebimentoPixResponseDto>(
-        '/salao/configuracao/recebimento-pix',
+      this.http.get<PagamentosSalaoResponseDto>(
+        '/salao/configuracao/pagamentos',
       ),
     );
-    this._recebimento.set(dados);
+    this._pagamentos.set(dados);
     return dados;
   }
 
-  async updateRecebimento(
-    dados: AtualizarRecebimentoPixDto,
-  ): Promise<RecebimentoPixResponseDto> {
+  async updatePagamentos(
+    dados: AtualizarPagamentosSalaoDto,
+  ): Promise<PagamentosSalaoResponseDto> {
     const atualizado = await firstValueFrom(
-      this.http.put<RecebimentoPixResponseDto>(
-        '/salao/configuracao/recebimento-pix',
+      this.http.put<PagamentosSalaoResponseDto>(
+        '/salao/configuracao/pagamentos',
         dados,
       ),
     );
-    this._recebimento.set(atualizado);
+    this._pagamentos.set(atualizado);
     return atualizado;
   }
-
-  readonly configuracao = this._configuracao.asReadonly();
 
   async getEntidade(): Promise<ConfiguracaoSalaoResponseDto> {
     const configuracao = await firstValueFrom(

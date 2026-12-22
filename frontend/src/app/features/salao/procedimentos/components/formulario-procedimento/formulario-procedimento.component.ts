@@ -17,7 +17,6 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
 import { formatarValor } from '@app/shared/utils/formatacao';
 import type {
   CriarProcedimentoDto,
-  PoliticaSinal,
   ProcedimentoResponseDto,
   TipoSinal,
 } from '@fluy/schema';
@@ -28,12 +27,16 @@ import {
   IonHeader,
   IonIcon,
   IonInput,
+  IonLabel,
   IonList,
   IonNote,
+  IonSegment,
+  IonSegmentButton,
   IonSelect,
   IonSelectOption,
   IonText,
   IonTextarea,
+  IonToggle,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { imageOutline } from 'ionicons/icons';
@@ -58,12 +61,16 @@ const MINUTOS_PADRAO = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
     IonHeader,
     IonIcon,
     IonInput,
+    IonLabel,
     IonList,
     IonNote,
+    IonSegment,
+    IonSegmentButton,
     IonSelect,
     IonSelectOption,
     IonText,
     IonTextarea,
+    IonToggle,
     ReactiveFormsModule,
   ],
 })
@@ -74,6 +81,7 @@ export class FormularioProcedimentoComponent implements OnDestroy {
   readonly procedimento = input<ProcedimentoResponseDto | null>(null);
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
+  readonly salaoCobraValorTotalOnline = input(false);
 
   readonly salvar = output<CriarProcedimentoDto>();
   readonly cancelar = output<void>();
@@ -99,13 +107,18 @@ export class FormularioProcedimentoComponent implements OnDestroy {
     duracao_horas: new FormControl<number | null>(null),
     duracao_minutos: new FormControl<number | null>(null),
     preco: new FormControl<number | null>(null),
+    cobrar_sinal: new FormControl<boolean>(false, { nonNullable: true }),
     tipo_sinal: new FormControl<TipoSinal>('fixo', { nonNullable: true }),
     valor_sinal: new FormControl<number | null>(null),
-    politica_sinal: new FormControl<PoliticaSinal>('obrigatorio', {
-      nonNullable: true,
-    }),
     periodo_manutencao_dias: new FormControl<number | null>(null),
   });
+
+  readonly cobrarSinal = toSignal(
+    this.formulario.controls.cobrar_sinal.valueChanges.pipe(
+      startWith(this.formulario.controls.cobrar_sinal.value),
+    ),
+    { initialValue: this.formulario.controls.cobrar_sinal.value },
+  );
 
   readonly tipoSinal = toSignal(
     this.formulario.controls.tipo_sinal.valueChanges.pipe(
@@ -130,25 +143,36 @@ export class FormularioProcedimentoComponent implements OnDestroy {
 
   readonly sinalDesabilitado = computed(() => this.precoAtual() === 0);
 
-  readonly equivalenteSinalTexto = computed(() => {
-    if (this.tipoSinal() !== 'percentual' || this.sinalDesabilitado()) {
+  readonly resumoSinalTexto = computed(() => {
+    if (this.sinalDesabilitado() || !this.cobrarSinal()) {
       return null;
     }
 
     const preco = this.precoAtual();
-    const percentual = Number(this.valorSinalAtual());
-
+    const valorInformado = Number(this.valorSinalAtual());
     if (
       preco === null ||
       preco <= 0 ||
-      !Number.isInteger(percentual) ||
-      percentual < 1 ||
-      percentual > 100
+      !Number.isFinite(valorInformado) ||
+      valorInformado <= 0
     ) {
       return null;
     }
 
-    return `= ${formatarValor((preco * percentual) / 100)}`;
+    const sinalCalculado =
+      this.tipoSinal() === 'percentual'
+        ? (preco * valorInformado) / 100
+        : valorInformado;
+
+    if (sinalCalculado > preco) {
+      return null;
+    }
+
+    if (Math.abs(sinalCalculado - preco) < 0.001) {
+      return 'Cobra 100% do valor como sinal.';
+    }
+
+    return `Sinal de ${formatarValor(sinalCalculado)} · Restante de ${formatarValor(preco - sinalCalculado)}`;
   });
 
   readonly opcoesHoras = computed(() => {
@@ -183,22 +207,31 @@ export class FormularioProcedimentoComponent implements OnDestroy {
     // Desabilita e zera o sinal quando o procedimento e gratuito (preco = 0).
     effect(() => {
       const desabilitado = this.sinalDesabilitado();
+      const controleCobrar = this.formulario.controls.cobrar_sinal;
       const controleSinal = this.formulario.controls.valor_sinal;
 
       if (desabilitado) {
+        if (controleCobrar.value) {
+          controleCobrar.setValue(false, { emitEvent: true });
+        }
+        if (controleCobrar.enabled) {
+          controleCobrar.disable({ emitEvent: false });
+        }
         if (controleSinal.value !== 0) {
           controleSinal.setValue(0, { emitEvent: true });
         }
         if (controleSinal.enabled) {
           controleSinal.disable({ emitEvent: false });
         }
-      } else if (controleSinal.disabled) {
-        controleSinal.enable({ emitEvent: false });
-        if (
-          this.formulario.controls.tipo_sinal.value === 'percentual' &&
-          controleSinal.value === 0
-        ) {
-          controleSinal.setValue(null, { emitEvent: false });
+      } else {
+        if (controleCobrar.disabled) {
+          controleCobrar.enable({ emitEvent: false });
+        }
+        if (controleSinal.disabled) {
+          controleSinal.enable({ emitEvent: false });
+          if (controleSinal.value === 0) {
+            controleSinal.setValue(null, { emitEvent: false });
+          }
         }
       }
     });
@@ -214,13 +247,29 @@ export class FormularioProcedimentoComponent implements OnDestroy {
     this.revogarUrlTemporaria();
   }
 
-  aoTrocarTipoSinal(): void {
+  aoTrocarTipoSinal(tipo?: TipoSinal): void {
+    if (tipo && this.formulario.controls.tipo_sinal.value !== tipo) {
+      this.formulario.controls.tipo_sinal.setValue(tipo, { emitEvent: true });
+    }
     const controleSinal = this.formulario.controls.valor_sinal;
     if (!this.sinalDesabilitado()) {
       controleSinal.setValue(null, { emitEvent: true });
     }
     controleSinal.markAsTouched();
     controleSinal.updateValueAndValidity();
+    if (this.tentouEnviar()) {
+      this.atualizarErrosCampos();
+    }
+  }
+
+  aoAlternarCobrarSinal(ativo: boolean): void {
+    this.formulario.controls.cobrar_sinal.setValue(ativo, { emitEvent: true });
+    if (!ativo) {
+      this.formulario.controls.tipo_sinal.setValue('fixo', { emitEvent: true });
+      this.formulario.controls.valor_sinal.setValue(0, { emitEvent: true });
+    } else if (!this.formulario.controls.valor_sinal.value) {
+      this.formulario.controls.valor_sinal.setValue(null, { emitEvent: true });
+    }
     if (this.tentouEnviar()) {
       this.atualizarErrosCampos();
     }
@@ -275,7 +324,7 @@ export class FormularioProcedimentoComponent implements OnDestroy {
     this.tentouEnviar.set(true);
     this.formulario.markAllAsTouched();
 
-    const resultado = criarProcedimentoSchema.safeParse(this.dadosFormulario());
+    const resultado = this.validarDadosFormulario();
 
     if (!resultado.success) {
       const mapa = this.mapearErros(resultado.error.issues);
@@ -302,12 +351,34 @@ export class FormularioProcedimentoComponent implements OnDestroy {
   }
 
   private atualizarErrosCampos(): void {
-    const resultado = criarProcedimentoSchema.safeParse(this.dadosFormulario());
+    const resultado = this.validarDadosFormulario();
     if (resultado.success) {
       this.errosCampos.set({});
       return;
     }
     this.errosCampos.set(this.mapearErros(resultado.error.issues));
+  }
+
+  private validarDadosFormulario() {
+    const resultado = criarProcedimentoSchema.safeParse(this.dadosFormulario());
+    if (!resultado.success) {
+      return resultado;
+    }
+
+    if (
+      !this.sinalDesabilitado() &&
+      this.formulario.controls.cobrar_sinal.value &&
+      resultado.data.valor_sinal <= 0
+    ) {
+      return criarProcedimentoSchema
+        .refine(() => false, {
+          path: ['valor_sinal'],
+          message: 'Informe um valor de sinal maior que zero.',
+        })
+        .safeParse(this.dadosFormulario());
+    }
+
+    return resultado;
   }
 
   private mapearErros(
@@ -350,9 +421,9 @@ export class FormularioProcedimentoComponent implements OnDestroy {
             duracao_horas: duracaoHoras,
             duracao_minutos: duracaoMinutos,
             preco: procedimento.preco,
+            cobrar_sinal: procedimento.valor_sinal > 0,
             tipo_sinal: procedimento.tipo_sinal,
             valor_sinal: procedimento.valor_sinal,
-            politica_sinal: procedimento.politica_sinal ?? 'obrigatorio',
             periodo_manutencao_dias: procedimento.periodo_manutencao_dias,
           }
         : {
@@ -362,9 +433,9 @@ export class FormularioProcedimentoComponent implements OnDestroy {
             duracao_horas: null,
             duracao_minutos: null,
             preco: null,
+            cobrar_sinal: false,
             tipo_sinal: 'fixo',
-            valor_sinal: null,
-            politica_sinal: 'obrigatorio',
+            valor_sinal: 0,
             periodo_manutencao_dias: null,
           },
     );
@@ -406,15 +477,16 @@ export class FormularioProcedimentoComponent implements OnDestroy {
         ? undefined
         : Number(periodoBruto);
 
+    const cobrarSinal = !this.sinalDesabilitado() && dados.cobrar_sinal;
+
     return {
       nome: dados.nome,
       descricao: dados.descricao,
       info_pre_procedimento: dados.info_pre_procedimento,
       duracao_min: duracaoMin,
       preco: dados.preco,
-      tipo_sinal: dados.tipo_sinal,
-      valor_sinal: dados.preco === 0 ? 0 : valorSinalNormalizado,
-      politica_sinal: dados.politica_sinal,
+      tipo_sinal: cobrarSinal ? dados.tipo_sinal : 'fixo',
+      valor_sinal: cobrarSinal ? valorSinalNormalizado : 0,
       periodo_manutencao_dias: periodoNormalizado,
     };
   }

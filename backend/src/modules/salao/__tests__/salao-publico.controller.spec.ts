@@ -18,10 +18,18 @@ describe('SalaoPublicoController', () => {
         politica_atraso: '10 min',
         tolerancia_atraso_min: 10,
         prazo_reserva_min: 15,
+        receber_pelo_site: true,
+        modalidade_cobranca_online: 'sinal',
+        pagamento_online_obrigatorio: true,
+        forma_pagamento_offline: 'no_salao',
+        pix_chave: 'salao@example.com',
+        pix_tipo_chave: 'email',
+        pix_nome_recebedor: 'Salão Teste',
+        pix_atualizado_em: new Date('2026-01-01T00:00:00.000Z'),
       }),
     };
     const recebimentoPixService = {
-      verificarPagamentoOnlineDisponivel: jest.fn().mockResolvedValue(true),
+      provedorPagamentoAtivo: jest.fn().mockReturnValue(true),
     };
 
     const controller = new SalaoPublicoController(
@@ -35,8 +43,11 @@ describe('SalaoPublicoController', () => {
     expect(resposta).toMatchObject({
       nome: 'Salão Teste',
       pagamento_online_disponivel: true,
+      modalidade_cobranca_online: 'sinal',
+      pagamento_online_obrigatorio: true,
+      forma_pagamento_offline: 'no_salao',
       prazo_reserva_min: 15,
     });
-    expect(recebimentoPixService.verificarPagamentoOnlineDisponivel).toHaveBeenCalledWith('salao-a');
+    expect(recebimentoPixService.provedorPagamentoAtivo).toHaveBeenCalledTimes(1);
   });
 });

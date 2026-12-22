@@ -196,8 +196,7 @@ export class AgendamentoPublicoService {
     });
     const clienteId = sessaoPublica.cliente?.id ?? (sessaoPublica as any).id;
     const sessaoId = sessaoPublica.sessao?.id;
-    const pagamentoNoSalao =
-      dados.opcao_pagamento === 'no_salao' || dados.pagamento_no_salao === true;
+    const pagamentoNoSalao = dados.opcao_pagamento === 'no_salao';
 
     const criado = await this.agendamentoService.criar({
       exigirSemSinal: true,

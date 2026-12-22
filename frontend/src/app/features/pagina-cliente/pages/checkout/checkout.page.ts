@@ -24,7 +24,12 @@ import {
   iniciarPagamentoPixSchema,
   pagadorPixSchema,
 } from '@fluy/schema';
-import { gerarUrlMapaSalao } from '@app/shared/utils/salao-utils';
+import { gerarUrlMapaSalao, gerarUrlWhatsapp } from '@app/shared/utils/salao-utils';
+import {
+  avaliarRegraPagamentoCliente,
+  rotuloFormaPagamentoOffline,
+} from '@app/features/pagina-cliente/pagina-cliente-utils';
+import { formatarValor } from '@app/shared/utils/formatacao';
 import type {
   SalaoPublicoResponseDto,
   ProcedimentoPublicoResponseDto,
@@ -43,8 +48,6 @@ import {
   IonList,
   IonModal,
   IonSearchbar,
-  IonSelect,
-  IonSelectOption,
   IonSpinner,
   IonText,
 } from '@ionic/angular/standalone';
@@ -61,6 +64,8 @@ import {
   closeOutline,
   informationCircleOutline,
   logoWhatsapp,
+  radioButtonOff,
+  radioButtonOn,
   refreshOutline,
   searchOutline,
   timeOutline,
@@ -126,8 +131,6 @@ function validadorCpfCustomizado(
     IonList,
     IonModal,
     IonSearchbar,
-    IonSelect,
-    IonSelectOption,
     IonSpinner,
     IonText,
     FieldErrorComponent,
@@ -149,6 +152,8 @@ export class CheckoutPage implements OnInit, OnDestroy {
       closeOutline,
       informationCircleOutline,
       logoWhatsapp,
+      radioButtonOff,
+      radioButtonOn,
       refreshOutline,
       searchOutline,
       timeOutline,
@@ -192,6 +197,10 @@ export class CheckoutPage implements OnInit, OnDestroy {
   readonly bancoIdSelecionado = signal<string>('');
 
   readonly segundosRestantes = signal<number | null>(null);
+  readonly prazoUrgente = computed(() => {
+    const s = this.segundosRestantes();
+    return s !== null && s > 0 && s < 180;
+  });
   readonly reservaExpirada = computed(() => {
     const pagamento = this.pagamento();
     if (pagamento?.status === 'confirmada') return false;
@@ -213,9 +222,57 @@ export class CheckoutPage implements OnInit, OnDestroy {
   private visivel = true;
 
   readonly contato = computed(() => {
-    const numero = this.salao()?.contato_whatsapp.replace(/\D/g, '');
-    return numero ? 'https://wa.me/' + numero : null;
+    const numero = this.salao()?.contato_whatsapp;
+    return numero ? gerarUrlWhatsapp({ numero }) : null;
   });
+
+  readonly regraCheckout = computed(() => {
+    const salao = this.salao();
+    const contexto = this.contexto();
+    if (!salao || !contexto) {
+      return {
+        permiteOnline: false,
+        exigeOnline: false,
+        modalidadesAceitas: [] as IniciarPagamentoPixDto['modalidade'][],
+      };
+    }
+    return avaliarRegraPagamentoCliente({
+      preco: contexto.reserva.preco_total,
+      valorSinal: contexto.reserva.valor_sinal,
+      pagamentoOnlineDisponivel: salao.pagamento_online_disponivel,
+      modalidadeCobrancaOnline: salao.modalidade_cobranca_online,
+      pagamentoOnlineObrigatorio: salao.pagamento_online_obrigatorio,
+    });
+  });
+
+  readonly podeEscolherModalidade = computed(() => {
+    const contexto = this.contexto();
+    if (!contexto || contexto.tentativa) return false;
+    return this.regraCheckout().modalidadesAceitas.length === 2;
+  });
+
+  readonly rotuloSaldoRestante = computed(() => {
+    const salao = this.salao();
+    return salao
+      ? rotuloFormaPagamentoOffline(salao.forma_pagamento_offline)
+      : 'No salão';
+  });
+
+  readonly textoRestanteConfirmacao = computed(() => {
+    const forma = this.salao()?.forma_pagamento_offline ?? 'no_salao';
+    const valor = formatarValor(this.valorNoSalao());
+    if (forma === 'whatsapp') {
+      return `O restante de ${valor} deve ser combinado pelo WhatsApp com o salão.`;
+    }
+    if (forma === 'ambos') {
+      return `O restante de ${valor} pode ser pago no salão ou combinado pelo WhatsApp.`;
+    }
+    return `O restante de ${valor} será pago diretamente no salão.`;
+  });
+
+  readonly textoBotaoPagar = computed(
+    () => `Pagar ${formatarValor(this.valorPagarAgora())} no meu banco`,
+  );
 
   readonly urlAutorizacao = computed(() => {
     const pagamento = this.pagamento();
@@ -390,6 +447,12 @@ export class CheckoutPage implements OnInit, OnDestroy {
       if (contexto?.tentativa) {
         this.formulario.controls.modalidade.setValue(contexto.tentativa);
         this.modalidadeSelecionada.set(contexto.tentativa);
+      } else if (contexto) {
+        const regra = this.regraCheckout();
+        const modalidadeInicial: IniciarPagamentoPixDto['modalidade'] =
+          regra.modalidadesAceitas.includes('sinal') ? 'sinal' : 'total';
+        this.formulario.controls.modalidade.setValue(modalidadeInicial);
+        this.modalidadeSelecionada.set(modalidadeInicial);
       }
 
       if (contexto) {

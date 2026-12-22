@@ -32,7 +32,7 @@ describe('AgendamentoService: dispensa de antecipação pública', () => {
   const avaliarHorario = jest.fn();
   const cliente = { buscarPorId: jest.fn() };
   const recebimentoPixService = {
-    verificarPagamentoOnlineDisponivel: jest.fn(),
+    buscarPagamentos: jest.fn(),
   };
   const service = new AgendamentoService(
     repository as never,
@@ -57,6 +57,22 @@ describe('AgendamentoService: dispensa de antecipação pública', () => {
       confirmar_excecoes: false,
     },
   };
+  function configurarPagamentoSalao(overrides: Record<string, unknown> = {}) {
+    recebimentoPixService.buscarPagamentos.mockResolvedValue({
+      provedorPagamentoAtivo: true,
+      configuracao: {
+        receber_pelo_site: true,
+        modalidade_cobranca_online: 'sinal',
+        pagamento_online_obrigatorio: true,
+        forma_pagamento_offline: 'no_salao',
+        pix_tipo_chave: 'email',
+        pix_chave: 'salao@example.com',
+        pix_nome_recebedor: 'Salão A',
+        pix_atualizado_em: new Date('2026-01-01T00:00:00.000Z'),
+        ...overrides,
+      },
+    });
+  }
   beforeEach(() => {
     jest.clearAllMocks();
     avaliarHorario.mockReturnValue({ profissionalId: 'profissional-a' });
@@ -64,33 +80,32 @@ describe('AgendamentoService: dispensa de antecipação pública', () => {
       id: 'agendamento-a',
       estado: 'agendado',
     });
-    recebimentoPixService.verificarPagamentoOnlineDisponivel.mockResolvedValue(true);
+    configurarPagamentoSalao();
   });
-  function configurarSinal(valor: string, politica: 'obrigatorio' | 'opcional' = 'obrigatorio') {
+  function configurarSinal(valor: string, preco = '100.00') {
     jest.spyOn(service, 'buscarDadosParaAvaliacaoHorario').mockResolvedValue({
       fusoHorario: 'America/Sao_Paulo',
       configuracao: {},
       profissionais: [],
       ocupacoes: [],
       procedimento: {
-        preco: '100.00',
+        preco,
         tipo_sinal: 'fixo',
         valor_sinal: valor,
-        politica_sinal: politica,
         duracao_min: 30,
       },
     } as never);
   }
-  it('impede confirmar sem pagamento quando o sinal é positivo, online disponível e política obrigatória', async () => {
-    configurarSinal('25.00', 'obrigatorio');
+  it('impede confirmar sem pagamento quando o sinal é positivo, online disponível e obrigatório no salão', async () => {
+    configurarSinal('25.00');
     await expect(service.criar(input)).rejects.toBeInstanceOf(
       ConflictException,
     );
     expect(repository.criar).not.toHaveBeenCalled();
   });
-  it('permite agendar com sinal quando pagamento online estiver indisponível no salão', async () => {
-    recebimentoPixService.verificarPagamentoOnlineDisponivel.mockResolvedValue(false);
-    configurarSinal('25.00', 'obrigatorio');
+  it('permite agendar com sinal quando pagamento online estiver desligado no salão', async () => {
+    configurarPagamentoSalao({ receber_pelo_site: false });
+    configurarSinal('25.00');
     await expect(service.criar(input)).resolves.toMatchObject({
       estado: 'agendado',
     });
@@ -102,9 +117,9 @@ describe('AgendamentoService: dispensa de antecipação pública', () => {
       }),
     );
   });
-  it('permite agendar com sinal quando política for opcional e cliente escolheu pagar no salão', async () => {
-    recebimentoPixService.verificarPagamentoOnlineDisponivel.mockResolvedValue(true);
-    configurarSinal('25.00', 'opcional');
+  it('permite agendar com sinal quando salão for opcional e cliente escolheu pagar fora do site', async () => {
+    configurarPagamentoSalao({ pagamento_online_obrigatorio: false });
+    configurarSinal('25.00');
     await expect(
       service.criar({ ...input, pagamentoNoSalao: true }),
     ).resolves.toMatchObject({
@@ -118,15 +133,35 @@ describe('AgendamentoService: dispensa de antecipação pública', () => {
       }),
     );
   });
-  it('impede agendar quando política for opcional mas cliente não escolheu pagar no salão', async () => {
-    recebimentoPixService.verificarPagamentoOnlineDisponivel.mockResolvedValue(true);
-    configurarSinal('25.00', 'opcional');
+  it('impede agendar quando salão for opcional mas cliente não escolheu pagar fora do site', async () => {
+    configurarPagamentoSalao({ pagamento_online_obrigatorio: false });
+    configurarSinal('25.00');
     await expect(service.criar(input)).rejects.toBeInstanceOf(
       ConflictException,
     );
     expect(repository.criar).not.toHaveBeenCalled();
   });
-  it('confirma sinal zero sem criar cobrança nem reserva paga', async () => {
+  it('impede agendar sem pagar no modo total mesmo com sinal zero', async () => {
+    configurarPagamentoSalao({ modalidade_cobranca_online: 'total' });
+    configurarSinal('0.00');
+    await expect(service.criar(input)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(repository.criar).not.toHaveBeenCalled();
+  });
+  it('impede reserva online para serviço gratuito ou sinal zero no modo sinal', async () => {
+    configurarSinal('0.00', '0.00');
+    await expect(
+      service.criar({ ...input, exigirSemSinal: false, reservar: true }),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    configurarPagamentoSalao({ modalidade_cobranca_online: 'sinal' });
+    configurarSinal('0.00', '100.00');
+    await expect(
+      service.criar({ ...input, exigirSemSinal: false, reservar: true }),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+  it('confirma sinal zero no modo sinal sem criar cobrança nem reserva paga', async () => {
     configurarSinal('0.00');
     await expect(service.criar(input)).resolves.toMatchObject({
       estado: 'agendado',

@@ -41,6 +41,10 @@ import { SalaoConsultaService } from '@/modules/salao/salao-consulta.service';
 import { ClienteService } from '@/modules/cliente/cliente.service';
 import { AgendamentoAvisoService } from '@/modules/aviso/agendamento-aviso.service';
 import { RecebimentoPixService } from '@/modules/salao-configuracao/recebimento-pix.service';
+import {
+  avaliarPagamentoOnlineDisponivel,
+  avaliarRegraPagamento,
+} from '@/modules/salao-configuracao/pagamento-regra.utils';
 
 @Injectable()
 export class AgendamentoService {
@@ -391,31 +395,48 @@ export class AgendamentoService {
       publico,
     });
     const procedimento = dadosParaAvaliacao.procedimento;
+    const precoNumerico = Number(procedimento.preco);
+    const valorSinalCalculado = calcularValorSinalDoProcedimento(procedimento);
+    const valorSinalNumerico = Number(valorSinalCalculado);
     let agendamentoNoSalao = pagamentoNoSalao;
 
-    if (
-      exigirSemSinal &&
-      Number(calcularValorSinalDoProcedimento(procedimento)) > 0
-    ) {
-      const pagamentoOnlineDisponivel =
-        await this.recebimentoPixService.verificarPagamentoOnlineDisponivel(
-          salaoId,
-        );
+    if (exigirSemSinal || reservar) {
+      const configuracaoPagamento =
+        await this.recebimentoPixService.buscarPagamentos(salaoId);
+      const pagamentoOnlineDisponivel = avaliarPagamentoOnlineDisponivel({
+        configuracao: configuracaoPagamento.configuracao,
+        provedorAtivo: configuracaoPagamento.provedorPagamentoAtivo,
+      });
+      const regra = avaliarRegraPagamento({
+        preco: precoNumerico,
+        valorSinal: valorSinalNumerico,
+        pagamentoOnlineDisponivel,
+        modalidadeCobrancaOnline:
+          configuracaoPagamento.configuracao.modalidade_cobranca_online,
+        pagamentoOnlineObrigatorio:
+          configuracaoPagamento.configuracao.pagamento_online_obrigatorio,
+      });
 
-      if (!pagamentoOnlineDisponivel) {
+      if (reservar) {
+        if (!regra.permiteOnline) {
+          throw new ConflictException(
+            'Este procedimento não aceita reserva com pagamento online.',
+          );
+        }
+        agendamentoNoSalao = false;
+      } else if (precoNumerico <= 0) {
+        agendamentoNoSalao = false;
+      } else if (!regra.permiteOnline) {
         agendamentoNoSalao = true;
-      } else if (procedimento.politica_sinal === 'opcional' && pagamentoNoSalao) {
+      } else if (!regra.exigeOnline && pagamentoNoSalao) {
         agendamentoNoSalao = true;
       } else {
         throw new ConflictException(
-          'Este procedimento exige reserva e pagamento do sinal.',
+          'Este procedimento exige reserva e pagamento online.',
         );
       }
-    } else if (
-      publico &&
-      Number(calcularValorSinalDoProcedimento(procedimento)) === 0
-    ) {
-      agendamentoNoSalao = true;
+    } else if (publico && precoNumerico <= 0) {
+      agendamentoNoSalao = false;
     }
     const inicioEm = dataHoraCivilParaUtc({
       data: dados.data,
@@ -440,7 +461,7 @@ export class AgendamentoService {
       inicioEm,
       duracaoMin: procedimento.duracao_min,
       precoTotal: procedimento.preco,
-      valorSinal: calcularValorSinalDoProcedimento(procedimento),
+      valorSinal: valorSinalCalculado,
       fusoHorario: dadosParaAvaliacao.fusoHorario,
       bloquearProcedimentoDuplicadoNoDia,
       pagamentoNoSalao: agendamentoNoSalao,

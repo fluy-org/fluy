@@ -15,6 +15,7 @@ import type {
   RecebedorPix,
   PagadorPix,
 } from '@/modules/pagamento/contracts/payment-provider.types';
+import type { ConfiguracaoPagamentoAvaliacao } from '@/modules/salao-configuracao/pagamento-regra.utils';
 
 export const PAYMENT_REPOSITORY = Symbol('PAYMENT_REPOSITORY');
 
@@ -90,7 +91,11 @@ export interface PagamentoRepositoryPort {
     recebedor: RecebedorPix;
     pagador?: PagadorPix;
     agora: Date;
-  }): Promise<CobrancaParaPagamento | undefined>;
+    validarNovaTentativa?: (input: {
+      configuracao: ConfiguracaoPagamentoAvaliacao | undefined;
+      reserva: ReservaParaPagamento;
+    }) => string | null;
+  }): Promise<CobrancaParaPagamento | { erro: string } | undefined>;
   marcarPendente(input: {
     salaoId: string;
     cobrancaId: string;

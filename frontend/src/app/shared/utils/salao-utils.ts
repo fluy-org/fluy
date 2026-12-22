@@ -84,3 +84,23 @@ export function gerarUrlMapaSalao(salao: {
 
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}`;
 }
+
+export function gerarUrlWhatsapp({
+  numero,
+  mensagem,
+}: {
+  numero: string;
+  mensagem?: string;
+}): string | null {
+  const digitos = numero.replace(/\D/g, '');
+  if (!digitos) {
+    return null;
+  }
+
+  const base = `https://wa.me/${digitos}`;
+  if (!mensagem?.trim()) {
+    return base;
+  }
+
+  return `${base}?text=${encodeURIComponent(mensagem.trim())}`;
+}

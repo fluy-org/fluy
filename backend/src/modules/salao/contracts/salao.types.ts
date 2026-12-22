@@ -22,6 +22,9 @@ export type SalaoSetupConsultado = {
   temProcedimentoAtivo: boolean;
   temDisponibilidade: boolean;
   temPix: boolean;
+  pagamentoConfigurado: boolean;
+  receberPeloSite: boolean;
+  provedorPagamentoAtivo: boolean;
   subdominio: string;
 };
 

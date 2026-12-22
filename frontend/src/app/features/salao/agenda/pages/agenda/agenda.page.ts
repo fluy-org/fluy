@@ -190,7 +190,7 @@ export class AgendaPage implements OnInit, OnDestroy {
     const daquiATresDias = Date.now() + 3 * 24 * 60 * 60 * 1000;
     try {
       localStorage.setItem(
-        `fluy:banner-pix-dispensado-ate:${subdominio}`,
+        `fluy:banner-pagamento-dispensado-ate:${subdominio}`,
         daquiATresDias.toString(),
       );
     } catch {
@@ -203,7 +203,7 @@ export class AgendaPage implements OnInit, OnDestroy {
     const sub = subdominio ?? this.setup()?.subdominio ?? 'geral';
     try {
       const salvo = localStorage.getItem(
-        `fluy:banner-pix-dispensado-ate:${sub}`,
+        `fluy:banner-pagamento-dispensado-ate:${sub}`,
       );
       if (!salvo) {
         return false;

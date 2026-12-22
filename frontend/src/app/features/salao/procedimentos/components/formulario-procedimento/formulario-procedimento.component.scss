@@ -67,6 +67,52 @@ ion-select {
   grid-column: auto;
 }
 
+.bloco-valor-sinal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--fluy-color-border-soft, #e6e6e6);
+  border-radius: 12px;
+  background: var(--fluy-color-input, #fafafa);
+}
+
+.sinal-toggle-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  strong {
+    display: block;
+    color: var(--fluy-color-title);
+    font-size: 13px;
+  }
+
+  .campo-apoio {
+    display: block;
+    padding-left: 0;
+  }
+}
+
+.sinal-config {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sinal-resumo {
+  color: var(--fluy-color-accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding-left: 4px;
+}
+
+.aviso-valor-total {
+  color: var(--ion-color-warning-shade, #946200);
+  padding-left: 2px;
+}
+
 .sinal-percentual-linha {
   display: flex;
   align-items: center;

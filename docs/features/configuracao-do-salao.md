@@ -1,5 +1,15 @@
 # Configuração do Salão
 
+## Atualização de 21/12/2026 (Pagamentos pelo site e fora do site)
+
+- O salão gerencia em um único card (**Pagamentos**, via `GET/PUT /salao/configuracao/pagamentos`):
+  - se recebe por Pix pelo site (`receber_pelo_site`, padrão `false`) ou fora do site;
+  - chave Pix e nome do recebedor (obrigatórios para ativar `receber_pelo_site = true`; mantidos salvos ao desativar);
+  - o que cobrar pelo site (`modalidade_cobranca_online`: `'sinal'`, `'total'` ou `'cliente_escolhe'`);
+  - se o pagamento pelo site é obrigatório ou opcional (`pagamento_online_obrigatorio`);
+  - como prefere receber fora do site (`forma_pagamento_offline`: `'no_salao'`, `'whatsapp'` ou `'ambos'`).
+- A escolha também pode ser concluída diretamente no Passo 3 de **Primeiros passos** (para o modo sem pagamento pelo site), gravando `pagamento_configurado_em`.
+
 ## Atualização de 28/10/2026
 
 A dona configura tipo/chave Pix e nome do recebedor em Configurações, usando sua conta bancária atual. Salvar não comprova titularidade nem habilitação de produção. Não recriar conta Fluy nem abrir conta bancária.

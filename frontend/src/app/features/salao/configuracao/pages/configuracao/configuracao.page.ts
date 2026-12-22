@@ -8,8 +8,10 @@ import {
   inject,
   OnInit,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import {
   type AbstractControl,
   FormControl,
@@ -19,13 +21,16 @@ import {
 } from '@angular/forms';
 import type {
   ConfiguracaoSalaoResponseDto,
+  FormaPagamentoOffline,
   FusoHorarioBrasil,
-  RecebimentoPixResponseDto,
+  ModalidadeCobrancaOnline,
+  PagamentosSalaoResponseDto,
   SalaoResponseDto,
   TipoChavePix,
 } from '@fluy/schema';
 import {
   atualizarConfiguracaoSalaoSchema,
+  atualizarPagamentosSalaoSchema,
   atualizarRecebimentoPixSchema,
   criarSalaoSchema,
   TIPO_CHAVE_PIX,
@@ -40,18 +45,30 @@ import {
   IonCardTitle,
   IonContent,
   IonHeader,
+  IonIcon,
   IonInput,
+  IonLabel,
   IonNote,
+  IonSegment,
+  IonSegmentButton,
   IonSelect,
   IonSelectOption,
   IonSpinner,
   IonText,
   IonTextarea,
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import {
+  informationCircleOutline,
+  qrCodeOutline,
+  storefrontOutline,
+} from 'ionicons/icons';
 import { ApiError } from '@app/core/errors/api-error';
 import type { PodeDesativarPagina } from '@app/core/guards/alteracoes-nao-salvas.guard';
 import {
   EXEMPLOS_TIPO_CHAVE_PIX,
+  OPCOES_FORMA_PAGAMENTO_OFFLINE,
+  OPCOES_MODALIDADE_COBRANCA_ONLINE,
   PLACEHOLDERS_TIPO_CHAVE_PIX,
   ROTULOS_TIPO_CHAVE_PIX,
 } from '@app/features/salao/configuracao/configuracao-data';
@@ -91,8 +108,12 @@ import { zodValidator } from '@app/shared/utils/zod-validator';
     IonCardTitle,
     IonContent,
     IonHeader,
+    IonIcon,
     IonInput,
+    IonLabel,
     IonNote,
+    IonSegment,
+    IonSegmentButton,
     IonSelect,
     IonSelectOption,
     IonSpinner,
@@ -108,6 +129,10 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   private readonly alertController = inject(AlertController);
   private readonly toastService = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+
+  readonly secaoPagamentos =
+    viewChild<ElementRef<HTMLElement>>('secaoPagamentos');
 
   readonly carregando = signal(true);
   readonly salvando = signal(false);
@@ -223,6 +248,8 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   readonly rotulosTipoChave = ROTULOS_TIPO_CHAVE_PIX;
   readonly placeholdersTipoChave = PLACEHOLDERS_TIPO_CHAVE_PIX;
   readonly exemplosTipoChave = EXEMPLOS_TIPO_CHAVE_PIX;
+  readonly opcoesModalidadeOnline = OPCOES_MODALIDADE_COBRANCA_ONLINE;
+  readonly opcoesFormaOffline = OPCOES_FORMA_PAGAMENTO_OFFLINE;
 
   readonly tipoChaveAtual = signal<TipoChavePix>('email');
   readonly carregandoRecebimento = signal(true);
@@ -230,10 +257,18 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   readonly erroRecebimento = signal<string | null>(null);
   readonly sucessoRecebimento = signal<string | null>(null);
   readonly recebimentoCarregado = signal(false);
-  readonly recebimentoSalvo = signal<RecebimentoPixResponseDto | null>(null);
+  readonly pagamentosSalvo = signal<PagamentosSalaoResponseDto | null>(null);
+  readonly editandoPix = signal(false);
+  readonly provedorPagamentoAtivo = signal(true);
+
+  readonly receberPeloSite = signal(false);
+  readonly modalidadeCobrancaOnline = signal<ModalidadeCobrancaOnline>('sinal');
+  readonly pagamentoOnlineObrigatorio = signal(true);
+  readonly formaPagamentoOffline = signal<FormaPagamentoOffline>('no_salao');
+  readonly regrasPagamentoAlteradas = signal(false);
 
   readonly resumoPixCadastrado = computed(() => {
-    const salvo = this.recebimentoSalvo();
+    const salvo = this.pagamentosSalvo()?.pix;
     if (!salvo) {
       return null;
     }
@@ -243,7 +278,35 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
       tipo_chave: salvo.tipo_chave,
       chave: salvo.chave,
     });
-    return `${rotulo} ${mascarada}`;
+    return `${rotulo} ${mascarada} · ${salvo.nome_recebedor}`;
+  });
+
+  readonly previaClienteTexto = computed(() => {
+    const textoOffline =
+      this.formaPagamentoOffline() === 'whatsapp'
+        ? 'Combine o pagamento pelo WhatsApp'
+        : this.formaPagamentoOffline() === 'ambos'
+          ? 'Pague no salão ou combine pelo WhatsApp'
+          : 'Pague diretamente no salão no dia do atendimento';
+
+    if (!this.receberPeloSite() || !this.provedorPagamentoAtivo()) {
+      return textoOffline;
+    }
+
+    const modalidade = this.modalidadeCobrancaOnline();
+    const obrigatorio = this.pagamentoOnlineObrigatorio();
+    const acaoOnline =
+      modalidade === 'sinal'
+        ? 'Pagar sinal via Pix'
+        : modalidade === 'total'
+          ? 'Pagar valor total via Pix'
+          : 'Pagar sinal ou valor total via Pix';
+
+    if (obrigatorio) {
+      return `${acaoOnline} para confirmar`;
+    }
+
+    return `${acaoOnline} ou ${textoOffline.charAt(0).toLowerCase()}${textoOffline.slice(1)}`;
   });
 
   readonly formularioRecebimento = new FormGroup(
@@ -269,6 +332,12 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   );
 
   constructor() {
+    addIcons({
+      informationCircleOutline,
+      qrCodeOutline,
+      storefrontOutline,
+    });
+
     this.formularioRecebimento.controls.tipo_chave.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((tipo) => {
@@ -302,8 +371,53 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     return (
       this.formulario.dirty ||
       this.formularioRecebimento.dirty ||
+      this.regrasPagamentoAlteradas() ||
       this.formularioDadosSalao.dirty
     );
+  }
+
+  definirReceberPeloSite(ativo: boolean): void {
+    if (this.receberPeloSite() === ativo) return;
+    this.receberPeloSite.set(ativo);
+    this.regrasPagamentoAlteradas.set(true);
+    this.erroRecebimento.set(null);
+    this.sucessoRecebimento.set(null);
+    if (ativo && !this.pagamentosSalvo()?.pix) {
+      this.editandoPix.set(true);
+    }
+  }
+
+  definirModalidadeCobranca(modalidade: ModalidadeCobrancaOnline): void {
+    this.modalidadeCobrancaOnline.set(modalidade);
+    this.regrasPagamentoAlteradas.set(true);
+    this.sucessoRecebimento.set(null);
+  }
+
+  definirPagamentoObrigatorio(obrigatorio: boolean): void {
+    this.pagamentoOnlineObrigatorio.set(obrigatorio);
+    this.regrasPagamentoAlteradas.set(true);
+    this.sucessoRecebimento.set(null);
+  }
+
+  definirFormaOffline(forma: FormaPagamentoOffline): void {
+    this.formaPagamentoOffline.set(forma);
+    this.regrasPagamentoAlteradas.set(true);
+    this.sucessoRecebimento.set(null);
+  }
+
+  iniciarEdicaoPix(): void {
+    this.editandoPix.set(true);
+    this.erroRecebimento.set(null);
+    this.sucessoRecebimento.set(null);
+  }
+
+  cancelarEdicaoPix(): void {
+    const salvo = this.pagamentosSalvo()?.pix;
+    if (salvo) {
+      this.preencherFormularioPix(salvo);
+      this.editandoPix.set(false);
+    }
+    this.erroRecebimento.set(null);
   }
 
   async podeSair(): Promise<boolean> {
@@ -367,33 +481,34 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     this.erroRecebimento.set(null);
     this.recebimentoCarregado.set(false);
     try {
-      const dados = await this.configuracaoService.getRecebimento();
-      this.recebimentoSalvo.set(dados);
-      this.tipoChaveAtual.set(dados.tipo_chave);
-      this.formularioRecebimento.reset(
-        {
-          tipo_chave: dados.tipo_chave,
-          chave: formatarChavePixParaInput({
-            tipo_chave: dados.tipo_chave,
-            chave: dados.chave,
-          }),
-          nome_recebedor: dados.nome_recebedor,
-        },
-        { emitEvent: false },
-      );
-      this.formularioRecebimento.markAsPristine();
-      this.recebimentoCarregado.set(true);
-    } catch (erro) {
-      if (erro instanceof ApiError && erro.status === 404) {
-        this.recebimentoSalvo.set(null);
-        this.recebimentoCarregado.set(true);
-      } else {
-        this.erroRecebimento.set(
-          erro instanceof ApiError
-            ? erro.message
-            : 'Não foi possível carregar os dados de recebimento.',
-        );
+      const dados = await this.configuracaoService.getPagamentos();
+      this.aplicarPagamentosSalvos(dados);
+
+      const ativarPix =
+        this.route.snapshot.queryParamMap.get('ativarPix') === 'true';
+      if (ativarPix) {
+        this.receberPeloSite.set(true);
+        if (!dados.pix) {
+          this.editandoPix.set(true);
+        }
       }
+
+      this.recebimentoCarregado.set(true);
+
+      if (this.route.snapshot.queryParamMap.get('secao') === 'pagamentos') {
+        setTimeout(() => {
+          this.secaoPagamentos()?.nativeElement.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+          });
+        }, 120);
+      }
+    } catch (erro) {
+      this.erroRecebimento.set(
+        erro instanceof ApiError
+          ? erro.message
+          : 'Não foi possível carregar as configurações de pagamento.',
+      );
     } finally {
       this.carregandoRecebimento.set(false);
     }
@@ -403,52 +518,109 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     if (this.salvandoRecebimento() || !this.recebimentoCarregado()) return;
     this.sucessoRecebimento.set(null);
     this.erroRecebimento.set(null);
-    this.formularioRecebimento.markAllAsTouched();
-    this.formularioRecebimento.updateValueAndValidity();
 
-    const resultado = atualizarRecebimentoPixSchema.safeParse(
-      this.formularioRecebimento.getRawValue(),
-    );
+    const querOnline = this.receberPeloSite();
+    const temPixSalvo = Boolean(this.pagamentosSalvo()?.pix);
+    const deveEnviarPix = querOnline && (this.editandoPix() || !temPixSalvo);
+
+    let pixValidado:
+      | NonNullable<
+          ReturnType<typeof atualizarRecebimentoPixSchema.safeParse>['data']
+        >
+      | undefined;
+
+    if (deveEnviarPix) {
+      this.formularioRecebimento.markAllAsTouched();
+      this.formularioRecebimento.updateValueAndValidity();
+      const resultadoPix = atualizarRecebimentoPixSchema.safeParse(
+        this.formularioRecebimento.getRawValue(),
+      );
+      if (!resultadoPix.success) {
+        aplicarErrosZodNoFormulario({
+          formulario: this.formularioRecebimento,
+          issues: resultadoPix.error.issues,
+          container: this.elementRef.nativeElement,
+        });
+        this.erroRecebimento.set(
+          'Cadastre uma chave Pix válida para ativar pagamentos pelo site.',
+        );
+        return;
+      }
+      pixValidado = resultadoPix.data;
+    }
+
+    const payload = {
+      receber_pelo_site: querOnline,
+      modalidade_cobranca_online: this.modalidadeCobrancaOnline(),
+      pagamento_online_obrigatorio: this.pagamentoOnlineObrigatorio(),
+      forma_pagamento_offline: this.formaPagamentoOffline(),
+      ...(pixValidado ? { pix: pixValidado } : {}),
+    };
+
+    const resultado = atualizarPagamentosSalaoSchema.safeParse(payload);
     if (!resultado.success) {
-      aplicarErrosZodNoFormulario({
-        formulario: this.formularioRecebimento,
-        issues: resultado.error.issues,
-        container: this.elementRef.nativeElement,
-      });
-      this.erroRecebimento.set('Revise os campos destacados.');
+      this.erroRecebimento.set('Revise as configurações de pagamento.');
       return;
     }
 
     this.salvandoRecebimento.set(true);
     try {
-      const atualizado = await this.configuracaoService.updateRecebimento(
+      const atualizado = await this.configuracaoService.updatePagamentos(
         resultado.data,
       );
-      this.recebimentoSalvo.set(atualizado);
-      this.tipoChaveAtual.set(atualizado.tipo_chave);
-      this.formularioRecebimento.reset(
-        {
-          tipo_chave: atualizado.tipo_chave,
-          chave: formatarChavePixParaInput({
-            tipo_chave: atualizado.tipo_chave,
-            chave: atualizado.chave,
-          }),
-          nome_recebedor: atualizado.nome_recebedor,
-        },
-        { emitEvent: false },
-      );
-      this.formularioRecebimento.markAsPristine();
-      this.sucessoRecebimento.set('Chave Pix salva.');
-      void this.toastService.sucesso('Chave Pix salva').catch(() => {});
+      this.aplicarPagamentosSalvos(atualizado);
+      this.sucessoRecebimento.set('Configurações de pagamento salvas.');
+      void this.toastService.sucesso('Pagamentos salvos').catch(() => {});
     } catch (erro) {
       this.erroRecebimento.set(
         erro instanceof ApiError
           ? erro.message
-          : 'Não foi possível salvar a chave Pix.',
+          : 'Não foi possível salvar as configurações de pagamento.',
       );
     } finally {
       this.salvandoRecebimento.set(false);
     }
+  }
+
+  private aplicarPagamentosSalvos(dados: PagamentosSalaoResponseDto): void {
+    this.pagamentosSalvo.set(dados);
+    this.provedorPagamentoAtivo.set(dados.provedor_pagamento_ativo);
+    this.receberPeloSite.set(dados.receber_pelo_site);
+    this.modalidadeCobrancaOnline.set(dados.modalidade_cobranca_online);
+    this.pagamentoOnlineObrigatorio.set(dados.pagamento_online_obrigatorio);
+    this.formaPagamentoOffline.set(dados.forma_pagamento_offline);
+    this.regrasPagamentoAlteradas.set(false);
+
+    if (dados.pix) {
+      this.preencherFormularioPix(dados.pix);
+      this.editandoPix.set(false);
+    } else {
+      this.formularioRecebimento.reset(
+        { tipo_chave: 'email', chave: '', nome_recebedor: '' },
+        { emitEvent: false },
+      );
+      this.formularioRecebimento.markAsPristine();
+      this.tipoChaveAtual.set('email');
+      this.editandoPix.set(true);
+    }
+  }
+
+  private preencherFormularioPix(
+    pix: NonNullable<PagamentosSalaoResponseDto['pix']>,
+  ): void {
+    this.tipoChaveAtual.set(pix.tipo_chave);
+    this.formularioRecebimento.reset(
+      {
+        tipo_chave: pix.tipo_chave,
+        chave: formatarChavePixParaInput({
+          tipo_chave: pix.tipo_chave,
+          chave: pix.chave,
+        }),
+        nome_recebedor: pix.nome_recebedor,
+      },
+      { emitEvent: false },
+    );
+    this.formularioRecebimento.markAsPristine();
   }
 
   async salvarConfiguracao(): Promise<void> {

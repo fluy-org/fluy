@@ -44,7 +44,12 @@ import {
 } from '@app/features/pagina-cliente/components/confirmacao-agendamento/confirmacao-agendamento.component';
 import { MeusAgendamentosComponent } from '@app/features/pagina-cliente/components/meus-agendamentos/meus-agendamentos.component';
 import { PaginaClienteService } from '@app/features/pagina-cliente/services/pagina-cliente.service';
-import { gerarUrlMapaSalao } from '@app/shared/utils/salao-utils';
+import { gerarUrlMapaSalao, gerarUrlWhatsapp } from '@app/shared/utils/salao-utils';
+import {
+  aceitaWhatsappOffline,
+  avaliarRegraPagamentoCliente,
+  gerarMensagemWhatsappPagamento,
+} from '@app/features/pagina-cliente/pagina-cliente-utils';
 import { ApiError } from '@app/core/errors/api-error';
 import { CentralAvisosComponent } from '@app/features/avisos/components/central-avisos/central-avisos.component';
 import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
@@ -106,8 +111,38 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   readonly formatarDataPorExtenso = formatarDataPorExtenso;
 
   obterUrlWhatsapp(numero: string): string {
-    const limpo = numero.replace(/\D/g, '');
-    return limpo ? `https://wa.me/${limpo}` : '';
+    return gerarUrlWhatsapp({ numero }) ?? '';
+  }
+
+  readonly mostrarBotaoWhatsappPagamentoFinal = computed(() => {
+    const salao = this.salao();
+    const procedimento = this.procedimentoSelecionado();
+    if (!salao || !procedimento || procedimento.preco <= 0) return false;
+    return aceitaWhatsappOffline(salao.forma_pagamento_offline);
+  });
+
+  readonly urlWhatsappPagamentoFinal = computed(() => {
+    const salao = this.salao();
+    const procedimento = this.procedimentoSelecionado();
+    const data = this.dataSelecionada();
+    const hora = this.horaSelecionada();
+    if (!salao || !procedimento || !data || !hora) return '';
+    return (
+      gerarUrlWhatsapp({
+        numero: salao.contato_whatsapp,
+        mensagem: gerarMensagemWhatsappPagamento({
+          procedimento: procedimento.nome,
+          data,
+          hora,
+          valor: procedimento.preco,
+        }),
+      }) ?? ''
+    );
+  });
+
+  abrirMeusAgendamentosAposConfirmar(): void {
+    this.fecharAgendamentoConfirmado();
+    void this.abrirMeusAgendamentos();
   }
   ionViewWillLeave(): void {
     this.versaoPagina++;
@@ -718,12 +753,17 @@ export class PaginaClientePage implements OnInit, OnDestroy {
           ? { opcao_pagamento: 'no_salao' as const }
           : {}),
       };
-      const pagamentoOnlineDisponivel =
-        salao?.pagamento_online_disponivel ?? false;
+      const regraPagamento = salao
+        ? avaliarRegraPagamentoCliente({
+            preco: procedimento.preco,
+            valorSinal: procedimento.valor_sinal,
+            pagamentoOnlineDisponivel: salao.pagamento_online_disponivel,
+            modalidadeCobrancaOnline: salao.modalidade_cobranca_online,
+            pagamentoOnlineObrigatorio: salao.pagamento_online_obrigatorio,
+          })
+        : { permiteOnline: false, exigeOnline: false, modalidadesAceitas: [] };
       const exigePagamento =
-        evento.opcaoPagamento === 'online' &&
-        procedimento.valor_sinal > 0 &&
-        pagamentoOnlineDisponivel;
+        evento.opcaoPagamento === 'online' && regraPagamento.permiteOnline;
 
       const agendamento = exigePagamento
         ? (
@@ -785,6 +825,19 @@ export class PaginaClientePage implements OnInit, OnDestroy {
           mensagemApi.includes('já tem uma reserva')
         ) {
           this.erroAgendamento.set(mensagemApi);
+          return;
+        }
+
+        if (
+          mensagemApi.includes('pagamento') ||
+          mensagemApi.includes('reserva')
+        ) {
+          this.erroAgendamento.set(mensagemApi);
+          try {
+            await this.paginaClienteService.getEntidade(subdominio);
+          } catch {
+            // Mantém o estado atual se não for possível recarregar o salão.
+          }
           return;
         }
 

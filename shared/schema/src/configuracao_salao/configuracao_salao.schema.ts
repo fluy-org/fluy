@@ -10,7 +10,12 @@ import {
   PRAZO_RESERVA_MIN_LIMITES,
   TOLERANCIA_ATRASO_MIN_LIMITES,
 } from './configuracao_salao.constants.js';
-import { TIPO_CHAVE_PIX, type TipoChavePix } from './configuracao_salao.enums.js';
+import {
+  FORMA_PAGAMENTO_OFFLINE,
+  MODALIDADE_COBRANCA_ONLINE,
+  TIPO_CHAVE_PIX,
+  type TipoChavePix,
+} from './configuracao_salao.enums.js';
 
 function numeroComLimitesSchema({
   min,
@@ -238,3 +243,34 @@ export const recebimentoPixResponseSchema = z
     atualizado_em: z.iso.datetime(),
   })
   .meta({ id: 'RecebimentoPixResponse' });
+
+export const atualizarPagamentosSalaoSchema = z
+  .object({
+    receber_pelo_site: z.boolean({
+      error: 'Informe se deseja receber pagamentos pelo site.',
+    }),
+    modalidade_cobranca_online: z.enum(MODALIDADE_COBRANCA_ONLINE, {
+      error: 'Selecione o que deseja cobrar pelo site.',
+    }),
+    pagamento_online_obrigatorio: z.boolean({
+      error: 'Informe se o pagamento pelo site é obrigatório.',
+    }),
+    forma_pagamento_offline: z.enum(FORMA_PAGAMENTO_OFFLINE, {
+      error: 'Selecione como suas clientes pagam fora do site.',
+    }),
+    pix: atualizarRecebimentoPixSchema.nullable().optional(),
+  })
+  .strict()
+  .meta({ id: 'AtualizarPagamentosSalao' });
+
+export const pagamentosSalaoResponseSchema = z
+  .object({
+    receber_pelo_site: z.boolean(),
+    modalidade_cobranca_online: z.enum(MODALIDADE_COBRANCA_ONLINE),
+    pagamento_online_obrigatorio: z.boolean(),
+    forma_pagamento_offline: z.enum(FORMA_PAGAMENTO_OFFLINE),
+    pagamento_configurado_em: z.iso.datetime().nullable(),
+    provedor_pagamento_ativo: z.boolean(),
+    pix: recebimentoPixResponseSchema.nullable(),
+  })
+  .meta({ id: 'PagamentosSalaoResponse' });

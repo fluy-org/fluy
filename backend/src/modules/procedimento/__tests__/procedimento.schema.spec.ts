@@ -4,10 +4,9 @@ import {
 } from '@fluy/schema';
 
 describe('criarProcedimentoSchema', () => {
-  it('não aplica política padrão em atualização parcial nem aceita PATCH vazio', () => {
+  it('aceita atualização parcial e rejeita PATCH vazio', () => {
     expect(atualizarProcedimentoSchema.parse({ nome: 'Novo nome' })).toEqual({ nome: 'Novo nome' });
     expect(atualizarProcedimentoSchema.safeParse({}).success).toBe(false);
-    expect(atualizarProcedimentoSchema.parse({ politica_sinal: 'opcional' })).toEqual({ politica_sinal: 'opcional' });
   });
   const baseValido = {
     nome: 'Corte feminino',
@@ -15,7 +14,6 @@ describe('criarProcedimentoSchema', () => {
     preco: 100,
     tipo_sinal: 'fixo' as const,
     valor_sinal: 20,
-    politica_sinal: 'obrigatorio' as const,
   };
 
   it('retorna mensagens em pt-BR quando campos obrigatórios são null', () => {

@@ -48,6 +48,16 @@ header > div ion-text {
   font-weight: var(--fluy-font-weight-bold);
 }
 
+.faixa-pagamento-global {
+  display: block;
+  padding: var(--fluy-space-2) var(--fluy-space-3);
+  border-radius: var(--fluy-radius-md);
+  background: var(--fluy-color-decorative-light);
+  color: var(--fluy-color-title);
+  font-size: var(--fluy-font-size-small);
+  font-weight: var(--fluy-font-weight-medium);
+}
+
 .lista {
   display: grid;
   gap: var(--fluy-space-3);

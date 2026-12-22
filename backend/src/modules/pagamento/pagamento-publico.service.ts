@@ -104,7 +104,18 @@ export class PagamentoPublicoService {
 
   private async obterRecebimentoPix(salaoId: string) {
     try {
-      return await this.recebimentoPix.buscar(salaoId);
+      const { configuracao } =
+        await this.recebimentoPix.buscarPagamentos(salaoId);
+      if (
+        !configuracao.receber_pelo_site ||
+        !configuracao.pix_chave ||
+        !configuracao.pix_tipo_chave ||
+        !configuracao.pix_nome_recebedor ||
+        !configuracao.pix_atualizado_em
+      ) {
+        throw new ServiceUnavailableException('Pagamento online indisponível.');
+      }
+      return configuracao;
     } catch {
       throw new ServiceUnavailableException('Pagamento online indisponível.');
     }

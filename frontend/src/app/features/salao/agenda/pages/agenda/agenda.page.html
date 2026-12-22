@@ -62,13 +62,13 @@
       </div>
     }
 
-    @if (!s.tem_pix && !bannerPixDispensado()) {
-      <div class="banner-pix" role="region" aria-label="Aviso sobre Pix">
+    @if (!s.pagamento_configurado && !bannerPixDispensado()) {
+      <div class="banner-pix" role="region" aria-label="Aviso sobre pagamentos">
         <div class="banner-pix-conteudo">
           <ion-icon name="alert-circle-outline" color="warning" aria-hidden="true"></ion-icon>
           <div class="banner-pix-texto">
-            <strong>Cadastre sua chave Pix:</strong>
-            sem Pix, você não recebe sinal online das clientes e corre mais risco de faltas.
+            <strong>Defina como quer receber os pagamentos:</strong>
+            pelo site com Pix, no salão ou pelo WhatsApp.
           </div>
         </div>
         <div class="banner-pix-acoes">
@@ -77,15 +77,16 @@
             fill="outline"
             color="warning"
             routerLink="/painel/configuracao"
+            [queryParams]="{ secao: 'pagamentos' }"
           >
-            Cadastrar Pix
+            Configurar
           </ion-button>
           <ion-button
             size="small"
             fill="clear"
             color="medium"
             (click)="dispensarBannerPix()"
-            aria-label="Dispensar aviso de Pix"
+            aria-label="Dispensar aviso de pagamentos"
           >
             <ion-icon name="close-outline" slot="icon-only"></ion-icon>
           </ion-button>

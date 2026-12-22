@@ -7,80 +7,216 @@
 
 <ion-content class="configuration-page fluy-page-safe">
   <main class="page-content">
-    <section aria-labelledby="titulo-recebimento-pix">
+    <section #secaoPagamentos aria-labelledby="titulo-pagamentos">
       <ion-card class="configuration-card section-card">
         <ion-card-header>
-          <ion-card-title id="titulo-recebimento-pix">
-            Recebimento Pix
+          <ion-card-title id="titulo-pagamentos">
+            Pagamentos
           </ion-card-title>
         </ion-card-header>
         <ion-card-content>
           <ion-text class="section-description">
-            Cadastre a chave Pix onde você quer receber os sinais. Com ela, suas clientes pagam o sinal ao agendar e você reduz faltas.
+            Defina se suas clientes pagam pelo site com Pix ou diretamente com você.
           </ion-text>
-
-          @if (resumoPixCadastrado(); as resumo) {
-            <div class="pix-status" role="status">
-              <ion-text>Pix cadastrado: <strong>{{ resumo }}</strong></ion-text>
-            </div>
-          }
 
           @if (carregandoRecebimento()) {
             <div class="section-loading" role="status">
-              <ion-spinner name="crescent" aria-label="Carregando recebimento"></ion-spinner>
-              <ion-text>Carregando dados de recebimento...</ion-text>
+              <ion-spinner name="crescent" aria-label="Carregando pagamentos"></ion-spinner>
+              <ion-text>Carregando configurações de pagamento...</ion-text>
             </div>
           } @else if (recebimentoCarregado()) {
-            <form [formGroup]="formularioRecebimento" (ngSubmit)="salvarRecebimento()" class="field-stack">
-              <div class="field-grid">
-                <div class="field-wrapper">
-                  <ion-select
-                    label="Tipo de chave"
-                    labelPlacement="stacked"
-                    fill="outline"
-                    formControlName="tipo_chave"
-                  >
-                    @for (tipo of tiposChave; track tipo) {
-                      <ion-select-option [value]="tipo">{{ rotulosTipoChave[tipo] }}</ion-select-option>
-                    }
-                  </ion-select>
-                  <app-field-error [control]="formularioRecebimento.controls.tipo_chave" />
+            <div class="field-stack">
+              @if (!provedorPagamentoAtivo()) {
+                <div class="aviso-provedor" role="status">
+                  <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
+                  <ion-text>
+                    Pagamentos online estão indisponíveis no momento. Você já pode deixar sua escolha e chave Pix salvas; enquanto isso, seus agendamentos seguem funcionando sem cobrança pelo site.
+                  </ion-text>
                 </div>
+              }
 
-                <div class="field-wrapper">
-                  @if (tipoChaveAtual() === 'telefone') {
-                    <app-campo-whatsapp
-                      formControlName="chave"
-                      label="Celular (chave Pix)"
-                      [placeholder]="placeholdersTipoChave.telefone"
-                      [textoApoio]="exemplosTipoChave.telefone"
-                    ></app-campo-whatsapp>
-                  } @else {
-                    <ion-input
-                      label="Chave Pix"
-                      labelPlacement="stacked"
-                      fill="outline"
-                      formControlName="chave"
-                      [placeholder]="placeholdersTipoChave[tipoChaveAtual()]"
-                      [inputmode]="inputModeChavePix()"
-                      [maxlength]="maxLengthChavePix()"
-                      (ionInput)="aoDigitarChavePix($event)"
-                    ></ion-input>
-                    <ion-note class="field-helper">{{ exemplosTipoChave[tipoChaveAtual()] }}</ion-note>
-                  }
-                  <app-field-error [control]="formularioRecebimento.controls.chave" />
-                </div>
+              <div class="opcoes-principais-pagamento" role="radiogroup" aria-label="Como deseja receber pagamentos">
+                <button
+                  type="button"
+                  role="radio"
+                  class="card-escolha"
+                  [class.card-escolha--ativo]="!receberPeloSite()"
+                  [attr.aria-checked]="!receberPeloSite()"
+                  (click)="definirReceberPeloSite(false)"
+                >
+                  <ion-icon name="storefront-outline" aria-hidden="true"></ion-icon>
+                  <strong>Receber no salão ou WhatsApp</strong>
+                  <ion-text>Agendamento direto, sem pagamento pelo site.</ion-text>
+                </button>
+
+                <button
+                  type="button"
+                  role="radio"
+                  class="card-escolha"
+                  [class.card-escolha--ativo]="receberPeloSite()"
+                  [attr.aria-checked]="receberPeloSite()"
+                  (click)="definirReceberPeloSite(true)"
+                >
+                  <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
+                  <strong>Receber por Pix no site</strong>
+                  <ion-text>Cobre sinal ou valor total ao agendar e evite faltas.</ion-text>
+                </button>
               </div>
 
-              <div class="field-wrapper">
-                <ion-input
-                  label="Nome do recebedor"
-                  labelPlacement="stacked"
-                  fill="outline"
-                  formControlName="nome_recebedor"
-                  placeholder="Ex.: Ana Silva ou Studio Ana LTDA"
-                ></ion-input>
-                <app-field-error [control]="formularioRecebimento.controls.nome_recebedor" />
+              @if (!receberPeloSite()) {
+                <div class="bloco-config-pagamento">
+                  <span class="bloco-titulo">Como suas clientes pagam?</span>
+                  <div class="opcoes-pills" role="radiogroup" aria-label="Como suas clientes pagam">
+                    @for (opcao of opcoesFormaOffline; track opcao.valor) {
+                      <button
+                        type="button"
+                        role="radio"
+                        class="pill-opcao"
+                        [class.pill-opcao--ativa]="formaPagamentoOffline() === opcao.valor"
+                        [attr.aria-checked]="formaPagamentoOffline() === opcao.valor"
+                        (click)="definirFormaOffline(opcao.valor)"
+                      >
+                        {{ opcao.titulo }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              } @else {
+                <div class="bloco-config-pagamento">
+                  <span class="bloco-titulo">1. Sua chave Pix</span>
+
+                  @if (resumoPixCadastrado(); as resumo) {
+                    @if (!editandoPix()) {
+                      <div class="pix-status pix-status--colapsado" role="status">
+                        <ion-text>Pix salvo: <strong>{{ resumo }}</strong></ion-text>
+                        <ion-button fill="clear" size="small" (click)="iniciarEdicaoPix()">
+                          Alterar
+                        </ion-button>
+                      </div>
+                    }
+                  }
+
+                  @if (editandoPix() || !pagamentosSalvo()?.pix) {
+                    <form [formGroup]="formularioRecebimento" (ngSubmit)="salvarRecebimento()" class="field-stack">
+                      <div class="field-grid">
+                        <div class="field-wrapper">
+                          <ion-select
+                            label="Tipo de chave"
+                            labelPlacement="stacked"
+                            fill="outline"
+                            formControlName="tipo_chave"
+                          >
+                            @for (tipo of tiposChave; track tipo) {
+                              <ion-select-option [value]="tipo">{{ rotulosTipoChave[tipo] }}</ion-select-option>
+                            }
+                          </ion-select>
+                          <app-field-error [control]="formularioRecebimento.controls.tipo_chave" />
+                        </div>
+
+                        <div class="field-wrapper">
+                          @if (tipoChaveAtual() === 'telefone') {
+                            <app-campo-whatsapp
+                              formControlName="chave"
+                              label="Celular (chave Pix)"
+                              [placeholder]="placeholdersTipoChave.telefone"
+                              [textoApoio]="exemplosTipoChave.telefone"
+                            ></app-campo-whatsapp>
+                          } @else {
+                            <ion-input
+                              label="Chave Pix"
+                              labelPlacement="stacked"
+                              fill="outline"
+                              formControlName="chave"
+                              [placeholder]="placeholdersTipoChave[tipoChaveAtual()]"
+                              [inputmode]="inputModeChavePix()"
+                              [maxlength]="maxLengthChavePix()"
+                              (ionInput)="aoDigitarChavePix($event)"
+                            ></ion-input>
+                            <ion-note class="field-helper">{{ exemplosTipoChave[tipoChaveAtual()] }}</ion-note>
+                          }
+                          <app-field-error [control]="formularioRecebimento.controls.chave" />
+                        </div>
+                      </div>
+
+                      <div class="field-wrapper">
+                        <ion-input
+                          label="Nome do recebedor"
+                          labelPlacement="stacked"
+                          fill="outline"
+                          formControlName="nome_recebedor"
+                          placeholder="Ex.: Ana Silva ou Studio Ana LTDA"
+                        ></ion-input>
+                        <app-field-error [control]="formularioRecebimento.controls.nome_recebedor" />
+                      </div>
+
+                      @if (pagamentosSalvo()?.pix) {
+                        <div>
+                          <ion-button type="button" fill="clear" size="small" color="medium" (click)="cancelarEdicaoPix()">
+                            Cancelar alteração
+                          </ion-button>
+                        </div>
+                      }
+                    </form>
+                  }
+                </div>
+
+                <div class="bloco-config-pagamento">
+                  <span class="bloco-titulo">2. O que cobrar pelo site?</span>
+                  <div class="opcoes-modalidade" role="radiogroup" aria-label="O que cobrar pelo site">
+                    @for (opcao of opcoesModalidadeOnline; track opcao.valor) {
+                      <button
+                        type="button"
+                        role="radio"
+                        class="card-escolha card-escolha--compacto"
+                        [class.card-escolha--ativo]="modalidadeCobrancaOnline() === opcao.valor"
+                        [attr.aria-checked]="modalidadeCobrancaOnline() === opcao.valor"
+                        (click)="definirModalidadeCobranca(opcao.valor)"
+                      >
+                        <strong>{{ opcao.titulo }}</strong>
+                        <ion-text>{{ opcao.descricao }}</ion-text>
+                      </button>
+                    }
+                  </div>
+                </div>
+
+                <div class="bloco-config-pagamento">
+                  <span class="bloco-titulo">3. Exigir pagamento para confirmar?</span>
+                  <ion-segment
+                    [value]="pagamentoOnlineObrigatorio() ? 'obrigatorio' : 'opcional'"
+                    (ionChange)="definirPagamentoObrigatorio($event.detail.value !== 'opcional')"
+                  >
+                    <ion-segment-button value="obrigatorio">
+                      <ion-label>Sim, obrigatório</ion-label>
+                    </ion-segment-button>
+                    <ion-segment-button value="opcional">
+                      <ion-label>Não, opcional</ion-label>
+                    </ion-segment-button>
+                  </ion-segment>
+                </div>
+
+                @if (!pagamentoOnlineObrigatorio()) {
+                  <div class="bloco-config-pagamento">
+                    <span class="bloco-titulo">4. Quando não for pago pelo site, como recebe?</span>
+                    <div class="opcoes-pills" role="radiogroup" aria-label="Quando não for pago pelo site">
+                      @for (opcao of opcoesFormaOffline; track opcao.valor) {
+                        <button
+                          type="button"
+                          role="radio"
+                          class="pill-opcao"
+                          [class.pill-opcao--ativa]="formaPagamentoOffline() === opcao.valor"
+                          [attr.aria-checked]="formaPagamentoOffline() === opcao.valor"
+                          (click)="definirFormaOffline(opcao.valor)"
+                        >
+                          {{ opcao.titulo }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              }
+
+              <div class="previa-cliente" role="status">
+                <ion-text>Sua cliente verá: <strong>{{ previaClienteTexto() }}</strong></ion-text>
               </div>
 
               <div class="form-feedback" aria-live="polite">
@@ -93,15 +229,20 @@
               </div>
 
               <div class="pix-actions">
-                <ion-button type="submit" [disabled]="salvandoRecebimento()" class="save-button pix-save-button">
+                <ion-button
+                  type="button"
+                  [disabled]="salvandoRecebimento()"
+                  class="save-button pix-save-button"
+                  (click)="salvarRecebimento()"
+                >
                   @if (salvandoRecebimento()) {
-                    <ion-spinner name="crescent" aria-label="Salvando recebimento"></ion-spinner>
+                    <ion-spinner name="crescent" aria-label="Salvando pagamentos"></ion-spinner>
                   } @else {
-                    Salvar recebimento
+                    Salvar pagamentos
                   }
                 </ion-button>
               </div>
-            </form>
+            </div>
           } @else {
             <ion-button (click)="carregarRecebimento()">Tentar novamente</ion-button>
           }
@@ -225,9 +366,9 @@
                   min="5"
                   max="1440"
                   step="1"
-                  label="Prazo para pagar o sinal (minutos)"
+                  label="Prazo para pagar a reserva (minutos)"
                   labelPlacement="stacked"
-                  helperText="Tempo para a cliente pagar o sinal antes de perder a reserva."
+                  helperText="Tempo para a cliente concluir o pagamento antes de perder a reserva."
                 ></ion-input>
                 <app-field-error [control]="formulario.controls.prazo_reserva_min" />
               </div>

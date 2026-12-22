@@ -82,8 +82,10 @@
           <dt>Total</dt>
           <dd>{{ valorFormatado(detalhe.preco_total) }}</dd>
 
-          <dt>Sinal</dt>
-          <dd>{{ valorFormatado(detalhe.valor_sinal) }}</dd>
+          @if (detalhe.valor_sinal > 0) {
+            <dt>Sinal</dt>
+            <dd>{{ valorFormatado(detalhe.valor_sinal) }}</dd>
+          }
 
           <dt>Pago</dt>
           <dd>{{ valorFormatado(detalhe.valor_pago) }}</dd>

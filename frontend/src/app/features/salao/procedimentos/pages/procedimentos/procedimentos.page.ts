@@ -13,11 +13,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ApiError } from '@app/core/errors/api-error';
 import { FormularioProcedimentoComponent } from '@app/features/salao/procedimentos/components/formulario-procedimento/formulario-procedimento.component';
 import { ProcedimentosService } from '@app/features/salao/procedimentos/services/procedimentos.service';
+import { ConfiguracaoService } from '@app/features/salao/configuracao/services/configuracao.service';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { ToastService } from '@app/shared/services/toast.service';
 import { formatarDuracao, formatarValor } from '@app/shared/utils/formatacao';
 import type {
   CriarProcedimentoDto,
+  PagamentosSalaoResponseDto,
   ProcedimentoResponseDto,
 } from '@fluy/schema';
 import {
@@ -73,6 +75,7 @@ export class ProcedimentosPage implements OnInit {
     addIcons({ cutOutline, ellipsisVertical, addOutline });
   }
   private procedimentosService = inject(ProcedimentosService);
+  private configuracaoService = inject(ConfiguracaoService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private alertController = inject(AlertController);
@@ -82,6 +85,16 @@ export class ProcedimentosPage implements OnInit {
   readonly formatarValor = formatarValor;
 
   readonly procedimentos = this.procedimentosService.procedimentos;
+  readonly pagamentosSalao = signal<PagamentosSalaoResponseDto | null>(null);
+  readonly salaoCobraValorTotalOnline = computed(() => {
+    const config = this.pagamentosSalao();
+    return Boolean(
+      config?.provedor_pagamento_ativo &&
+        config.receber_pelo_site &&
+        config.pix &&
+        config.modalidade_cobranca_online === 'total',
+    );
+  });
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly formularioAberto = signal(false);
@@ -323,7 +336,13 @@ export class ProcedimentosPage implements OnInit {
     this.erro.set(null);
 
     try {
-      await this.procedimentosService.getLista();
+      await Promise.all([
+        this.procedimentosService.getLista(),
+        this.configuracaoService
+          .getPagamentos()
+          .then((dados) => this.pagamentosSalao.set(dados))
+          .catch(() => {}),
+      ]);
     } catch (error) {
       if (!(error instanceof ApiError)) {
         throw error;

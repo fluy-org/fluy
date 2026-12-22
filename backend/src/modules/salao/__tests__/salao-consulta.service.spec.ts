@@ -22,6 +22,9 @@ describe('SalaoConsultaService', () => {
         temProcedimentoAtivo: true,
         temDisponibilidade: true,
         temPix: false,
+        pagamentoConfigurado: false,
+        receberPeloSite: false,
+        provedorPagamentoAtivo: true,
         subdominio: 'salao-teste',
       };
       buscarSetup.mockResolvedValue(setup);

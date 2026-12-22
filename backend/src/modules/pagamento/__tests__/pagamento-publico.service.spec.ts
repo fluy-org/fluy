@@ -18,7 +18,7 @@ describe('PagamentoPublicoService', () => {
   const cliente = { resolverSessaoPublica: jest.fn() };
   const agendamento = { reservar: jest.fn() };
   const pagamento = { iniciar: jest.fn(), consultar: jest.fn() };
-  const recebimentoPix = { buscar: jest.fn() };
+  const recebimentoPix = { buscarPagamentos: jest.fn() };
   const service = new PagamentoPublicoService(
     config as never,
     cliente as never,
@@ -31,6 +31,16 @@ describe('PagamentoPublicoService', () => {
     jest.clearAllMocks();
     config.get.mockReturnValue('fake');
     cliente.resolverSessaoPublica.mockResolvedValue({ id: 'cliente-a' });
+    recebimentoPix.buscarPagamentos.mockResolvedValue({
+      provedorPagamentoAtivo: true,
+      configuracao: {
+        receber_pelo_site: true,
+        pix_chave: 'salao@example.com',
+        pix_tipo_chave: 'email',
+        pix_nome_recebedor: 'Salão A',
+        pix_atualizado_em: new Date('2026-01-01T00:00:00.000Z'),
+      },
+    });
   });
 
   it('exige provedor e recebimento Pix antes de reservar', async () => {
@@ -42,20 +52,31 @@ describe('PagamentoPublicoService', () => {
 
     agendamento.reservar.mockResolvedValue({ id: 'reserva-a' });
     await service.reservar({ salaoId: 'salao-a', dados: {} as never });
-    expect(recebimentoPix.buscar).toHaveBeenCalledWith('salao-a');
+    expect(recebimentoPix.buscarPagamentos).toHaveBeenCalledWith('salao-a');
     expect(agendamento.reservar).toHaveBeenCalledWith({
       salaoId: 'salao-a',
       dados: {},
     });
   });
 
-  it('lança ServiceUnavailableException quando salão não tiver Pix cadastrado ao reservar ou consultar checkout', async () => {
-    recebimentoPix.buscar.mockRejectedValue(
-      new NotFoundException('Recebimento Pix não cadastrado.'),
-    );
+  it('lança ServiceUnavailableException quando salão não tiver receber_pelo_site ativo ou Pix completo', async () => {
+    recebimentoPix.buscarPagamentos.mockResolvedValueOnce({
+      provedorPagamentoAtivo: true,
+      configuracao: {
+        receber_pelo_site: false,
+        pix_chave: 'salao@example.com',
+        pix_tipo_chave: 'email',
+        pix_nome_recebedor: 'Salão A',
+        pix_atualizado_em: new Date('2026-01-01T00:00:00.000Z'),
+      },
+    });
     await expect(
       service.reservar({ salaoId: 'salao-a', dados: {} as never }),
     ).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+    recebimentoPix.buscarPagamentos.mockRejectedValue(
+      new NotFoundException('Configuração do salão não encontrada.'),
+    );
     await expect(service.consultarCheckout('salao-a')).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );

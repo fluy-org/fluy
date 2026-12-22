@@ -7,6 +7,10 @@
     </div>
   </header>
 
+  @if (faixaPagamentoGlobal(); as faixa) {
+    <ion-text class="faixa-pagamento-global">{{ faixa }}</ion-text>
+  }
+
   @if (carregando()) {
     <div class="feedback" role="status">
       <ion-spinner name="crescent"></ion-spinner>
@@ -73,12 +77,9 @@
               <strong>{{ formatarPreco(procedimento.preco) }}</strong>
             </div>
 
-            @if (procedimento.valor_sinal > 0) {
+            @if (obterTagPagamentoCard(procedimento); as tag) {
               <div class="sinal-info">
-                <ion-text class="sinal-tag">
-                  Sinal: {{ formatarPreco(procedimento.valor_sinal) }}
-                  ({{ !pagamentoOnlineDisponivel() ? 'pago no salão' : procedimento.politica_sinal === 'opcional' ? 'opcional' : 'obrigatório' }})
-                </ion-text>
+                <ion-text class="sinal-tag">{{ tag }}</ion-text>
               </div>
             }
           </div>

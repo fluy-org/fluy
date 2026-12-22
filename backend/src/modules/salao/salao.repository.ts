@@ -119,6 +119,8 @@ export class SalaoRepository {
         .limit(1),
       this.database
         .select({
+          receber_pelo_site: configuracaoSalao.receber_pelo_site,
+          pagamento_configurado_em: configuracaoSalao.pagamento_configurado_em,
           pix_chave: configuracaoSalao.pix_chave,
           pix_tipo_chave: configuracaoSalao.pix_tipo_chave,
           pix_nome_recebedor: configuracaoSalao.pix_nome_recebedor,
@@ -141,6 +143,9 @@ export class SalaoRepository {
       temProcedimentoAtivo: procedimentosAtivos.length > 0,
       temDisponibilidade: janelas.length > 0,
       temPix,
+      pagamentoConfigurado: Boolean(configuracao?.pagamento_configurado_em),
+      receberPeloSite: Boolean(configuracao?.receber_pelo_site),
+      provedorPagamentoAtivo: true,
       subdominio: salaoAtual.subdominio,
     };
   }

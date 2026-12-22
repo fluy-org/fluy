@@ -3,12 +3,12 @@ import { SalaoConfiguracaoController } from '@/modules/salao-configuracao/salao-
 import { SalaoConfiguracaoRepository } from '@/modules/salao-configuracao/salao-configuracao.repository';
 import { SalaoConfiguracaoService } from '@/modules/salao-configuracao/salao-configuracao.service';
 import { SalaoConfiguracaoValidator } from '@/modules/salao-configuracao/salao-configuracao.validator';
-import { RecebimentoPixController } from '@/modules/salao-configuracao/recebimento-pix.controller';
+import { PagamentosSalaoController } from '@/modules/salao-configuracao/pagamentos-salao.controller';
 import { RecebimentoPixRepository } from '@/modules/salao-configuracao/recebimento-pix.repository';
 import { RecebimentoPixService } from '@/modules/salao-configuracao/recebimento-pix.service';
 
 @Module({
-  controllers: [SalaoConfiguracaoController, RecebimentoPixController],
+  controllers: [SalaoConfiguracaoController, PagamentosSalaoController],
   providers: [
     SalaoConfiguracaoRepository,
     SalaoConfiguracaoService,

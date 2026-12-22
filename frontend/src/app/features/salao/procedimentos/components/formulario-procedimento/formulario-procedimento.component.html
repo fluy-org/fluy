@@ -142,89 +142,96 @@
         }
       </div>
 
-      <div class="campo-bloco campo-metade" data-campo="preco">
-        <app-campo-moeda
-          label="Preço"
-          placeholder="0,00"
-          [erro]="errosCampos()['preco'] ?? null"
-          formControlName="preco"
-        ></app-campo-moeda>
-      </div>
+      <section class="bloco-valor-sinal campo-inteiro" aria-labelledby="titulo-valor-sinal">
+        <span id="titulo-valor-sinal" class="campo-grupo-rotulo">Valor e sinal</span>
 
-      <div class="campo-bloco campo-metade">
-        <ion-select
-          label="Tipo do sinal"
-          labelPlacement="stacked"
-          formControlName="tipo_sinal"
-          (ionChange)="aoTrocarTipoSinal()"
-        >
-          <ion-select-option value="fixo">Valor fixo</ion-select-option>
-          <ion-select-option value="percentual">Percentual</ion-select-option>
-        </ion-select>
-      </div>
-
-      <div class="campo-bloco campo-metade" data-campo="valor_sinal">
-        @if (tipoSinal() === 'fixo') {
+        <div class="campo-bloco" data-campo="preco">
           <app-campo-moeda
-            label="Valor do sinal"
+            label="Preço"
             placeholder="0,00"
-            [erro]="errosCampos()['valor_sinal'] ?? null"
-            [textoApoio]="
-              sinalDesabilitado()
-                ? 'Procedimento gratuito: não há cobrança de sinal.'
-                : 'Valor que a cliente paga para garantir o horário. Use 0 para não cobrar sinal.'
-            "
-            formControlName="valor_sinal"
+            [erro]="errosCampos()['preco'] ?? null"
+            formControlName="preco"
           ></app-campo-moeda>
-        } @else {
-          <div class="sinal-percentual-linha">
-            <ion-input
-              [class.campo-invalido]="!!errosCampos()['valor_sinal']"
-              [attr.aria-invalid]="!!errosCampos()['valor_sinal']"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              max="100"
-              step="1"
-              label="Percentual do sinal"
-              labelPlacement="stacked"
-              placeholder="30"
-              formControlName="valor_sinal"
-            >
-              <ion-text slot="end" class="campo-sufixo" aria-hidden="true">
-                %
-              </ion-text>
-            </ion-input>
-            @if (equivalenteSinalTexto(); as equivalente) {
-              <ion-text class="sinal-equivalente">{{ equivalente }}</ion-text>
-            }
-          </div>
-          @if (errosCampos()['valor_sinal']; as erro) {
-            <ion-note color="danger" role="alert" class="campo-erro">{{ erro }}</ion-note>
-          } @else {
+        </div>
+
+        @if (salaoCobraValorTotalOnline()) {
+          <ion-note class="campo-apoio aviso-valor-total">
+            Seu salão cobra o valor total pelo site hoje. O sinal só entra em vigor se você mudar essa regra em Configurações.
+          </ion-note>
+        }
+
+        <div class="sinal-toggle-linha">
+          <div>
+            <strong>Cobrar sinal neste procedimento?</strong>
             <ion-note class="campo-apoio">
               {{
                 sinalDesabilitado()
                   ? 'Procedimento gratuito: não há cobrança de sinal.'
-                  : 'Valor que a cliente paga para garantir o horário. Use 0 para não cobrar sinal.'
+                  : 'Quando ativo, a cliente paga uma parte para garantir o horário.'
               }}
             </ion-note>
-          }
-        }
-      </div>
+          </div>
+          <ion-toggle
+            formControlName="cobrar_sinal"
+            [disabled]="sinalDesabilitado()"
+            (ionChange)="aoAlternarCobrarSinal($event.detail.checked)"
+            aria-label="Cobrar sinal neste procedimento"
+          ></ion-toggle>
+        </div>
 
-      <div class="campo-bloco campo-metade">
-        <ion-select
-          label="Política do sinal"
-          labelPlacement="stacked"
-          formControlName="politica_sinal"
-        >
-          <ion-select-option value="obrigatorio">Obrigatório</ion-select-option>
-          <ion-select-option value="opcional">
-            Opcional (cliente pode pagar no salão)
-          </ion-select-option>
-        </ion-select>
-      </div>
+        @if (cobrarSinal() && !sinalDesabilitado()) {
+          <div class="sinal-config">
+            <ion-segment
+              [value]="tipoSinal()"
+              (ionChange)="aoTrocarTipoSinal($event.detail.value === 'percentual' ? 'percentual' : 'fixo')"
+              aria-label="Tipo do sinal"
+            >
+              <ion-segment-button value="fixo">
+                <ion-label>Valor fixo</ion-label>
+              </ion-segment-button>
+              <ion-segment-button value="percentual">
+                <ion-label>Percentual</ion-label>
+              </ion-segment-button>
+            </ion-segment>
+
+            <div class="campo-bloco" data-campo="valor_sinal">
+              @if (tipoSinal() === 'fixo') {
+                <app-campo-moeda
+                  label="Valor do sinal"
+                  placeholder="0,00"
+                  [erro]="errosCampos()['valor_sinal'] ?? null"
+                  formControlName="valor_sinal"
+                ></app-campo-moeda>
+              } @else {
+                <ion-input
+                  [class.campo-invalido]="!!errosCampos()['valor_sinal']"
+                  [attr.aria-invalid]="!!errosCampos()['valor_sinal']"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="100"
+                  step="1"
+                  label="Percentual do sinal"
+                  labelPlacement="stacked"
+                  placeholder="30"
+                  formControlName="valor_sinal"
+                >
+                  <ion-text slot="end" class="campo-sufixo" aria-hidden="true">
+                    %
+                  </ion-text>
+                </ion-input>
+                @if (errosCampos()['valor_sinal']; as erro) {
+                  <ion-note color="danger" role="alert" class="campo-erro">{{ erro }}</ion-note>
+                }
+              }
+
+              @if (resumoSinalTexto(); as resumo) {
+                <ion-note class="sinal-resumo">{{ resumo }}</ion-note>
+              }
+            </div>
+          </div>
+        }
+      </section>
 
       <div class="campo-bloco campo-inteiro" data-campo="periodo_manutencao_dias">
         <ion-input

@@ -60,10 +60,12 @@
             <dt>Valor total</dt>
             <dd>{{ formatarPreco(agendamento.preco_total) }}</dd>
           </div>
-          <div>
-            <dt>Sinal</dt>
-            <dd>{{ formatarPreco(agendamento.valor_sinal) }}</dd>
-          </div>
+          @if (agendamento.valor_sinal > 0) {
+            <div>
+              <dt>Sinal</dt>
+              <dd>{{ formatarPreco(agendamento.valor_sinal) }}</dd>
+            </div>
+          }
           <div>
             <dt>Pagamento</dt>
             <dd>{{ obterStatusPagamento(agendamento) }}</dd>
@@ -257,22 +259,74 @@
         }
       </div>
     } @else if (agendamento.estado === "agendado") {
+      @if (mostrarWhatsappPagamento(agendamento)) {
+        <ion-button
+          type="button"
+          expand="block"
+          style="margin-bottom: 8px;"
+          [href]="obterUrlWhatsappPagamento(agendamento)"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <ion-icon slot="start" name="logo-whatsapp" aria-hidden="true"></ion-icon>
+          Combinar pagamento no WhatsApp
+        </ion-button>
+      }
       @if (confirmandoCancelamento()) {
         <section
           class="confirmacao-cancelamento"
           aria-labelledby="titulo-cancelamento"
         >
           <h2 id="titulo-cancelamento">Cancelar agendamento?</h2>
-          @if ((agendamento.valor_pago ?? 0) > 0) {
-            <ion-text>
-              Ao cancelar, o sinal pago ({{
-                formatarPreco(agendamento.valor_pago ?? agendamento.valor_sinal)
-              }}) não será devolvido. Deseja continuar?
-            </ion-text>
-          } @else {
-            <ion-text>
-              Deseja realmente cancelar este agendamento?
-            </ion-text>
+          @switch (obterTipoCancelamentoPago(agendamento)) {
+            @case ('so_sinal') {
+              <ion-text>
+                Ao cancelar, o sinal de {{ formatarPreco(agendamento.valor_pago ?? agendamento.valor_sinal) }} não será devolvido. Deseja continuar?
+              </ion-text>
+            }
+            @case ('com_restante') {
+              <ion-text>
+                Ao cancelar, o sinal de {{ formatarPreco(agendamento.valor_sinal) }} não será devolvido. Para o restante ({{ formatarPreco((agendamento.valor_pago ?? 0) - agendamento.valor_sinal) }}), fale com o salão para combinar devolução ou remarcação.
+              </ion-text>
+              @if (contatoWhatsapp()) {
+                <ion-button
+                  type="button"
+                  expand="block"
+                  fill="outline"
+                  color="success"
+                  [href]="obterUrlWhatsappCancelamento(agendamento)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ion-icon slot="start" name="logo-whatsapp" aria-hidden="true"></ion-icon>
+                  Prefere remarcar? Fale com o salão
+                </ion-button>
+              }
+            }
+            @case ('total_sem_sinal') {
+              <ion-text>
+                Ao cancelar, fale com o salão para combinar a devolução ou remarcação do valor pago ({{ formatarPreco(agendamento.valor_pago ?? 0) }}).
+              </ion-text>
+              @if (contatoWhatsapp()) {
+                <ion-button
+                  type="button"
+                  expand="block"
+                  fill="outline"
+                  color="success"
+                  [href]="obterUrlWhatsappCancelamento(agendamento)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ion-icon slot="start" name="logo-whatsapp" aria-hidden="true"></ion-icon>
+                  Prefere remarcar? Fale com o salão
+                </ion-button>
+              }
+            }
+            @default {
+              <ion-text>
+                Deseja realmente cancelar este agendamento?
+              </ion-text>
+            }
           }
           <div class="acoes">
             <ion-button

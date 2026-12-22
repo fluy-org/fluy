@@ -83,7 +83,10 @@
                 </div>
 
                 @if (pagamento()?.status !== 'confirmada') {
-                <div class="tag-prazo">
+                <div
+                  class="tag-prazo"
+                  [class.tag-prazo--urgente]="prazoUrgente() || reservaExpirada() || pagamento()?.status === 'expirada'"
+                >
                   <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
                   <span>
                     @if (reservaExpirada() || pagamento()?.status === 'expirada') {
@@ -112,12 +115,14 @@
                   {{ valorPagarAgora() | currency:'BRL' }}
                 </span>
               </div>
-              <div class="indicador-item">
-                <span class="rotulo">No salão</span>
-                <span class="valor">
-                  {{ valorNoSalao() | currency:'BRL' }}
-                </span>
-              </div>
+              @if (valorNoSalao() > 0) {
+                <div class="indicador-item">
+                  <span class="rotulo">{{ rotuloSaldoRestante() }}</span>
+                  <span class="valor">
+                    {{ valorNoSalao() | currency:'BRL' }}
+                  </span>
+                </div>
+              }
               @if (!pagamento() && recebedor()) {
                 <div class="indicador-item indicador-largo">
                   <span class="rotulo">Recebedor</span>
@@ -196,7 +201,7 @@
                   <ion-text role="status">Seu pagamento foi confirmado com sucesso.</ion-text>
                   @if (pagamentoAtual.modalidade === 'sinal' && valorNoSalao() > 0) {
                     <ion-text class="nota-confirmacao">
-                      O restante de {{ valorNoSalao() | currency:'BRL' }} será pago diretamente no salão.
+                      {{ textoRestanteConfirmacao() }}
                     </ion-text>
                   }
                   @if (salao(); as salaoAtual) {
@@ -281,24 +286,67 @@
                 </div>
               }
             } @else {
-              <!-- Formulário de Pagamento: CPF, Banco e Modalidade -->
+              <!-- Formulário de Pagamento: Modalidade, CPF e Banco -->
               <form [formGroup]="formulario" (ngSubmit)="iniciar()" class="form-pagamento">
-                <div class="campo-grupo">
-                  <ion-select
-                    label="Quanto deseja pagar agora?"
-                    labelPlacement="stacked"
-                    formControlName="modalidade"
-                    [disabled]="!!contextoAtual.tentativa"
-                    (ionChange)="alterarModalidade($event.detail.value)"
-                  >
-                    <ion-select-option value="sinal">
-                      Sinal ({{ contextoAtual.reserva.valor_sinal | currency:'BRL' }})
-                    </ion-select-option>
-                    <ion-select-option value="total">
-                      Valor total ({{ contextoAtual.reserva.preco_total | currency:'BRL' }})
-                    </ion-select-option>
-                  </ion-select>
-                </div>
+                @if (podeEscolherModalidade()) {
+                  <div class="modalidade-cards" role="radiogroup" aria-label="Quanto deseja pagar agora">
+                    <div
+                      class="modalidade-card"
+                      [class.modalidade-card--selecionado]="modalidadeSelecionada() === 'sinal'"
+                      role="radio"
+                      [attr.aria-checked]="modalidadeSelecionada() === 'sinal'"
+                      tabindex="0"
+                      (click)="alterarModalidade('sinal')"
+                      (keydown.enter)="alterarModalidade('sinal')"
+                      (keydown.space)="$event.preventDefault(); alterarModalidade('sinal')"
+                    >
+                      <div class="modalidade-card-topo">
+                        <ion-icon
+                          [name]="modalidadeSelecionada() === 'sinal' ? 'radio-button-on' : 'radio-button-off'"
+                          [color]="modalidadeSelecionada() === 'sinal' ? 'primary' : 'medium'"
+                          aria-hidden="true"
+                        ></ion-icon>
+                        <strong>Pagar só o sinal</strong>
+                        <span class="selo-recomendado">Mais escolhido</span>
+                      </div>
+                      <span class="modalidade-valor">{{ contextoAtual.reserva.valor_sinal | currency:'BRL' }}</span>
+                      <ion-text class="modalidade-descricao">
+                        Garante seu horário agora. O restante de {{ (contextoAtual.reserva.preco_total - contextoAtual.reserva.valor_sinal) | currency:'BRL' }} você paga depois.
+                      </ion-text>
+                    </div>
+
+                    <div
+                      class="modalidade-card"
+                      [class.modalidade-card--selecionado]="modalidadeSelecionada() === 'total'"
+                      role="radio"
+                      [attr.aria-checked]="modalidadeSelecionada() === 'total'"
+                      tabindex="0"
+                      (click)="alterarModalidade('total')"
+                      (keydown.enter)="alterarModalidade('total')"
+                      (keydown.space)="$event.preventDefault(); alterarModalidade('total')"
+                    >
+                      <div class="modalidade-card-topo">
+                        <ion-icon
+                          [name]="modalidadeSelecionada() === 'total' ? 'radio-button-on' : 'radio-button-off'"
+                          [color]="modalidadeSelecionada() === 'total' ? 'primary' : 'medium'"
+                          aria-hidden="true"
+                        ></ion-icon>
+                        <strong>Pagar tudo agora</strong>
+                      </div>
+                      <span class="modalidade-valor">{{ contextoAtual.reserva.preco_total | currency:'BRL' }}</span>
+                      <ion-text class="modalidade-descricao">
+                        Já deixa tudo quitado e não se preocupa no dia.
+                      </ion-text>
+                    </div>
+                  </div>
+                } @else {
+                  <div class="modalidade-fixa">
+                    <span class="modalidade-fixa-rotulo">
+                      {{ modalidadeSelecionada() === 'sinal' ? 'Sinal para confirmar' : 'Valor total' }}
+                    </span>
+                    <strong class="modalidade-fixa-valor">{{ valorPagarAgora() | currency:'BRL' }}</strong>
+                  </div>
+                }
 
                 @if (instituicoes().length) {
                   <div formGroupName="pagador" class="pagador-container">
@@ -359,7 +407,7 @@
                   @if (enviando()) {
                     <ion-spinner name="crescent" slot="start"></ion-spinner>
                   }
-                  Pagar com Pix no meu banco
+                  {{ textoBotaoPagar() }}
                 </ion-button>
               </form>
 

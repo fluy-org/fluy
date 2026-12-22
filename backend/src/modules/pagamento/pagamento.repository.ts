@@ -3,6 +3,7 @@ import {
   agendamento,
   anexoAgendamento,
   cobrancaGateway,
+  configuracaoSalao,
   eventoAgendamento,
   pagamentoAgendamento,
   procedimento,
@@ -167,6 +168,33 @@ export class PagamentoRepository implements PagamentoRepositoryPort {
         return ativas[0] as Awaited<
           ReturnType<PagamentoRepositoryPort['criarOuBuscarTentativa']>
         >;
+      }
+
+      if (input.validarNovaTentativa) {
+        const configuracoes = await tx
+          .select({
+            receber_pelo_site: configuracaoSalao.receber_pelo_site,
+            modalidade_cobranca_online:
+              configuracaoSalao.modalidade_cobranca_online,
+            pagamento_online_obrigatorio:
+              configuracaoSalao.pagamento_online_obrigatorio,
+            pix_chave: configuracaoSalao.pix_chave,
+            pix_tipo_chave: configuracaoSalao.pix_tipo_chave,
+            pix_nome_recebedor: configuracaoSalao.pix_nome_recebedor,
+            pix_atualizado_em: configuracaoSalao.pix_atualizado_em,
+          })
+          .from(configuracaoSalao)
+          .where(eq(configuracaoSalao.salao_id, input.salaoId))
+          .for('update')
+          .limit(1);
+
+        const erroRegra = input.validarNovaTentativa({
+          configuracao: configuracoes[0],
+          reserva,
+        });
+        if (erroRegra) {
+          return { erro: erroRegra };
+        }
       }
 
       const criadas = await tx

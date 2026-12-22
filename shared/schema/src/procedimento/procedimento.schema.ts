@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { imagemProcedimentoInputSchema } from "../imagem_procedimento/imagem_procedimento.schema.js";
-import { POLITICA_SINAL, TIPO_SINAL } from "./procedimento.enums.js";
+import { TIPO_SINAL } from "./procedimento.enums.js";
 import { PERIODO_MANUTENCAO_MAXIMO_DIAS } from "./procedimento.constants.js";
 
 const MENSAGEM_NOME_INVALIDO = "Informe o nome do procedimento.";
@@ -35,7 +35,6 @@ const camposCriarProcedimento = {
   preco: criarValorMonetarioSchema("Informe o preço do procedimento."),
   tipo_sinal: z.enum(TIPO_SINAL),
   valor_sinal: criarValorMonetarioSchema("Informe o valor do sinal."),
-  politica_sinal: z.enum(POLITICA_SINAL).default("obrigatorio"),
   imagem: imagemProcedimentoInputSchema.optional(),
   periodo_manutencao_dias: z
     .number({ error: "Informe o período de manutenção em dias." })
@@ -57,7 +56,6 @@ export const criarProcedimentoSchema = dadosCriarProcedimentoSchema
 export const atualizarProcedimentoSchema = z
   .object({
     ...camposCriarProcedimento,
-    politica_sinal: z.enum(POLITICA_SINAL).optional(),
     descricao: z.string().nullable().optional(),
     info_pre_procedimento: z.string().nullable().optional(),
     periodo_manutencao_dias: z
@@ -104,7 +102,6 @@ export const procedimentoResponseSchema = z
     preco: z.number().nonnegative(),
     tipo_sinal: z.enum(TIPO_SINAL),
     valor_sinal: z.number().nonnegative(),
-    politica_sinal: z.enum(POLITICA_SINAL),
     periodo_manutencao_dias: z.number().int().positive().nullable(),
     imagem_url: z.url().nullable(),
     ativo: z.boolean(),
@@ -122,7 +119,6 @@ export const procedimentoPublicoResponseSchema = z
     preco: z.number().nonnegative(),
     tipo_sinal: z.enum(TIPO_SINAL),
     valor_sinal: z.number().nonnegative(),
-    politica_sinal: z.enum(POLITICA_SINAL),
     imagem_url: z.url().nullable(),
   })
   .meta({ id: "ProcedimentoPublicoResponse" });

@@ -1,10 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { FusoHorarioBrasil } from '@fluy/schema';
+import type { Env } from '@/config/env.schema';
 import { SalaoRepository } from '@/modules/salao/salao.repository';
 
 @Injectable()
 export class SalaoConsultaService {
-  constructor(private readonly salaoRepository: SalaoRepository) {}
+  constructor(
+    private readonly salaoRepository: SalaoRepository,
+    @Optional() private readonly config?: ConfigService<Env, true>,
+  ) {}
 
   async obterFusoHorario(salaoId: string): Promise<FusoHorarioBrasil> {
     const salao = await this.buscarPorId(salaoId);
@@ -29,6 +34,10 @@ export class SalaoConsultaService {
       throw new NotFoundException('Salão não encontrado.');
     }
 
-    return setup;
+    return {
+      ...setup,
+      provedorPagamentoAtivo:
+        this.config?.get('PAYMENT_PROVIDER', { infer: true }) !== 'disabled',
+    };
   }
 }

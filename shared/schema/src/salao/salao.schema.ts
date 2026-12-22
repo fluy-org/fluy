@@ -4,6 +4,10 @@ import {
   LIMITE_SUBDOMINIO,
 } from "./salao.constants.js";
 import { FUSOS_HORARIOS_BRASIL, UFS_BRASIL } from "./salao.enums.js";
+import {
+  FORMA_PAGAMENTO_OFFLINE,
+  MODALIDADE_COBRANCA_ONLINE,
+} from "../configuracao_salao/configuracao_salao.enums.js";
 import { whatsappInternacionalSchema } from "../whatsapp/whatsapp.schema.js";
 
 const MENSAGEM_SUBDOMINIO_INVALIDO = `Use de ${LIMITE_MINIMO_SUBDOMINIO} a ${LIMITE_SUBDOMINIO} caracteres minúsculos, números ou hífens.`;
@@ -150,6 +154,9 @@ export const salaoPublicoResponseSchema = salaoResponseSchema
     politica_atraso: z.string().nullable(),
     tolerancia_atraso_min: z.number().int().positive(),
     pagamento_online_disponivel: z.boolean(),
+    modalidade_cobranca_online: z.enum(MODALIDADE_COBRANCA_ONLINE),
+    pagamento_online_obrigatorio: z.boolean(),
+    forma_pagamento_offline: z.enum(FORMA_PAGAMENTO_OFFLINE),
     prazo_reserva_min: z.number().int().positive(),
   })
   .meta({ id: "SalaoPublicoResponse" });
@@ -166,6 +173,9 @@ export const salaoSetupResponseSchema = z
     tem_procedimento_ativo: z.boolean(),
     tem_disponibilidade: z.boolean(),
     tem_pix: z.boolean(),
+    pagamento_configurado: z.boolean(),
+    receber_pelo_site: z.boolean(),
+    provedor_pagamento_ativo: z.boolean(),
     subdominio: subdominioSchema,
   })
   .meta({ id: "SalaoSetupResponse" });
