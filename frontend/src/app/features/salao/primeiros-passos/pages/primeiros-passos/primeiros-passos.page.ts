@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  IonBadge,
   IonButton,
   IonCard,
   IonCardContent,
@@ -21,6 +20,7 @@ import {
   IonProgressBar,
   IonSpinner,
   IonText,
+  NavController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -40,6 +40,10 @@ import { LinkPublicoComponent } from '@app/shared/components/link-publico/link-p
 import { NavegacaoPainelComponent } from '@app/shared/components/navegacao-painel/navegacao-painel.component';
 import { ToastService } from '@app/shared/services/toast.service';
 import { PrimeirosPassosService } from '@app/features/salao/primeiros-passos/services/primeiros-passos.service';
+import { listarPendenciasOperacao } from '@app/features/salao/primeiros-passos/primeiros-passos-utils';
+import { PARAMETRO_RETORNO } from '@app/shared/utils/retorno';
+
+const RETORNO = { [PARAMETRO_RETORNO]: '/painel/primeiros-passos' };
 
 @Component({
   selector: 'app-primeiros-passos',
@@ -49,7 +53,6 @@ import { PrimeirosPassosService } from '@app/features/salao/primeiros-passos/ser
     HeaderComponent,
     NavegacaoPainelComponent,
     LinkPublicoComponent,
-    IonBadge,
     IonButton,
     IonCard,
     IonCardContent,
@@ -72,6 +75,7 @@ export class PrimeirosPassosPage implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly navController = inject(NavController);
 
   readonly setup = this.primeirosPassosService.setup;
   readonly carregando = this.primeirosPassosService.carregando;
@@ -93,6 +97,12 @@ export class PrimeirosPassosPage implements OnInit {
     if (s.pagamento_configurado) count++;
     if (s.tem_procedimento_ativo && s.tem_disponibilidade && s.subdominio) count++;
     return count;
+  });
+
+  readonly tudoConcluido = computed(() => this.totalConcluidos() === 4);
+  readonly prontoParaOperar = computed(() => {
+    const setup = this.setup();
+    return !!setup && listarPendenciasOperacao(setup).length === 0;
   });
 
   readonly progressoPercentual = computed(() => {
@@ -160,21 +170,34 @@ export class PrimeirosPassosPage implements OnInit {
     }
   }
 
+  irParaAgenda(): void {
+    void this.navController.navigateRoot('/painel/agenda');
+  }
+
+  irParaRevisao(): void {
+    void this.router.navigate(['/painel/revisao']);
+  }
+
   irParaProcedimentos(): void {
     void this.router.navigate(['/painel/procedimentos'], {
-      queryParams: { novo: 'true' },
+      queryParams: {
+        ...(this.setup()?.tem_procedimento_ativo ? {} : { novo: 'true' }),
+        ...RETORNO,
+      },
     });
   }
 
   irParaDisponibilidade(): void {
-    void this.router.navigate(['/painel/disponibilidade']);
+    void this.router.navigate(['/painel/disponibilidade'], {
+      queryParams: RETORNO,
+    });
   }
 
   irParaConfiguracaoPagamentos(ativarPix = false): void {
     void this.router.navigate(['/painel/configuracao'], {
       queryParams: ativarPix
-        ? { secao: 'pagamentos', ativarPix: 'true' }
-        : { secao: 'pagamentos' },
+        ? { aba: 'recebimento', ativarPix: 'true', ...RETORNO }
+        : { aba: 'recebimento', ...RETORNO },
     });
   }
 }

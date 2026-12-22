@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="fluy-cabecalho-suave">
   <app-header titulo="Primeiros passos" voltarPara="/painel/agenda"></app-header>
 </ion-header>
 
@@ -8,7 +8,7 @@
       <div class="banner-sucesso" role="status">
         <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
         <div>
-          <h3>Salão criado com sucesso!</h3>
+          <h2>Salão criado com sucesso!</h2>
           <p>Siga os passos abaixo para deixar tudo pronto para suas clientes.</p>
         </div>
       </div>
@@ -17,19 +17,40 @@
     <section class="secao-progresso">
       <div class="progresso-header">
         <h2>Configure seu salão</h2>
-        <ion-badge color="primary">{{ totalConcluidos() }} de 4 concluídos</ion-badge>
+        <ion-text class="progresso-total">
+          {{ totalConcluidos() }} de 4 concluídos
+        </ion-text>
       </div>
       <ion-progress-bar [value]="progressoPercentual()"></ion-progress-bar>
     </section>
 
-    @if (carregando()) {
+    @if (tudoConcluido()) {
+      <section class="conclusao" aria-labelledby="titulo-conclusao">
+        <span class="conclusao__icone">
+          <ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>
+        </span>
+        <h2 id="titulo-conclusao">Tudo pronto!</h2>
+        <ion-text>
+          Seu salão já pode receber agendamentos. Compartilhe seu link e
+          acompanhe os horários pela Agenda.
+        </ion-text>
+        <ion-button expand="block" (click)="irParaAgenda()">
+          Ir para a Agenda
+        </ion-button>
+        <ion-button expand="block" fill="clear" (click)="irParaRevisao()">
+          Revisar meu salão
+        </ion-button>
+      </section>
+    }
+
+    @if (carregando() && !setup()) {
       <div class="feedback" role="status">
         <ion-spinner name="crescent" aria-label="Carregando status do salão"></ion-spinner>
         <ion-text><p>Carregando passos...</p></ion-text>
       </div>
-    } @else if (erro(); as msg) {
+    } @else if (erro() && !setup()) {
       <div class="feedback" role="alert">
-        <ion-text color="danger"><p>{{ msg }}</p></ion-text>
+        <ion-text color="danger"><p>{{ erro() }}</p></ion-text>
         <ion-button fill="outline" (click)="recarregar()">Tentar novamente</ion-button>
       </div>
     } @else if (setup(); as s) {
@@ -229,6 +250,21 @@
           </ion-card-content>
         </ion-card>
       </div>
+
+      @if (!tudoConcluido()) {
+        <div class="saida">
+          <ion-button expand="block" fill="outline" (click)="irParaAgenda()">
+            {{
+              prontoParaOperar()
+                ? 'Concluir e ir para a Agenda'
+                : 'Pular por enquanto'
+            }}
+          </ion-button>
+          <ion-text>
+            Você pode voltar aqui quando quiser, pelo menu do salão.
+          </ion-text>
+        </div>
+      }
     }
   </main>
 </ion-content>

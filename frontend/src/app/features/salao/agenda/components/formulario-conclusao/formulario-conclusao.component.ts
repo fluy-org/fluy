@@ -5,6 +5,8 @@ import {
   input,
   output,
   signal,
+  ElementRef,
+  inject,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type {
@@ -34,6 +36,7 @@ import { formatarValor } from '@app/shared/utils/formatacao';
 import { SecaoAnexosComponent } from '@app/features/salao/anexos/components/secao-anexos/secao-anexos.component';
 
 import { HeaderComponent } from '@app/shared/components/header/header.component';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 @Component({
   selector: 'app-formulario-conclusao',
@@ -57,6 +60,8 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
   ],
 })
 export class FormularioConclusaoComponent {
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly agendamento = input.required<AgendamentoDetalheResponseDto>();
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
@@ -128,7 +133,7 @@ export class FormularioConclusaoComponent {
     // O schema aceita `null` como "não recebeu", então quem obriga a escolha
     // consciente do fluxo 07 é a tela, não o contrato.
     if (this.metodoExigido() && !this.valorNaoRecebido() && !metodoPagamento) {
-      this.erroValidacao.set(
+      this.avisarErro(
         'Selecione o método do pagamento ou marque que não recebeu o valor pendente.',
       );
       return;
@@ -139,7 +144,7 @@ export class FormularioConclusaoComponent {
     });
 
     if (!resultado.success) {
-      this.erroValidacao.set(
+      this.avisarErro(
         resultado.error.issues[0]?.message ?? 'Revise os dados informados.',
       );
       return;
@@ -155,6 +160,14 @@ export class FormularioConclusaoComponent {
 
     this.erroValidacao.set(null);
     this.cancelar.emit();
+  }
+
+  private avisarErro(mensagem: string): void {
+    this.erroValidacao.set(mensagem);
+    this.feedbackFormulario.avisarCamposInvalidos({
+      container: this.elementRef.nativeElement,
+      mensagem,
+    });
   }
 
   private resolverMetodo(): MetodoPagamentoManual | null {

@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -23,11 +29,13 @@ import { ContaService } from '@app/features/auth/services/conta.service';
 import { OnboardingService } from '@app/features/salao/onboarding/services/onboarding.service';
 import { DadosSalaoFormComponent } from '@app/shared/components/dados-salao-form/dados-salao-form.component';
 import { CepService } from '@app/shared/services/cep.service';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 import { ToastService } from '@app/shared/services/toast.service';
 import {
   normalizarSubdominio,
   obterFusoHorarioPadrao,
 } from '@app/shared/utils/salao-utils';
+import { aplicarErrosZodNoFormulario } from '@app/shared/utils/zod-form-errors';
 import { zodValidator } from '@app/shared/utils/zod-validator';
 
 @Component({
@@ -56,6 +64,8 @@ export class OnboardingPage {
   private cepService = inject(CepService);
   private router = inject(Router);
   private toastService = inject(ToastService);
+  private feedbackFormulario = inject(FeedbackFormularioService);
+  private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly enviando = signal(false);
   readonly saindo = signal(false);
@@ -141,13 +151,16 @@ export class OnboardingPage {
     this.formulario.markAllAsTouched();
     this.formulario.updateValueAndValidity();
 
-    if (this.formulario.invalid) {
-      return;
-    }
-
     const resultado = criarSalaoSchema.safeParse(this.formulario.getRawValue());
 
     if (!resultado.success) {
+      aplicarErrosZodNoFormulario({
+        formulario: this.formulario,
+        issues: resultado.error.issues,
+      });
+      this.feedbackFormulario.avisarCamposInvalidos({
+        container: this.elementRef.nativeElement,
+      });
       return;
     }
 
@@ -166,10 +179,15 @@ export class OnboardingPage {
 
       if (conflitoSubdominio) {
         this.sugestoesSubdominio.set(conflitoSubdominio.sugestoes);
+        this.feedbackFormulario.avisarCamposInvalidos({
+          container: this.elementRef.nativeElement,
+          mensagem: 'Este link já está em uso. Escolha outro para continuar.',
+        });
         return;
       }
 
       this.erroGeral.set(error.message);
+      void this.toastService.erro(error.message).catch(() => {});
       return;
     } finally {
       this.enviando.set(false);

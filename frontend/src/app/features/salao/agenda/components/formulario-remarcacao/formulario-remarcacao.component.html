@@ -13,6 +13,7 @@
 
   <form [formGroup]="formulario">
     <app-escolha-horario
+      [attr.data-invalido]="!!erroValidacao()"
       [mes]="mes()"
       [grade]="grade()"
       [data]="formulario.controls.data.value"
@@ -73,7 +74,7 @@
 
       <ion-button
         type="button"
-        [disabled]="salvando() || avaliando() || formulario.invalid"
+        [disabled]="salvando() || avaliando()"
         (click)="enviarFormulario()"
       >
         {{ avaliando() ? 'Verificando horário…' : salvando() ? 'Remarcando...' : 'Remarcar' }}

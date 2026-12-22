@@ -1,68 +1,21 @@
 <ion-header>
   <app-header titulo="Agenda"></app-header>
+  @if (setup(); as s) {
+    <app-status-operacao
+      [setup]="s"
+      (compartilhar)="compartilharLinkPublico()"
+    ></app-status-operacao>
+  }
 </ion-header>
 
 <ion-content class="ion-padding fluy-page-safe">
   @if (setup(); as s) {
-    <div class="agenda-link-publico">
-      <app-link-publico
-        [subdominio]="s.subdominio"
-        [compacto]="true"
-      ></app-link-publico>
-    </div>
-
-    @if (!s.tem_procedimento_ativo || !s.tem_disponibilidade) {
-      <div class="card-pendencia" role="region" aria-label="Pendências de configuração">
-        <div class="card-pendencia-conteudo">
-          <div class="card-pendencia-icone">
-            <ion-icon name="warning-outline" color="warning" aria-hidden="true"></ion-icon>
-          </div>
-          <div class="card-pendencia-texto">
-            <h3>Falta pouco para receber agendamentos</h3>
-            <p>
-              @if (!s.tem_procedimento_ativo) {
-                Cadastre pelo menos 1 procedimento para suas clientes agendarem.
-              } @else if (!s.tem_disponibilidade) {
-                Defina seus horários e dias de atendimento para liberar a agenda.
-              }
-            </p>
-          </div>
-        </div>
-        <div class="card-pendencia-acoes">
-          @if (!s.tem_procedimento_ativo) {
-            <ion-button
-              size="small"
-              fill="solid"
-              color="primary"
-              routerLink="/painel/procedimentos"
-              [queryParams]="{ novo: 'true' }"
-            >
-              Cadastrar procedimento
-              <ion-icon name="arrow-forward-outline" slot="end" aria-hidden="true"></ion-icon>
-            </ion-button>
-          } @else if (!s.tem_disponibilidade) {
-            <ion-button
-              size="small"
-              fill="solid"
-              color="primary"
-              routerLink="/painel/disponibilidade"
-            >
-              Configurar horários
-              <ion-icon name="arrow-forward-outline" slot="end" aria-hidden="true"></ion-icon>
-            </ion-button>
-          }
-          <ion-button
-            size="small"
-            fill="clear"
-            routerLink="/painel/primeiros-passos"
-          >
-            Ver checklist
-          </ion-button>
-        </div>
-      </div>
-    }
-
-    @if (!s.pagamento_configurado && !bannerPixDispensado()) {
+    @if (
+      s.tem_procedimento_ativo &&
+      s.tem_disponibilidade &&
+      !s.pagamento_configurado &&
+      !bannerPixDispensado()
+    ) {
       <div class="banner-pix" role="region" aria-label="Aviso sobre pagamentos">
         <div class="banner-pix-conteudo">
           <ion-icon name="alert-circle-outline" color="warning" aria-hidden="true"></ion-icon>
@@ -75,9 +28,8 @@
           <ion-button
             size="small"
             fill="outline"
-            color="warning"
             routerLink="/painel/configuracao"
-            [queryParams]="{ secao: 'pagamentos' }"
+            [queryParams]="{ aba: 'recebimento', retorno: '/painel/agenda' }"
           >
             Configurar
           </ion-button>
@@ -167,10 +119,10 @@
         <ion-button fill="outline" (click)="compartilharLinkPublico()">
           <ion-icon
             slot="start"
-            [name]="linkCopiado() ? 'checkmark-outline' : 'share-social-outline'"
+            name="share-social-outline"
             aria-hidden="true"
           ></ion-icon>
-          {{ linkCopiado() ? 'Link copiado!' : 'Compartilhar link' }}
+          Compartilhar link
         </ion-button>
       }
     </div>
@@ -199,6 +151,7 @@
     }
   </div>
   } } } }
+  @if (agendaDoDia()?.agendamentos?.length) {
   <ion-fab
     slot="fixed"
     vertical="bottom"
@@ -214,6 +167,7 @@
       <span>Novo agendamento</span>
     </ion-fab-button>
   </ion-fab>
+  }
 </ion-content>
 <app-navegacao-painel></app-navegacao-painel>
 
