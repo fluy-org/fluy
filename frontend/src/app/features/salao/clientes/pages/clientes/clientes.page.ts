@@ -229,7 +229,7 @@ export class ClientesPage implements OnInit {
     }
   }
 
-  private async carregar(): Promise<void> {
+  async carregar(): Promise<void> {
     const requisicao = ++this.requisicaoAtual;
     const inicial = !this.carregouUmaVez;
 

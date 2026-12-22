@@ -28,6 +28,7 @@
 
 .feedback {
   display: grid;
+  place-content: center;
   place-items: center;
   gap: var(--fluy-space-3);
   min-height: 240px;

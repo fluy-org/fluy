@@ -81,6 +81,9 @@
     } @case ('erro') {
     <div class="feedback">
       <ion-text color="danger"><p>{{ erro() }}</p></ion-text>
+      <ion-button fill="outline" (click)="carregar()">
+        Tentar novamente
+      </ion-button>
     </div>
     } @case ('vazio') {
     <app-estado-vazio

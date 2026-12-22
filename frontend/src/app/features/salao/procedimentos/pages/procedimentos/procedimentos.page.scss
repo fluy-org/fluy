@@ -38,6 +38,9 @@
 }
 
 .feedback {
+  display: grid;
+  place-items: center;
+  gap: var(--fluy-space-3);
   margin: var(--fluy-space-8) auto;
   max-width: 560px;
   padding: var(--fluy-space-8) var(--fluy-space-4);

@@ -369,7 +369,7 @@ export class ProcedimentosPage implements OnInit {
     }
   }
 
-  private async carregar(): Promise<void> {
+  async carregar(): Promise<void> {
     this.carregando.set(true);
     this.erro.set(null);
 
