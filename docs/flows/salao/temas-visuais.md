@@ -25,7 +25,7 @@ Lembretes e **Mais**. A navegação usa
 layout e não sobrepõe o conteúdo. 
 
 **Mais** abre um painel que sobe da borda inferior com Novo agendamento,
-Faturamento, Disponibilidade, Revisão do salão, Primeiros passos,
+Faturamento, Horários, Revisão do salão, Primeiros passos,
 Configurações e Sair. Tocar em Mais, tocar na alça da barra ou arrastar a barra
 para cima abre o mesmo painel. O menu do topo só existe no desktop, onde a barra
 inferior não aparece: em cada tamanho de tela há um único menu. Novo
@@ -35,7 +35,7 @@ menu, só com o retorno e as próprias ações.
 Cartões, campos e caixas se separam do fundo por tom de superfície e sombra
 suave, sem borda clara. Borda forte fica reservada a foco, seleção e erro.
 Formulários e modais mantêm Cancelar e Salvar em um rodapé fixo, fora da
-rolagem e acima da navegação inferior. Em Disponibilidade e Configurações o
+rolagem e acima da navegação inferior. Em Horários e Configurações o
 rodapé aparece quando há algo para salvar. Botões secundários têm fundo suave;
 contorno fica para ações destrutivas ou de nova tentativa.
 
@@ -49,13 +49,13 @@ e apresenta recebimentos por método antes dos atendimentos.
 
 ## Formulários e configurações
 
-Novo agendamento, Novo procedimento, Disponibilidade e Configurações usam
+Novo agendamento, Novo procedimento, Horários e Configurações usam
 cabeçalho com retorno e logo centralizada, cartões compactos e os mesmos
 tokens dos temas. Agendamento mantém as etapas recolhíveis e a seleção real
 de clientes; procedimento mantém upload, remoção da imagem e todos os campos.
 As ações desses dois formulários ficam fora da rolagem, sem cobrir o conteúdo.
 
-Disponibilidade mostra um resumo por dia e permite expandir a edição dos
+Horários mostra um resumo por dia e permite expandir a edição dos
 intervalos. "Adicionar pausa" divide o período em dois, com almoço das 12h às
 13h como ponto de partida. Ativar um dia abre sua edição. Alterações e cópia para o próximo
 dia continuam dependendo da ação Salvar. Configurações mantém o link público

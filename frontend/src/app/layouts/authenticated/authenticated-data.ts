@@ -5,7 +5,7 @@ export const DESTINOS_MENU_PAINEL = [
   { rota: '/painel/clientes', nome: 'Clientes', icone: 'people-outline' },
   { rota: '/painel/lembretes', nome: 'Lembretes', icone: 'notifications-outline' },
   { rota: '/painel/faturamento', nome: 'Faturamento', icone: 'stats-chart-outline' },
-  { rota: '/painel/disponibilidade', nome: 'Disponibilidade', icone: 'time-outline' },
+  { rota: '/painel/disponibilidade', nome: 'Horários', icone: 'time-outline' },
   { rota: '/painel/revisao', nome: 'Revisão do salão', icone: 'checkmark-done-outline' },
   { rota: '/painel/primeiros-passos', nome: 'Primeiros passos', icone: 'flag-outline' },
   { rota: '/painel/configuracao', nome: 'Configurações', icone: 'settings-outline' },

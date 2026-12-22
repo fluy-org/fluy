@@ -1,6 +1,6 @@
 <ion-header>
   <app-header
-    titulo="Disponibilidade de horários"
+    titulo="Horários"
     [voltarPara]="voltarPara()"
   ></app-header>
 </ion-header>
@@ -36,7 +36,7 @@
     @if (carregando()) {
     <section class="feedback" aria-live="polite">
       <ion-spinner></ion-spinner>
-      <ion-text>Carregando disponibilidade...</ion-text>
+      <ion-text>Carregando horários...</ion-text>
     </section>
     } @else if (erro()) {
     <section class="feedback" aria-live="assertive">
@@ -68,7 +68,7 @@
     </div>
     }
 
-    <section class="days-list" aria-label="Disponibilidade semanal">
+    <section class="days-list" aria-label="Horários da semana">
       @for (dia of diasSemana(); track dia.valor) {
       <ion-card
         class="day-card"
