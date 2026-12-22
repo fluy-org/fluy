@@ -31,12 +31,13 @@ Uso real no Chrome em 390 × 844 (e conferência rápida em 1280 px), com uma co
 | Página da cliente | Sem conexão, dizia "Salão não encontrado"; procedimentos e horários não tinham como tentar de novo | 3 | Resolvido, com mensagem própria para cada caso | `ce5cb34` |
 | Menu | "Disponibilidade" não é a palavra que a dona do salão usa | 1 | Resolvido, agora é "Horários" | `b7d1b80` |
 | Página da cliente | "Outra pessoa" e "Sair" faziam a mesma coisa | 1 | Resolvido com um botão só | `4e2e0fa` |
+| Cancelar e remarcar | Depois de confirmar, avisar a cliente ficava por conta da memória | 3 | Resolvido com "Avisar pelo WhatsApp" e mensagem pronta | `aa454b1` |
 
 ## Ficou de fora
 
 | Tela | O que | Nota | Motivo |
 | --- | --- | --- | --- |
-| Cancelar e remarcar | A cliente não recebe aviso fora da página do salão | 3 | Depende do backend |
+| Cancelar e remarcar | O aviso fora da página do salão não é automático | 2 | Notificação no celular fica para depois do MVP |
 | Remarcar | O próprio agendamento conta como ocupado, e o dia dele pode aparecer sem vaga | 2 | Depende do backend |
 | Disponibilidade | Dias especiais só vêm de 31 em 31 dias, por isso "Buscar mais adiante" | 1 | Limite da API |
 | Faturamento | Fuso do salão continua à vista | 1 | Documentação pede o fuso explícito |
