@@ -38,5 +38,11 @@ form {
 }
 
 .atalhos-data ion-chip {
+  min-height: 40px;
   margin: 0;
+
+  &:not(.chip-outline) {
+    --background: var(--fluy-color-primary);
+    --color: var(--fluy-color-on-primary);
+  }
 }

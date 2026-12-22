@@ -401,6 +401,17 @@ ion-input:not(ion-item ion-input):not([fill='outline']) .input-bottom {
 }
 
 /* Nome de procedimento comprido quebra em duas linhas em vez de sumir com reticências. */
-ion-select::part(text) {
+ion-select::part(text),
+ion-select-popover ion-radio::part(label) {
   white-space: normal;
+}
+
+/* No Android o Ionic escreve abas e botões de aviso em maiúsculas, e o texto é cortado. */
+ion-segment-button {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+ion-alert .alert-button-group .alert-button.alert-button {
+  text-transform: none;
 }

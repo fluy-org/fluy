@@ -7,7 +7,7 @@
     <div class="procedures-toolbar">
       <ion-searchbar
         aria-label="Buscar procedimentos"
-        placeholder="Buscar procedimento"
+        placeholder="Buscar"
         [value]="termoPesquisa()"
         [debounce]="250"
         (ionInput)="atualizarPesquisa($event.detail.value)"
@@ -71,7 +71,9 @@
             [alt]="'Imagem de ' + procedimento.nome"
           />
           } @else {
-          <span class="procedure-icon" aria-hidden="true"></span>
+          <span class="procedure-icon" aria-hidden="true">
+            <ion-icon name="cut-outline"></ion-icon>
+          </span>
           }
           <strong>{{ procedimento.nome }}</strong>
         </div>
@@ -87,7 +89,7 @@
         >
         <div class="row-actions">
           <ion-button
-            fill="outline"
+            class="fluy-botao-suave"
             size="small"
             (click)="abrirFormulario(procedimento)"
             >Editar</ion-button

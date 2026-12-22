@@ -255,6 +255,7 @@ export class MeusAgendamentosComponent implements OnDestroy {
     if (item.estado === 'concluido') {
       return `Pago (${rotuloFormaPagamentoOffline(this.formaPagamentoOffline()).toLowerCase()})`;
     }
+    if (item.estado === 'cancelado') return 'Sem cobrança';
     if (item.pagamento_no_salao) {
       return rotuloFormaPagamentoOffline(this.formaPagamentoOffline());
     }
