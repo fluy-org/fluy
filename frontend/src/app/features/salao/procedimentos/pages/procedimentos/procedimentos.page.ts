@@ -42,6 +42,7 @@ import {
   IonText,
 } from '@ionic/angular/standalone';
 import { RetornoService } from '@app/shared/services/retorno.service';
+import { obterUltimoSinal } from '@app/features/salao/procedimentos/procedimentos-utils';
 
 @Component({
   selector: 'app-procedimentos',
@@ -88,6 +89,7 @@ export class ProcedimentosPage implements OnInit {
 
   readonly voltarPara = signal<string | null>(null);
   readonly procedimentos = this.procedimentosService.procedimentos;
+  readonly ultimoSinal = computed(() => obterUltimoSinal(this.procedimentos()));
   readonly pagamentosSalao = signal<PagamentosSalaoResponseDto | null>(null);
   readonly salaoCobraValorTotalOnline = computed(() => {
     const config = this.pagamentosSalao();

@@ -51,6 +51,8 @@ import {
   calendarOutline,
   copyOutline,
   trashOutline,
+  checkmarkOutline,
+  createOutline,
 } from 'ionicons/icons';
 import { ApiError } from '@app/core/errors/api-error';
 import type { PodeDesativarPagina } from '@app/core/guards/alteracoes-nao-salvas.guard';
@@ -233,7 +235,9 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
       addOutline,
       alertCircleOutline,
       calendarOutline,
+      checkmarkOutline,
       copyOutline,
+      createOutline,
       trashOutline,
     });
 

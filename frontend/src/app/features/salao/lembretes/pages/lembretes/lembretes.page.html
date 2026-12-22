@@ -11,11 +11,6 @@
       (ionInput)="atualizarPesquisa($event.detail.value)"
     ></ion-searchbar>
 
-    <ion-button class="novo-lembrete" expand="block" (click)="abrirNovoLembrete()">
-      <ion-icon slot="start" name="add-outline" aria-hidden="true"></ion-icon>
-      Novo lembrete
-    </ion-button>
-
     <div class="lembretes-filtros">
       <ion-select
         aria-label="Filtrar lembretes por data"
@@ -49,6 +44,11 @@
         }
       </ion-select>
     </div>
+
+    <ion-button class="novo-lembrete" expand="block" (click)="abrirNovoLembrete()">
+      <ion-icon slot="start" name="add-outline" aria-hidden="true"></ion-icon>
+      Novo lembrete
+    </ion-button>
 
     @if (erroAcao()) {
     <ion-text color="danger">

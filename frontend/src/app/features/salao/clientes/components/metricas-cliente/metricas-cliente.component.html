@@ -6,6 +6,17 @@
     <dd>{{ totalGasto() }}</dd>
   </div>
 
+  <div class="metrica metrica--destaque">
+    <dt>Último atendimento</dt>
+    <dd>
+      @if (dados.ultimo_atendimento_em) {
+        {{ dados.ultimo_atendimento_em | horaSalao: fusoHorario() : 'data-hora' }}
+      } @else {
+        Nenhum
+      }
+    </dd>
+  </div>
+
   <div class="metrica">
     <dt>Agendamentos</dt>
     <dd>{{ dados.total_agendamentos }}</dd>
@@ -19,16 +30,5 @@
   <div class="metrica">
     <dt>Faltas</dt>
     <dd>{{ dados.faltas }}</dd>
-  </div>
-
-  <div class="metrica metrica--destaque">
-    <dt>Último atendimento</dt>
-    <dd>
-      @if (dados.ultimo_atendimento_em) {
-        {{ dados.ultimo_atendimento_em | horaSalao: fusoHorario() : 'data-hora' }}
-      } @else {
-        Nenhum
-      }
-    </dd>
   </div>
 </dl>

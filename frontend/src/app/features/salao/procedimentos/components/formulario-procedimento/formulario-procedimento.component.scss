@@ -74,7 +74,7 @@ ion-select {
   padding: 12px;
   border: 1px solid var(--fluy-color-border-soft, #e6e6e6);
   border-radius: 12px;
-  background: var(--fluy-color-input, #fafafa);
+  background: transparent;
 }
 
 .sinal-toggle-linha {
@@ -227,7 +227,7 @@ ion-select {
 .formulario-actions ion-button {
   margin: 0;
   min-height: 44px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .seletor-imagem ion-icon {
   font-size: 24px;
@@ -264,11 +264,6 @@ ion-select {
 
   .campo-metade {
     grid-column: 1 / -1;
-  }
-
-  .formulario-actions {
-    display: flex;
-    flex-direction: column-reverse;
   }
 
   .campo-imagem-cabecalho,

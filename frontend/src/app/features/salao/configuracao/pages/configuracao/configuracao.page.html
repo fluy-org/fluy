@@ -10,6 +10,7 @@
         class="aba"
         [class.aba--ativa]="abaAtiva() === aba.valor"
         [attr.aria-current]="abaAtiva() === aba.valor ? 'page' : null"
+        [attr.aria-label]="aba.descricao + (abaAlterada(aba.valor) ? ', alterações não salvas' : '')"
         (click)="abrirAba(aba.valor)"
       >
         <span class="aba__icone">

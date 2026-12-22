@@ -18,7 +18,6 @@
     <ion-select
       #selectProfissional
       class="professional-select"
-      fill="outline"
       label="Profissional"
       label-placement="stacked"
       interface="popover"
@@ -101,19 +100,6 @@
             <ion-text class="resumo-horario">{{ dia.resumo }}</ion-text>
             }
           </div>
-
-          @if (dia.janelas.length > 0) {
-          <ion-button
-            fill="clear"
-            size="small"
-            class="editar-dia"
-            [attr.aria-expanded]="diaEmEdicao() === dia.valor"
-            [attr.aria-label]="'Editar horários de ' + dia.nome"
-            (click)="diaEmEdicao.set(diaEmEdicao() === dia.valor ? null : dia.valor)"
-          >
-            {{ diaEmEdicao() === dia.valor ? 'Concluir' : 'Editar' }}
-          </ion-button>
-          }
         </ion-card-header>
 
         @if (dia.janelas.length > 0 && diaEmEdicao() === dia.valor) {
@@ -132,7 +118,6 @@
                 </label>
                 <ion-input
                   type="time"
-                  fill="outline"
                   [id]="'inicio-' + dia.valor + '-' + $index"
                   [aria-label]="'Horário inicial do período ' + ($index + 1) + ' em ' + dia.nome"
                   [formControl]="janela.controls.hora_inicio"
@@ -148,7 +133,6 @@
                 </label>
                 <ion-input
                   type="time"
-                  fill="outline"
                   [id]="'fim-' + dia.valor + '-' + $index"
                   [aria-label]="'Horário final do período ' + ($index + 1) + ' em ' + dia.nome"
                   [formControl]="janela.controls.hora_fim"
@@ -181,15 +165,31 @@
         }
 
         @if (dia.janelas.length > 0) {
-        <div class="copy-day-action">
+        <div class="day-actions">
           <ion-button
-            class="copy-day-button"
-            fill="clear"
+            fill="solid"
             size="small"
+            class="day-action"
+            [attr.aria-expanded]="diaEmEdicao() === dia.valor"
+            [attr.aria-label]="(diaEmEdicao() === dia.valor ? 'Concluir' : 'Editar') + ' horários de ' + dia.nome"
+            (click)="diaEmEdicao.set(diaEmEdicao() === dia.valor ? null : dia.valor)"
+          >
+            <ion-icon
+              slot="start"
+              [name]="diaEmEdicao() === dia.valor ? 'checkmark-outline' : 'create-outline'"
+              aria-hidden="true"
+            ></ion-icon>
+            {{ diaEmEdicao() === dia.valor ? 'Concluir' : 'Editar' }}
+          </ion-button>
+          <ion-button
+            fill="solid"
+            size="small"
+            class="day-action"
+            [attr.aria-label]="'Copiar horários de ' + dia.nome + ' para outros dias'"
             (click)="abrirModalCopia(dia.valor)"
           >
-            <ion-icon slot="start" name="copy-outline"></ion-icon>
-            Copiar para…
+            <ion-icon slot="start" name="copy-outline" aria-hidden="true"></ion-icon>
+            Copiar
           </ion-button>
         </div>
         }

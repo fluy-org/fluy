@@ -9,6 +9,7 @@ import {
   OnDestroy,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -84,6 +85,10 @@ export class FormularioProcedimentoComponent implements OnDestroy {
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
   readonly salaoCobraValorTotalOnline = input(false);
+  readonly sinalSugerido = input<Pick<
+    ProcedimentoResponseDto,
+    'tipo_sinal' | 'valor_sinal'
+  > | null>(null);
 
   readonly salvar = output<CriarProcedimentoDto>();
   readonly cancelar = output<void>();
@@ -204,6 +209,22 @@ export class FormularioProcedimentoComponent implements OnDestroy {
 
       this.preencherFormulario(procedimento);
       this.limparSelecaoImagem(procedimento?.imagem_url ?? null);
+    });
+
+    // A lista pode terminar de carregar com o formulário já aberto; a sugestão
+    // só entra enquanto a pessoa não mexeu em nada.
+    effect(() => {
+      const sugestao = this.sinalSugerido();
+
+      untracked(() => {
+        if (sugestao && !this.procedimento() && this.formulario.pristine) {
+          this.formulario.patchValue({
+            cobrar_sinal: sugestao.valor_sinal > 0,
+            tipo_sinal: sugestao.tipo_sinal,
+            valor_sinal: sugestao.valor_sinal,
+          });
+        }
+      });
     });
 
     // Desabilita e zera o sinal quando o procedimento e gratuito (preco = 0).

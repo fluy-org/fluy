@@ -89,7 +89,7 @@
 
 .day-card-header {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--fluy-space-3);
   padding: 12px 14px;
@@ -151,13 +151,6 @@
   );
 }
 
-.editar-dia {
-  --color: var(--fluy-color-accent);
-  font-size: 14px;
-  font-weight: var(--fluy-font-weight-semibold);
-  margin: 0;
-}
-
 .day-card-content {
   padding: 4px var(--fluy-space-4) var(--fluy-space-3);
 }
@@ -216,18 +209,22 @@
   font-weight: var(--fluy-font-weight-semibold);
 }
 
-.copy-day-action {
-  display: flex;
-  justify-content: flex-end;
-  padding: 0 10px 8px;
+.day-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--fluy-space-2);
+  padding: 0 14px 14px;
 }
 
-.copy-day-button {
-  --color: var(--fluy-color-accent);
+ion-button.day-action:not([fill='outline']):not([fill='clear']):not([color]) {
+  --background: var(--fluy-color-surface-muted);
+  --background-hover: var(--fluy-color-decorative-light);
+  --background-activated: var(--fluy-color-decorative-light);
+  --box-shadow: none;
+  --color: var(--fluy-color-primary);
+  min-height: 40px;
   margin: 0;
-  font-size: 13px;
-  font-weight: var(--fluy-font-weight-semibold);
-  min-height: 32px;
+  font-size: 14px;
 }
 
 .exceptions-card {
