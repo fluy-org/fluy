@@ -18,6 +18,10 @@ Branch: `feat/rudney/melhorias-ui-ux`. Fonte: `docs/melhorias-ui-ux.md`.
 - **Agenda vazia:** o botão flutuante some, porque cobria "Compartilhar link" e repetia a ação do centro da tela.
 - **Novo lembrete:** a data é obrigatória, como no formulário que já existia.
 
+## Avaliação com uso real
+
+Uso do produto no Chrome com uma conta nova, do cadastro ao faturamento. Problemas, situação e pendências em `docs/avaliacao-ux.md`.
+
 ## Validação
 
 - Inspeção em 390 × 844, temas claro e escuro, com login e API **simulados**. A faixa superior real só dá para confirmar num iPhone.
