@@ -11,7 +11,7 @@ Permitir que o salão cancele um agendamento (por motivo próprio: doença do pr
 3. Sistema exibe modal:
    - Motivo (opcional; texto livre para registro interno)
    - Escolha de tratamento do sinal (ver "Regras de negócio")
-   - Aviso: "Cliente será notificada"
+   - Aviso de que o cancelamento não pode ser desfeito e de que dá para avisar a cliente pelo WhatsApp em seguida
 4. Salão confirma.
 5. Sistema:
    - Altera estado do agendamento para `Cancelado`.
@@ -19,6 +19,7 @@ Permitir que o salão cancele um agendamento (por motivo próprio: doença do pr
    - Aplica a política de sinal conforme escolha do salão.
    - Envia notificação à cliente (push PWA + aviso in-app) e gera `.ics` de cancelamento (ver [notificação de alteração](../cliente/05-notificacao-alteracao.md)).
 6. Agendamento aparece como `Cancelado` no histórico.
+7. Se o horário ainda não passou, o detalhe mostra **"Avisar pelo WhatsApp"**: abre a conversa da cliente com a mensagem pronta, e o salão envia. O motivo do cancelamento não entra na mensagem.
 
 ## Variações
 

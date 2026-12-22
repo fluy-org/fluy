@@ -32,7 +32,7 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { ellipsisHorizontal } from 'ionicons/icons';
+import { ellipsisHorizontal, logoWhatsapp } from 'ionicons/icons';
 import { ApiError } from '@app/core/errors/api-error';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { ToastService } from '@app/shared/services/toast.service';
@@ -55,6 +55,7 @@ import { FormularioRemarcacaoComponent } from '@app/features/salao/agenda/compon
 import { AgendaService } from '@app/features/salao/agenda/services/agenda.service';
 import { SecaoLembretesComponent } from '@app/features/salao/lembretes/components/secao-lembretes/secao-lembretes.component';
 import { SecaoNotasComponent } from '@app/features/salao/notas/components/secao-notas/secao-notas.component';
+import { ConfiguracaoService } from '@app/features/salao/configuracao/services/configuracao.service';
 import { LembretesService } from '@app/features/salao/lembretes/services/lembretes.service';
 import { SecaoAnexosComponent } from '@app/features/salao/anexos/components/secao-anexos/secao-anexos.component';
 import { SecaoReferenciasComponent } from '@app/features/salao/anexos/components/secao-referencias/secao-referencias.component';
@@ -64,7 +65,11 @@ import {
   ESTILO_ACAO_AGENDAMENTO,
 } from '@app/features/salao/agenda/agenda-data';
 
-import type { EstadoPaginaDetalhe } from '@app/features/salao/agenda/contracts';
+import { gerarUrlAvisoAlteracao } from '@app/features/salao/agenda/agenda-utils';
+import type {
+  AlteracaoParaAvisar,
+  EstadoPaginaDetalhe,
+} from '@app/features/salao/agenda/contracts';
 
 @Component({
   selector: 'app-agendamento-detalhe',
@@ -99,6 +104,7 @@ import type { EstadoPaginaDetalhe } from '@app/features/salao/agenda/contracts';
 export class AgendamentoDetalhePage implements OnInit {
   private readonly actionSheetController = inject(ActionSheetController);
   private readonly agendaService = inject(AgendaService);
+  private readonly configuracaoService = inject(ConfiguracaoService);
   private readonly lembretesService = inject(LembretesService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -168,6 +174,42 @@ export class AgendamentoDetalhePage implements OnInit {
     return this.erro() ? 'erro' : 'detalhe';
   });
 
+  private readonly nomeSalao = signal<string | null>(null);
+  private readonly alteracaoRecente = signal<{
+    id: string;
+    alteracao: AlteracaoParaAvisar;
+  } | null>(null);
+
+  readonly avisoParaCliente = computed(() => {
+    const agendamento = this.agendamento();
+    const recente = this.alteracaoRecente();
+
+    // Correção de atendimento que já passou não interessa à cliente.
+    if (
+      !agendamento ||
+      recente?.id !== agendamento.id ||
+      new Date(agendamento.inicio_em).getTime() <= Date.now()
+    ) {
+      return null;
+    }
+
+    const url = gerarUrlAvisoAlteracao({
+      agendamento,
+      alteracao: recente.alteracao,
+      nomeSalao: this.nomeSalao(),
+    });
+
+    return url
+      ? {
+          url,
+          titulo:
+            recente.alteracao === 'remarcado'
+              ? 'Avise a cliente do novo horário'
+              : 'Avise a cliente do cancelamento',
+        }
+      : null;
+  });
+
   readonly temAcoes = computed(
     () => (this.agendamento()?.acoes_permitidas ?? []).length > 0,
   );
@@ -181,7 +223,7 @@ export class AgendamentoDetalhePage implements OnInit {
   );
 
   constructor() {
-    addIcons({ ellipsisHorizontal });
+    addIcons({ ellipsisHorizontal, logoWhatsapp });
   }
 
   ngOnInit(): void {
@@ -381,7 +423,8 @@ export class AgendamentoDetalhePage implements OnInit {
     return this.executarAcao({
       operacao: (id) => this.agendaService.cancelar({ id, dados }),
       mensagemOffline: 'Sem conexão. O cancelamento não foi registrado.',
-      mensagemSucesso: 'Agendamento cancelado. Avise a cliente pelo WhatsApp.',
+      mensagemSucesso: 'Agendamento cancelado.',
+      alteracaoParaAvisar: 'cancelado',
     });
   }
 
@@ -389,6 +432,7 @@ export class AgendamentoDetalhePage implements OnInit {
     return this.executarAcao<AgendamentoDetalheResponseDto>({
       operacao: (id) => this.agendaService.remarcar({ id, dados }),
       mensagemOffline: 'Sem conexão. A remarcação não foi registrada.',
+      alteracaoParaAvisar: 'remarcado',
       montarToast: (agendamento) => {
         const dataHora = formatarDataHoraCurta({
           instante: agendamento.inicio_em,
@@ -543,11 +587,13 @@ export class AgendamentoDetalhePage implements OnInit {
     mensagemOffline,
     mensagemSucesso,
     montarToast,
+    alteracaoParaAvisar,
   }: {
     operacao: (id: string) => Promise<T>;
     mensagemOffline: string;
     mensagemSucesso?: string;
     montarToast?: (resultado: T) => Parameters<ToastService['sucesso']>[0];
+    alteracaoParaAvisar?: AlteracaoParaAvisar;
   }): Promise<void> {
     const id = this.agendamento()?.id;
 
@@ -561,6 +607,10 @@ export class AgendamentoDetalhePage implements OnInit {
     try {
       const resultado = await operacao(id);
       this.acaoAberta.set(null);
+      if (alteracaoParaAvisar) {
+        this.alteracaoRecente.set({ id, alteracao: alteracaoParaAvisar });
+        void this.carregarNomeSalao();
+      }
       await this.conteudo()?.scrollToTop(300);
       const toast = montarToast
         ? montarToast(resultado)
@@ -570,6 +620,19 @@ export class AgendamentoDetalhePage implements OnInit {
       this.tratarErroDaAcao({ error, mensagemOffline });
     } finally {
       this.executando.set(false);
+    }
+  }
+
+  private async carregarNomeSalao(): Promise<void> {
+    if (this.nomeSalao()) {
+      return;
+    }
+
+    try {
+      const salao = await this.configuracaoService.getSalaoAtual();
+      this.nomeSalao.set(salao.nome);
+    } catch {
+      // Sem o nome, a mensagem segue com uma apresentação genérica.
     }
   }
 

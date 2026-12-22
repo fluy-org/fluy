@@ -17,7 +17,7 @@ Permitir que o salão mova um agendamento existente para outra data/horário (a 
    - Novo horário respeita janelas de disponibilidade.
    - Novo horário não conflita com outros agendamentos.
 6. Sistema exibe confirmação:
-   - "Vai remarcar de [antigo] para [novo]. Cliente será notificada."
+   - "Vai remarcar de [antigo] para [novo]. Depois, você pode avisar a cliente pelo WhatsApp."
 7. Salão confirma.
 8. Sistema:
    - Atualiza o agendamento (mesmo ID, mesmo UID do `.ics`, mas nova data/hora).
@@ -26,6 +26,7 @@ Permitir que o salão mova um agendamento existente para outra data/horário (a 
    - Ocupa o novo slot.
    - Envia notificação à cliente com `.ics` de update (ver [notificação de alteração](../cliente/05-notificacao-alteracao.md)).
    - Registra a remarcação no histórico do agendamento.
+9. O detalhe mostra **"Avisar pelo WhatsApp"**: abre a conversa da cliente com o novo horário já escrito, e o salão envia.
 
 ## Variações
 

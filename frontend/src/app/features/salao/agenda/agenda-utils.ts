@@ -1,6 +1,12 @@
-import type { AgendamentoAgendaResponseDto } from '@fluy/schema';
+import {
+  normalizarWhatsappInternacional,
+  type AgendamentoAgendaResponseDto,
+  type AgendamentoDetalheResponseDto,
+} from '@fluy/schema';
+import { formatarDataHoraCurta } from '@app/shared/utils/data-civil';
+import { gerarUrlWhatsapp } from '@app/shared/utils/salao-utils';
 import { ESTADOS_ENCERRADOS } from './agenda-data';
-import type { GruposDaAgenda } from './contracts';
+import type { AlteracaoParaAvisar, GruposDaAgenda } from './contracts';
 
 export {
   adicionarMesesNoMes,
@@ -45,4 +51,31 @@ export function agruparPorEncerramento(
       ESTADOS_ENCERRADOS.includes(agendamento.estado),
     ),
   };
+}
+
+export function gerarUrlAvisoAlteracao({
+  agendamento,
+  alteracao,
+  nomeSalao,
+}: {
+  agendamento: AgendamentoDetalheResponseDto;
+  alteracao: AlteracaoParaAvisar;
+  nomeSalao: string | null;
+}): string | null {
+  const primeiroNome = agendamento.cliente.nome.trim().split(/\s+/)[0];
+  const horario = formatarDataHoraCurta({
+    instante: agendamento.inicio_em,
+    fusoHorario: agendamento.fuso_horario,
+  });
+  const procedimento = agendamento.procedimento.nome;
+  const apresentacao = `Olá, ${primeiroNome}! ${nomeSalao ? `Aqui é do salão ${nomeSalao}.` : 'Aqui é do salão.'}`;
+  const mensagem =
+    alteracao === 'remarcado'
+      ? `${apresentacao} Seu horário de ${procedimento} foi remarcado para ${horario}. Se não puder, me avise por aqui.`
+      : `${apresentacao} Seu horário de ${procedimento} (${horario}) foi cancelado. Se quiser marcar outro, me responda por aqui.`;
+
+  return gerarUrlWhatsapp({
+    numero: normalizarWhatsappInternacional(agendamento.cliente.whatsapp),
+    mensagem,
+  });
 }
