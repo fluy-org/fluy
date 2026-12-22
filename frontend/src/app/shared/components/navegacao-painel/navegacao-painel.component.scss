@@ -1,14 +1,36 @@
 :host {
   display: block;
   flex: 0 0 auto;
+  // O Ionic aplica `order: 1` ao ion-footer; sem isto a barra de salvar cairia
+  // abaixo da navegação.
+  order: 2;
   position: relative;
   z-index: 2;
   background: var(--fluy-color-surface);
-  border: 1px solid var(--fluy-color-border-soft);
-  border-bottom: 0;
   border-radius: 22px 22px 0 0;
-  box-shadow: 0 -6px 24px rgba(61, 24, 115, 0.04);
-  padding: 4px 8px max(8px, env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -6px 24px rgba(61, 24, 115, 0.08);
+  padding: 0 8px max(8px, env(safe-area-inset-bottom, 0px));
+  touch-action: pan-x;
+}
+
+.alca {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 14px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.alca::before {
+  content: '';
+  width: 36px;
+  height: 4px;
+  border-radius: var(--fluy-radius-pill);
+  background: var(--fluy-color-decorative-soft);
 }
 
 nav {
@@ -43,7 +65,7 @@ ion-icon {
   font-size: 22px;
 }
 ion-text {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 500;
   letter-spacing: -0.2px;
 }

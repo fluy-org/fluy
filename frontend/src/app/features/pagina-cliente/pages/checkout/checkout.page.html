@@ -368,6 +368,10 @@
                       <button
                         type="button"
                         class="botao-seletor-banco"
+                        [attr.data-invalido]="
+                          formulario.controls.pagador.controls.instituicao_id.touched &&
+                          formulario.controls.pagador.controls.instituicao_id.invalid
+                        "
                         (click)="abrirModalBanco()"
                         [class.banco-selecionado]="!!bancoSelecionado()"
                         [attr.aria-label]="bancoSelecionado() ? 'Banco selecionado: ' + bancoSelecionado()!.nome + '. Toque para alterar.' : 'Selecionar banco para pagamento'"

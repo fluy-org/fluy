@@ -15,7 +15,7 @@
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="special-day-modal-content">
+    <ion-content #conteudoModal class="special-day-modal-content">
       <div class="modal-section">
         <strong class="section-label">Data</strong>
         @if (editando()) {
@@ -56,7 +56,7 @@
       <div class="modal-section">
         <strong class="section-label">Horários de atendimento</strong>
 
-        <div class="periods-list">
+        <div class="periods-list" [attr.data-invalido]="!!erroValidacao()">
           @for (janela of janelas(); track $index) {
           <div class="period-row">
             <div class="time-field">

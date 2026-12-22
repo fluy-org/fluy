@@ -6,6 +6,9 @@ import {
   input,
   output,
   signal,
+  ElementRef,
+  inject,
+  viewChild,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -38,6 +41,7 @@ import {
   calcularProximoIntervalo,
   formatarDataDiaEspecial,
 } from '@app/features/salao/disponibilidade/utils/disponibilidade-utils';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 type JanelaEspecialFormGroup = FormGroup<{
   hora_inicio: FormControl<string>;
@@ -71,6 +75,12 @@ type JanelaEspecialFormGroup = FormGroup<{
   ],
 })
 export class ModalDiaEspecialComponent {
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly conteudoModal = viewChild<
+    string,
+    ElementRef<HTMLElement>
+  >('conteudoModal', { read: ElementRef });
+
   readonly aberto = input.required<boolean>();
   readonly overrideEmEdicao = input<OverrideDisponibilidadeResponseDto | null>(
     null,
@@ -193,7 +203,7 @@ export class ModalDiaEspecialComponent {
     const data = this.dataSelecionada();
     const validacaoData = dataDisponibilidadeSchema.safeParse(data);
     if (!validacaoData.success) {
-      this.erroValidacao.set(
+      this.avisarErro(
         validacaoData.error.issues[0]?.message ?? 'Escolha uma data válida.',
       );
       return;
@@ -209,7 +219,7 @@ export class ModalDiaEspecialComponent {
     const validacao =
       atualizarOverrideDisponibilidadeSchema.safeParse(dadosBrutos);
     if (!validacao.success) {
-      this.erroValidacao.set(
+      this.avisarErro(
         validacao.error.issues[0]?.message ??
           'Revise os horários informados antes de salvar.',
       );
@@ -221,6 +231,15 @@ export class ModalDiaEspecialComponent {
       data: validacaoData.data,
       dados: validacao.data,
     });
+  }
+
+  private avisarErro(mensagem: string): void {
+    this.erroValidacao.set(mensagem);
+
+    const container = this.conteudoModal()?.nativeElement;
+    if (container) {
+      this.feedbackFormulario.avisarCamposInvalidos({ container, mensagem });
+    }
   }
 
   private criarJanelaForm({

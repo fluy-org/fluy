@@ -25,8 +25,7 @@
 .intro-banner {
   margin-bottom: var(--fluy-space-3);
   padding: var(--fluy-space-3) var(--fluy-space-4);
-  border: 1px solid var(--fluy-color-border-soft);
-  border-radius: var(--fluy-radius-md);
+  border-radius: var(--fluy-radius-lg);
   background: var(--fluy-color-surface);
   font-size: 14px;
   line-height: 1.45;
@@ -39,9 +38,8 @@
   gap: var(--fluy-space-2);
   margin-bottom: var(--fluy-space-3);
   padding: var(--fluy-space-3) var(--fluy-space-4);
-  border: 1px solid color-mix(in srgb, var(--ion-color-warning, #e6a23c) 45%, transparent);
-  border-radius: var(--fluy-radius-md);
-  background: color-mix(in srgb, var(--ion-color-warning, #e6a23c) 12%, var(--fluy-color-surface));
+  border-radius: var(--fluy-radius-lg);
+  background: var(--fluy-color-warning-bg);
   font-size: 14px;
   line-height: 1.4;
 }
@@ -50,7 +48,7 @@
   flex-shrink: 0;
   margin-top: 2px;
   font-size: 20px;
-  color: var(--ion-color-warning-shade, #b88230);
+  color: var(--fluy-color-warning);
 }
 
 .professional-select {
@@ -72,7 +70,7 @@
 .day-card,
 .exceptions-card {
   margin: 0;
-  border: 1px solid var(--fluy-color-booking-border);
+  border: 1px solid transparent;
   border-radius: 14px;
   background: var(--fluy-color-surface);
   box-shadow: var(--fluy-shadow-sm);
@@ -272,7 +270,7 @@
 }
 
 .exception-item {
-  --background: var(--fluy-color-surface-subtle);
+  --background: var(--fluy-color-surface-muted);
   --padding-start: var(--fluy-space-3);
   --padding-end: var(--fluy-space-2);
   border: 1px solid var(--fluy-color-border-soft);
@@ -359,6 +357,15 @@
   font-size: 13px;
   font-weight: var(--fluy-font-weight-semibold);
   color: var(--fluy-color-primary-hover);
+}
+
+@media (min-width: 901px) {
+  .save-footer {
+    padding-bottom: max(
+      var(--fluy-space-2),
+      env(safe-area-inset-bottom, 0px)
+    );
+  }
 }
 
 .page-actions {

@@ -28,9 +28,7 @@ import {
 })
 export class LinkPublicoComponent {
   readonly subdominio = input<string | null | undefined>();
-  readonly urlManual = input<string | null | undefined>(undefined, {
-    alias: 'url',
-  });
+  readonly url = input<string | null | undefined>();
   readonly titulo = input<string>('Página de agendamento');
   readonly subtitulo = input<string>(
     'Compartilhe este link para suas clientes agendarem diretamente com o seu salão.',
@@ -43,7 +41,7 @@ export class LinkPublicoComponent {
   readonly erroFeedback = signal<string | null>(null);
 
   readonly urlFinal = computed(() => {
-    const url = this.urlManual();
+    const url = this.url();
     if (url) {
       return url;
     }

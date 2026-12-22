@@ -58,3 +58,10 @@ ion-buttons ion-button {
 ion-menu-button {
   --color: var(--fluy-color-title);
 }
+
+// No celular a navegação completa fica só na barra inferior.
+@media (max-width: 900px) {
+  ion-menu-button {
+    display: none;
+  }
+}

@@ -7,6 +7,7 @@ import {
   OnInit,
   inject,
   signal,
+  ElementRef,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -69,6 +70,8 @@ import {
   gerarGradeDoMes,
 } from '@app/shared/utils/calendario';
 import { formatarDataPorExtenso } from '@app/shared/utils/formatacao';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
+import { aplicarErrosZodNoFormulario } from '@app/shared/utils/zod-form-errors';
 
 @Component({
   selector: 'app-pagina-cliente-page',
@@ -102,6 +105,8 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly paginaClienteService = inject(PaginaClienteService);
   private readonly calendarioService = inject(CalendarioAgendamentoService);
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private versaoPagina = 0;
   private versaoDiasDisponiveis = 0;
@@ -275,9 +280,17 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     });
 
     if (!resultado.success) {
-      this.erroIdentificacao.set(
-        resultado.error.issues[0]?.message ?? 'Revise os dados informados.',
-      );
+      const mensagem =
+        resultado.error.issues[0]?.message ?? 'Revise os dados informados.';
+      this.erroIdentificacao.set(mensagem);
+      aplicarErrosZodNoFormulario({
+        formulario: this.formulario,
+        issues: resultado.error.issues,
+      });
+      this.feedbackFormulario.avisarCamposInvalidos({
+        container: this.elementRef.nativeElement,
+        mensagem,
+      });
       return;
     }
 

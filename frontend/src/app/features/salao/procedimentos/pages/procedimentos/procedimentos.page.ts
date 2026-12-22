@@ -41,6 +41,7 @@ import {
   IonSpinner,
   IonText,
 } from '@ionic/angular/standalone';
+import { RetornoService } from '@app/shared/services/retorno.service';
 
 @Component({
   selector: 'app-procedimentos',
@@ -80,10 +81,12 @@ export class ProcedimentosPage implements OnInit {
   private router = inject(Router);
   private alertController = inject(AlertController);
   private toastService = inject(ToastService);
+  private retornoService = inject(RetornoService);
 
   readonly formatarDuracao = formatarDuracao;
   readonly formatarValor = formatarValor;
 
+  readonly voltarPara = signal<string | null>(null);
   readonly procedimentos = this.procedimentosService.procedimentos;
   readonly pagamentosSalao = signal<PagamentosSalaoResponseDto | null>(null);
   readonly salaoCobraValorTotalOnline = computed(() => {
@@ -145,6 +148,10 @@ export class ProcedimentosPage implements OnInit {
       ? 'sem-resultados'
       : 'lista';
   });
+
+  ionViewWillEnter(): void {
+    this.voltarPara.set(this.retornoService.obterDestino());
+  }
 
   ngOnInit(): void {
     void this.carregar();
@@ -254,6 +261,7 @@ export class ProcedimentosPage implements OnInit {
       this.removerImagemAoSalvar.set(false);
       this.formularioAberto.set(false);
       await this.toastService.sucesso('Procedimento salvo');
+      await this.retornoService.voltarParaOrigem();
     } catch (error) {
       if (!(error instanceof ApiError)) {
         throw error;

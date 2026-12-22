@@ -30,15 +30,6 @@
   margin-bottom: var(--fluy-space-6);
 }
 
-ion-searchbar {
-  --background: var(--fluy-color-input);
-  --border-radius: var(--fluy-radius-md);
-  --box-shadow: none;
-  padding: 0;
-  border: 1px solid var(--fluy-color-border);
-  border-radius: var(--fluy-radius-md);
-}
-
 ion-select {
   min-height: 52px;
 }
@@ -60,7 +51,7 @@ ion-select {
 
 .procedure-table-card {
   overflow: hidden;
-  border: 1px solid var(--fluy-color-border);
+  border: 1px solid var(--fluy-color-border-soft);
   border-radius: var(--fluy-radius-lg);
   background: var(--fluy-color-surface);
   box-shadow: var(--fluy-shadow-md);
@@ -150,7 +141,7 @@ ion-select {
 }
 
 .status-badge.inactive {
-  border: 1px solid var(--fluy-color-border);
+  border: 1px solid var(--fluy-color-border-soft);
   color: var(--fluy-color-neutral);
   background: var(--fluy-color-neutral-bg);
 }

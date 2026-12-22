@@ -30,9 +30,8 @@
 
 .link-url-box {
   padding: 0.625rem 0.75rem;
-  background-color: var(--ion-color-light, #f4f5f8);
-  border-radius: 8px;
-  border: 1px solid var(--ion-color-light-shade, #e0e0e0);
+  background-color: var(--fluy-color-input);
+  border-radius: var(--fluy-radius-lg);
   font-family: monospace;
   font-size: 0.875rem;
   word-break: break-all;

@@ -1,0 +1,10 @@
+<div class="estado-vazio">
+  <span class="estado-vazio__icone">
+    <ion-icon [name]="icone()" aria-hidden="true"></ion-icon>
+  </span>
+  <ion-text class="estado-vazio__titulo">{{ titulo() }}</ion-text>
+  @if (descricao(); as texto) {
+    <ion-text class="estado-vazio__descricao">{{ texto }}</ion-text>
+  }
+  <ng-content></ng-content>
+</div>

@@ -7,7 +7,7 @@
         >
       } @else {
         <ion-back-button
-          [defaultHref]="voltarPara()"
+          [defaultHref]="voltarPara() ?? undefined"
           text=""
           aria-label="Voltar"
         ></ion-back-button>

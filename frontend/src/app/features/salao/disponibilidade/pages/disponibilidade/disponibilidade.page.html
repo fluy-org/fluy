@@ -1,7 +1,7 @@
 <ion-header>
   <app-header
     titulo="Disponibilidade de horários"
-    voltarPara="/painel/agenda"
+    [voltarPara]="voltarPara()"
   ></app-header>
 </ion-header>
 
@@ -74,6 +74,7 @@
       <ion-card
         class="day-card"
         [attr.data-dia]="dia.valor"
+        [attr.data-invalido]="diasComErro().includes(dia.valor)"
         [class.closed-day]="dia.janelas.length === 0"
         [class.error-day]="diasComErro().includes(dia.valor)"
         [class.copied-day]="diasDestacados().includes(dia.valor)"
@@ -283,18 +284,16 @@
   </main>
 </ion-content>
 
-@if (!carregando() && !erro() && profissionaisAtivos().length > 0) {
+@if (alterado() && !carregando() && !erro()) {
 <ion-footer class="save-footer">
-  @if (alterado()) {
   <div class="unsaved-indicator" role="status">
     <ion-text>Alterações não salvas</ion-text>
   </div>
-  }
   <div class="page-actions">
     <ion-button
       class="cancel-button"
       fill="outline"
-      [disabled]="!alterado() || salvando()"
+      [disabled]="salvando()"
       (click)="cancelarAlteracoes()"
     >
       Cancelar

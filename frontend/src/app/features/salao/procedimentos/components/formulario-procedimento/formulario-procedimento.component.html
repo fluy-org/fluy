@@ -145,7 +145,11 @@
       <section class="bloco-valor-sinal campo-inteiro" aria-labelledby="titulo-valor-sinal">
         <span id="titulo-valor-sinal" class="campo-grupo-rotulo">Valor e sinal</span>
 
-        <div class="campo-bloco" data-campo="preco">
+        <div
+          class="campo-bloco"
+          data-campo="preco"
+          [attr.data-invalido]="!!errosCampos()['preco']"
+        >
           <app-campo-moeda
             label="Preço"
             placeholder="0,00"
@@ -194,7 +198,11 @@
               </ion-segment-button>
             </ion-segment>
 
-            <div class="campo-bloco" data-campo="valor_sinal">
+            <div
+              class="campo-bloco"
+              data-campo="valor_sinal"
+              [attr.data-invalido]="!!errosCampos()['valor_sinal']"
+            >
               @if (tipoSinal() === 'fixo') {
                 <app-campo-moeda
                   label="Valor do sinal"
@@ -259,7 +267,7 @@
 <div class="formulario-actions">
   <ion-button
     type="button"
-    fill="outline"
+    fill="clear"
     color="medium"
     [disabled]="salvando()"
     (click)="cancelarFormulario()"

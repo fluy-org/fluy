@@ -70,6 +70,8 @@ import {
 } from '@app/features/salao/disponibilidade/utils/disponibilidade-utils';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { NavegacaoPainelComponent } from '@app/shared/components/navegacao-painel/navegacao-painel.component';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
+import { RetornoService } from '@app/shared/services/retorno.service';
 import { ToastService } from '@app/shared/services/toast.service';
 
 @Component({
@@ -113,6 +115,8 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
   private readonly disponibilidadeService = inject(DisponibilidadeService);
   private readonly alertController = inject(AlertController);
   private readonly toastService = inject(ToastService);
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly retornoService = inject(RetornoService);
   private readonly destroyRef = inject(DestroyRef);
 
   @ViewChild('selectProfissional') private selectProfissional?: IonSelect;
@@ -157,6 +161,7 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
         resumo: formatarResumoDiaEspecial(item),
       }));
   });
+  readonly voltarPara = signal('/painel/agenda');
   readonly profissionalSelecionadoId = signal<string | null>(null);
   readonly carregando = signal(true);
   readonly salvando = signal(false);
@@ -236,6 +241,12 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
         clearTimeout(this.timeoutDestaque);
       }
     });
+  }
+
+  ionViewWillEnter(): void {
+    this.voltarPara.set(
+      this.retornoService.obterDestino() ?? '/painel/agenda',
+    );
   }
 
   ngOnInit(): void {
@@ -495,14 +506,14 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
       this.diasComErro.set(dias);
       if (dias.length > 0) {
         this.diaEmEdicao.set(dias[0]);
-        const cardDia = this.elementRef.nativeElement.querySelector(
-          `[data-dia="${dias[0]}"]`,
-        );
-        cardDia?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      this.erroFormulario.set(
-        resultado.error.issues[0]?.message ?? 'Revise os horários informados.',
-      );
+      const mensagem =
+        resultado.error.issues[0]?.message ?? 'Revise os horários informados.';
+      this.erroFormulario.set(mensagem);
+      this.feedbackFormulario.avisarCamposInvalidos({
+        container: this.elementRef.nativeElement,
+        mensagem,
+      });
       return;
     }
 
@@ -520,6 +531,7 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
       void this.toastService
         .sucesso('Disponibilidade salva com sucesso.')
         .catch(() => {});
+      await this.retornoService.voltarParaOrigem();
     } catch (error) {
       if (!(error instanceof ApiError)) {
         throw error;

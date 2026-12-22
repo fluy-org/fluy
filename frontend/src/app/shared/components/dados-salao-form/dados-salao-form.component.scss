@@ -1,40 +1,69 @@
 .dados-salao-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--fluy-space-6);
 }
 
-.section-title {
+.dados-salao-form--onboarding {
+  gap: var(--fluy-space-4);
+}
+
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fluy-space-4);
+}
+
+.dados-salao-form--onboarding .secao {
+  padding: var(--fluy-space-5) var(--fluy-space-4);
+  border-radius: 20px;
+  background: var(--fluy-color-surface);
+  box-shadow: var(--fluy-shadow-md);
+}
+
+.secao__titulo {
+  margin: 0;
   font-size: 1rem;
-  font-weight: 600;
-  margin: 0 0 8px;
+  font-weight: var(--fluy-font-weight-semibold);
 }
 
-.section-description {
-  font-size: 0.875rem;
-  color: var(--ion-color-medium);
-  margin: 0 0 12px;
+.secao__descricao {
+  margin-top: calc(-1 * var(--fluy-space-2));
+  color: var(--fluy-color-muted);
+  font-size: var(--fluy-font-size-body);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fluy-space-1);
+  min-width: 0;
+}
+
+// Mantém o campo focado longe do cabeçalho e do teclado aberto.
+.campo ion-input,
+.campo ion-select,
+.campo app-campo-whatsapp {
+  scroll-margin-block: 96px;
 }
 
 .campo-duplo {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: var(--fluy-space-3);
+}
+
+.campo-duplo--numero {
+  grid-template-columns: 2fr 3fr;
 }
 
 .campo-duplo--cidade-uf {
   grid-template-columns: 2fr 1fr;
 }
 
-.campo-duplo__item {
-  min-width: 0;
-}
-
-.field-note {
-  display: block;
-  padding: 6px 16px 0;
-  font-size: 0.8rem;
-  color: var(--ion-color-medium);
+.campo__apoio {
+  padding-inline: 2px;
+  color: var(--fluy-color-muted);
+  font-size: var(--fluy-font-size-small);
 }
 
 .link-preview {
@@ -44,16 +73,9 @@
 .suggestions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--fluy-space-2);
 }
 
-@media (max-width: 480px) {
-  .campo-duplo {
-    grid-template-columns: 1fr;
-  }
-
-  .campo-duplo--cidade-uf {
-    grid-template-columns: 2fr 1fr;
-  }
+.campo app-field-error {
+  margin: 2px 2px 0;
 }

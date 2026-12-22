@@ -41,6 +41,7 @@ import {
 import { addIcons } from 'ionicons';
 import { imageOutline } from 'ionicons/icons';
 import { startWith } from 'rxjs';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 const TAMANHO_MAXIMO_IMAGEM_BYTES = 5 * 1024 * 1024;
 const TIPOS_IMAGEM_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
@@ -75,7 +76,8 @@ const MINUTOS_PADRAO = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
   ],
 })
 export class FormularioProcedimentoComponent implements OnDestroy {
-  private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
 
   // Quando recebe um procedimento, o mesmo formulario passa a operar em edicao.
   readonly procedimento = input<ProcedimentoResponseDto | null>(null);
@@ -327,12 +329,10 @@ export class FormularioProcedimentoComponent implements OnDestroy {
     const resultado = this.validarDadosFormulario();
 
     if (!resultado.success) {
-      const mapa = this.mapearErros(resultado.error.issues);
-      this.errosCampos.set(mapa);
-      const primeiroCampo = Object.keys(mapa)[0];
-      if (primeiroCampo) {
-        this.rolarParaCampo(primeiroCampo);
-      }
+      this.errosCampos.set(this.mapearErros(resultado.error.issues));
+      this.feedbackFormulario.avisarCamposInvalidos({
+        container: this.elementRef.nativeElement,
+      });
       return;
     }
 
@@ -392,13 +392,6 @@ export class FormularioProcedimentoComponent implements OnDestroy {
       }
     }
     return mapa;
-  }
-
-  private rolarParaCampo(campo: string): void {
-    const alvo = this.elementRef.nativeElement.querySelector(
-      `[data-campo="${campo}"]`,
-    );
-    alvo?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   private preencherFormulario(

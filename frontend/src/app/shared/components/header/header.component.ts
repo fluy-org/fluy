@@ -24,7 +24,7 @@ import {
 })
 export class HeaderComponent {
   readonly titulo = input.required<string>();
-  readonly voltarPara = input<string>();
+  readonly voltarPara = input<string | null>();
   readonly fechavel = input(false);
   readonly fechar = output<void>();
 }

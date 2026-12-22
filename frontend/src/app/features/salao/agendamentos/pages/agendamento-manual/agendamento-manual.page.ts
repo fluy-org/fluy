@@ -5,6 +5,7 @@ import {
   inject,
   OnInit,
   signal,
+  ElementRef,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -56,6 +57,7 @@ import { ProcedimentosService } from '@app/features/salao/procedimentos/services
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { formatarDuracao } from '@app/shared/utils/formatacao';
 import { zodValidator } from '@app/shared/utils/zod-validator';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 @Component({
   selector: 'app-agendamento-manual',
@@ -90,6 +92,8 @@ export class AgendamentoManualPage implements OnInit {
   private readonly procedimentosService = inject(ProcedimentosService);
   private readonly alertController = inject(AlertController);
   private readonly toastService = inject(ToastService);
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly rotuloAvaliacao = new RotuloAvaliacaoPipe();
@@ -123,6 +127,7 @@ export class AgendamentoManualPage implements OnInit {
   readonly salvandoCliente = signal(false);
   readonly erroFormularioCliente = signal<string | null>(null);
   readonly etapaAberta = signal<1 | 2 | 3>(1);
+  readonly etapaComErro = signal<1 | 2 | 3 | null>(null);
   readonly formatarDuracao = formatarDuracao;
   readonly formatarWhatsapp = formatarWhatsappInternacional;
   private requisicaoDiasId = 0;
@@ -191,6 +196,7 @@ export class AgendamentoManualPage implements OnInit {
     this.formulario.controls.cliente_id.setValue(cliente.id);
     this.clienteSelecionada.set(cliente);
     this.etapaAberta.set(2);
+    this.limparErroDaEtapa();
 
     if (this.termoPesquisaCliente()) {
       this.termoPesquisaCliente.set('');
@@ -210,6 +216,7 @@ export class AgendamentoManualPage implements OnInit {
   async selecionarProcedimento(): Promise<void> {
     if (this.formulario.controls.procedimento_id.value) {
       this.etapaAberta.set(3);
+      this.limparErroDaEtapa();
     }
 
     await Promise.all([
@@ -371,6 +378,7 @@ export class AgendamentoManualPage implements OnInit {
     this.formulario.controls.hora_inicio.setValue(horaInicio);
     this.formulario.controls.confirmar_excecoes.setValue(false);
     this.avaliacao.set(null);
+    this.limparErroDaEtapa();
 
     if (!horaInicio) {
       ++this.requisicaoAvaliacaoId;
@@ -387,22 +395,24 @@ export class AgendamentoManualPage implements OnInit {
     }
 
     this.formulario.markAllAsTouched();
+    this.etapaComErro.set(null);
 
     const resultado = criarAgendamentoSchema.safeParse(
       this.formulario.getRawValue(),
     );
 
     if (!resultado.success) {
-      this.erro.set(
-        resultado.error.issues[0]?.message ?? 'Revise os dados informados.',
-      );
+      this.avisarEtapaIncompleta();
       return;
     }
 
     const avaliacao = this.avaliacao();
 
     if (!avaliacao || avaliacao.status === 'indisponivel') {
-      this.erro.set('Escolha um horário disponível.');
+      this.avisarErroNaEtapa({
+        etapa: 3,
+        mensagem: 'Escolha um horário disponível.',
+      });
       return;
     }
 
@@ -415,6 +425,49 @@ export class AgendamentoManualPage implements OnInit {
     }
 
     await this.criarAgendamento(resultado.data);
+  }
+
+  private avisarEtapaIncompleta(): void {
+    const { cliente_id, procedimento_id } = this.formulario.getRawValue();
+
+    if (!cliente_id) {
+      this.avisarErroNaEtapa({ etapa: 1, mensagem: 'Selecione a cliente.' });
+      return;
+    }
+
+    if (!procedimento_id) {
+      this.avisarErroNaEtapa({
+        etapa: 2,
+        mensagem: 'Selecione o procedimento.',
+      });
+      return;
+    }
+
+    this.avisarErroNaEtapa({
+      etapa: 3,
+      mensagem: 'Escolha a data e o horário.',
+    });
+  }
+
+  private avisarErroNaEtapa({
+    etapa,
+    mensagem,
+  }: {
+    etapa: 1 | 2 | 3;
+    mensagem: string;
+  }): void {
+    this.erro.set(mensagem);
+    this.etapaAberta.set(etapa);
+    this.etapaComErro.set(etapa);
+    this.feedbackFormulario.avisarCamposInvalidos({
+      container: this.elementRef.nativeElement,
+      mensagem,
+    });
+  }
+
+  private limparErroDaEtapa(): void {
+    this.etapaComErro.set(null);
+    this.erro.set(null);
   }
 
   private async confirmarEncaixeNoAlerta(
