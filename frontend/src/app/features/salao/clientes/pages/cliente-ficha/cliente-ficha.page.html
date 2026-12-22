@@ -1,6 +1,6 @@
 <ion-header>
   <app-header
-    [titulo]="ficha()?.nome ?? 'Cliente'"
+    titulo="Cliente"
     voltarPara="/painel/clientes"
   ></app-header>
 </ion-header>
@@ -30,7 +30,7 @@
           <!-- Dados básicos -->
           <section class="bloco">
             <div class="cabecalho">
-              <h1>{{ dados.nome }}</h1>
+              <h2>{{ dados.nome }}</h2>
               @if (!dados.ativo) {
                 <ion-badge color="medium">Inativa</ion-badge>
               }
@@ -69,7 +69,7 @@
                 Agendar
               </ion-button>
               <ion-button
-                fill="outline"
+                class="fluy-botao-suave"
                 [disabled]="!dados.ativo"
                 (click)="abrirFormulario()"
               >
@@ -98,7 +98,7 @@
 
           <!-- Métricas -->
           <section class="bloco">
-            <h2 class="bloco__titulo">Métricas</h2>
+            <h2 class="bloco__titulo">Resumo</h2>
             <app-metricas-cliente
               [metricas]="dados.metricas"
               [fusoHorario]="dados.fuso_horario"
@@ -137,9 +137,8 @@
               ></app-estado-vazio>
               @if (dados.ativo) {
                 <ion-button
-                  class="fluy-acao-secao criar-agendamento"
+                  class="fluy-acao-secao fluy-botao-suave criar-agendamento"
                   expand="block"
-                  fill="outline"
                   (click)="criarAgendamento()"
                 >
                   Criar agendamento

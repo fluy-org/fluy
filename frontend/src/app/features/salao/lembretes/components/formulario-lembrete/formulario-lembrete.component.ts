@@ -9,6 +9,7 @@ import {
   ElementRef,
   inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type { LembreteResponseDto } from '@fluy/schema';
 import { criarLembreteSchema } from '@fluy/schema';
@@ -86,6 +87,9 @@ export class FormularioLembreteComponent {
 
   constructor() {
     effect(() => this.preencherFormulario(this.lembrete()));
+    this.formulario.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.erroValidacao.set(null));
   }
 
   mudarData(valor: string | number | null | undefined): void {
@@ -120,8 +124,9 @@ export class FormularioLembreteComponent {
     );
 
     if (!resultado.success) {
-      const mensagem =
-        resultado.error.issues[0]?.message ?? 'Revise os dados informados.';
+      const mensagem = this.formulario.controls.texto.invalid
+        ? 'Escreva o que você quer lembrar.'
+        : 'Escolha a data do lembrete.';
       this.erroValidacao.set(mensagem);
       this.feedbackFormulario.avisarCamposInvalidos({
         container: this.elementRef.nativeElement,

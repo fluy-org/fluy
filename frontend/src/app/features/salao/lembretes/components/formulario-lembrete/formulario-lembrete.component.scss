@@ -1,5 +1,7 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   height: 100%;
 }
 
@@ -37,11 +39,4 @@ form {
 
 .atalhos-data ion-chip {
   margin: 0;
-}
-
-.acoes-formulario {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--fluy-space-3);
-  margin-top: var(--fluy-space-2);
 }
