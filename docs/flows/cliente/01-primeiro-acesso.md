@@ -8,7 +8,7 @@ Identificar a cliente em seu primeiro contato com o link de agendamento do salã
 
 1. Cliente abre o link do salão (`nome-do-salao.fluy.app`) pelo navegador do celular.
 2. Sistema detecta que não há UUID armazenado (cookie/localStorage).
-3. Sistema pede: **Nome** e **WhatsApp**.
+3. Sistema pede: **Nome** e **WhatsApp**, explicando junto do campo que o salão pode usar o número para falar sobre os agendamentos. O aviso de privacidade repete essa finalidade.
 4. Cliente preenche e envia.
 5. Sistema busca no cadastro do salão se já existe cliente com aquele WhatsApp:
    - Se **existe** — associa o UUID novo ao cadastro existente com status **não-verificado** (`verificada_em = null`) e armazena o `nome_informado` fornecido neste dispositivo. O histórico passado, dados cadastrados e avisos permanecem protegidos e ocultos deste dispositivo.

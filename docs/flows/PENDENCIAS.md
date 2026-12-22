@@ -68,7 +68,7 @@ Este documento consolida as decisões que foram **explicitamente adiadas** duran
 
 **Status:** não coberto no MVP; precisa entrar cedo.
 
-- **Consentimento** no primeiro acesso da cliente (aviso de política de privacidade).
+- **Consentimento** no primeiro acesso da cliente (aviso de política de privacidade). O cadastro já tem aceite e aviso curto, que inclui mensagens do salão sobre agendamentos. Divulgação e promoções não estão cobertas. Falta uma política completa, revisada por advogado, e um aviso para a cliente cadastrada pelo próprio salão.
 - **Direito à exclusão** da cliente (LGPD art. 18): fluxo para cliente/salão apagar cadastro.
 - **Retenção de dados** de agendamentos após exclusão (necessidade legal x direito da cliente).
 - **Exportação (portabilidade)** dos dados da cliente.

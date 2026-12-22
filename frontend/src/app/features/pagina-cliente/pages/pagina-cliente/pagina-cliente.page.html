@@ -328,7 +328,10 @@
           ></ion-input>
           <app-field-error [control]="formulario.controls.nome"></app-field-error>
 
-          <app-campo-whatsapp formControlName="whatsapp"></app-campo-whatsapp>
+          <app-campo-whatsapp
+            formControlName="whatsapp"
+            textoApoio="O salão pode usar este número para falar com você sobre seus agendamentos."
+          ></app-campo-whatsapp>
           <app-field-error
             [control]="formulario.controls.whatsapp"
           ></app-field-error>
@@ -358,6 +361,8 @@
           <ion-text class="aviso-privacidade">
             Seu nome, WhatsApp e identificador deste dispositivo serão usados
             para reconhecer você e administrar seus agendamentos neste salão.
+            O salão pode enviar mensagens para o seu WhatsApp sobre eles, como
+            avisos de remarcação ou cancelamento.
             Para exercer seus direitos sobre esses dados, entre em contato
             diretamente com o salão.
           </ion-text>
