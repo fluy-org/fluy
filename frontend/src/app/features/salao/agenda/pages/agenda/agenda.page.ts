@@ -14,16 +14,8 @@ import {
   addOutline,
   alertCircleOutline,
   closeOutline,
-  arrowForwardOutline,
-  warningOutline,
-  shareSocialOutline,
-  checkmarkOutline,
 } from 'ionicons/icons';
 import {
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
   IonContent,
   IonFab,
   IonFabButton,
@@ -36,7 +28,6 @@ import {
 } from '@ionic/angular/standalone';
 import { ApiError } from '@app/core/errors/api-error';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
-import { LinkPublicoComponent } from '@app/shared/components/link-publico/link-publico.component';
 import { AgendamentoCardComponent } from '@app/features/salao/agenda/components/agendamento-card/agendamento-card.component';
 import { CalendarioMesComponent } from '@app/shared/components/calendario-mes/calendario-mes.component';
 import { NavegacaoDiaComponent } from '@app/features/salao/agenda/components/navegacao-dia/navegacao-dia.component';
@@ -51,6 +42,8 @@ import {
   gerarGradeDoMes,
 } from '@app/features/salao/agenda/agenda-utils';
 import type { EstadoPaginaAgenda } from '@app/features/salao/agenda/contracts';
+import { CompartilhamentoService } from '@app/shared/services/compartilhamento.service';
+import { StatusOperacaoComponent } from '@app/features/salao/primeiros-passos/components/status-operacao/status-operacao.component';
 
 @Component({
   selector: 'app-agenda',
@@ -59,18 +52,14 @@ import type { EstadoPaginaAgenda } from '@app/features/salao/agenda/contracts';
   standalone: true,
   imports: [
     NavegacaoPainelComponent,
+    StatusOperacaoComponent,
     RouterLink,
     IonIcon,
     AgendamentoCardComponent,
     CalendarioMesComponent,
     HeaderComponent,
-    LinkPublicoComponent,
     NavegacaoDiaComponent,
     IonButton,
-    IonCard,
-    IonCardContent,
-    IonCardHeader,
-    IonCardTitle,
     IonContent,
     IonFab,
     IonFabButton,
@@ -87,14 +76,11 @@ export class AgendaPage implements OnInit, OnDestroy {
       addOutline,
       alertCircleOutline,
       closeOutline,
-      arrowForwardOutline,
-      warningOutline,
-      shareSocialOutline,
-      checkmarkOutline,
     });
   }
   private readonly agendaService = inject(AgendaService);
   private readonly primeirosPassosService = inject(PrimeirosPassosService);
+  private readonly compartilhamentoService = inject(CompartilhamentoService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -103,7 +89,6 @@ export class AgendaPage implements OnInit, OnDestroy {
   readonly resumoDaFaixa = this.agendaService.resumoDaFaixa;
   readonly setup = this.primeirosPassosService.setup;
   readonly bannerPixDispensado = signal(false);
-  readonly linkCopiado = signal(false);
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly offline = signal(false);
@@ -300,42 +285,7 @@ export class AgendaPage implements OnInit, OnDestroy {
       return;
     }
 
-    const url = new URL(
-      `/s/${encodeURIComponent(subdominio)}`,
-      window.location.origin,
-    ).toString();
-
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Agendamento online',
-          text: 'Agende seu horário comigo no salão:',
-          url,
-        });
-        return;
-      } catch (error: unknown) {
-        if ((error as Error)?.name === 'AbortError') {
-          return;
-        }
-      }
-    }
-
-    try {
-      await navigator.clipboard.writeText(url);
-      this.linkCopiado.set(true);
-      setTimeout(() => {
-        this.linkCopiado.set(false);
-      }, 3000);
-    } catch {
-      const texto = encodeURIComponent(
-        `Agende seu horário comigo no salão: ${url}`,
-      );
-      window.open(
-        `https://wa.me/?text=${texto}`,
-        '_blank',
-        'noopener,noreferrer',
-      );
-    }
+    await this.compartilhamentoService.compartilharSalao(subdominio);
   }
 
   async carregarResumo(): Promise<void> {

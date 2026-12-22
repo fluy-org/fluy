@@ -1,5 +1,5 @@
 <ion-header>
-  <app-header titulo="Procedimentos"></app-header>
+  <app-header titulo="Procedimentos" [voltarPara]="voltarPara()"></app-header>
 </ion-header>
 
 <ion-content class="procedures-page fluy-page-safe">
@@ -7,16 +7,17 @@
     <div class="procedures-toolbar">
       <ion-searchbar
         aria-label="Buscar procedimentos"
-        placeholder="Buscar procedimento"
+        placeholder="Buscar"
         [value]="termoPesquisa()"
         [debounce]="250"
         (ionInput)="atualizarPesquisa($event.detail.value)"
       ></ion-searchbar>
       <ion-select
         aria-label="Filtrar por status"
+        interface="popover"
         [value]="filtroStatus()"
         (ionChange)="atualizarFiltroStatus($event.detail.value)"
-        ><ion-select-option value="todos">Todos os status</ion-select-option
+        ><ion-select-option value="todos">Todos</ion-select-option
         ><ion-select-option value="ativos">Ativos</ion-select-option
         ><ion-select-option value="inativos"
           >Inativos</ion-select-option
@@ -38,29 +39,22 @@
     } @case ('erro') {
     <div class="feedback">
       <ion-text color="danger"><p>{{ erro() }}</p></ion-text>
+      <ion-button fill="outline" (click)="carregar()">
+        Tentar novamente
+      </ion-button>
     </div>
     } @case ('vazio') {
-    <ion-card class="empty-card"
-      ><ion-card-header
-        ><ion-card-title
-          >Nenhum procedimento cadastrado</ion-card-title
-        ></ion-card-header
-      ><ion-card-content
-        >Seu catálogo aparecerá aqui quando você cadastrar o primeiro
-        serviço.</ion-card-content
-      ></ion-card
-    >
+    <app-estado-vazio
+      icone="cut-outline"
+      titulo="Nenhum procedimento ainda"
+      descricao="Cadastre o primeiro serviço para suas clientes poderem agendar."
+    ></app-estado-vazio>
     } @case ('sem-resultados') {
-    <ion-card class="empty-card"
-      ><ion-card-header
-        ><ion-card-title
-          >Nenhum resultado encontrado</ion-card-title
-        ></ion-card-header
-      ><ion-card-content
-        >Tente alterar o texto pesquisado ou o filtro de
-        status.</ion-card-content
-      ></ion-card
-    >
+    <app-estado-vazio
+      icone="cut-outline"
+      titulo="Nenhum procedimento encontrado"
+      descricao="Mude a busca ou o filtro para ver outros procedimentos."
+    ></app-estado-vazio>
     } @case ('lista') {
     <section
       class="procedure-table-card desktop-table"
@@ -80,12 +74,14 @@
             [alt]="'Imagem de ' + procedimento.nome"
           />
           } @else {
-          <span class="procedure-icon" aria-hidden="true"></span>
+          <span class="procedure-icon" aria-hidden="true">
+            <ion-icon name="cut-outline"></ion-icon>
+          </span>
           }
           <strong>{{ procedimento.nome }}</strong>
         </div>
         <span class="description"
-          >{{ procedimento.descricao || 'Sem descrição' }}</span
+          >{{ procedimento.descricao }}</span
         ><span>{{ formatarDuracao(procedimento.duracao_min) }}</span
         ><span>{{ formatarValor(procedimento.preco) }}</span>
         <ion-badge
@@ -96,7 +92,7 @@
         >
         <div class="row-actions">
           <ion-button
-            fill="outline"
+            class="fluy-botao-suave"
             size="small"
             (click)="abrirFormulario(procedimento)"
             >Editar</ion-button
@@ -112,13 +108,19 @@
       </div>
       }
       <footer class="table-footer">
-        <span>{{ procedimentosFiltrados().length }} procedimento(s)</span>
+        <span>{{ totalProcedimentos() }}</span>
       </footer>
     </section>
     <section class="mobile-procedure-list" aria-label="Lista de procedimentos">
       @for (procedimento of procedimentosFiltrados(); track procedimento.id) {
       <ion-card class="mobile-procedure-card"
         ><ion-card-content>
+          <button
+            type="button"
+            class="mobile-card-abrir"
+            [attr.aria-label]="'Editar ' + procedimento.nome"
+            (click)="abrirFormulario(procedimento)"
+          ></button>
           <div class="mobile-card-top">
             @if (procedimento.imagem_url) {
             <img
@@ -133,7 +135,16 @@
             }
             <div class="mobile-card-info">
               <h2>{{ procedimento.nome }}</h2>
-              <p>{{ procedimento.descricao || 'Sem descrição' }}</p>
+              @if (procedimento.descricao) {
+              <p>{{ procedimento.descricao }}</p>
+              }
+              <div class="mobile-meta">
+                <span>{{ formatarDuracao(procedimento.duracao_min) }}</span>
+                <strong>{{ formatarValor(procedimento.preco) }}</strong>
+                @if (procedimento.valor_sinal > 0) {
+                <span>{{ textoSinal(procedimento) }}</span>
+                }
+              </div>
             </div>
             <ion-badge
               class="status-badge"
@@ -151,10 +162,6 @@
           >
             <ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
           </ion-button>
-          <div class="mobile-meta">
-            <span>{{ formatarDuracao(procedimento.duracao_min) }}</span
-            ><span>{{ formatarValor(procedimento.preco) }}</span>
-          </div>
           <ion-popover
             [trigger]="'acoes-procedimento-' + procedimento.id"
             [dismissOnSelect]="true"
@@ -182,7 +189,7 @@
       >
       }
       <footer class="mobile-list-footer">
-        <span>{{ procedimentosFiltrados().length }} procedimento(s)</span>
+        <span>{{ totalProcedimentos() }}</span>
       </footer>
     </section>
     } }
@@ -195,6 +202,8 @@
         [salvando]="salvandoFormulario()"
         [erroExterno]="erroFormulario()"
         [salaoCobraValorTotalOnline]="salaoCobraValorTotalOnline()"
+        [sinalSemCobranca]="sinalSemCobranca()"
+        [sinalSugerido]="ultimoSinal()"
         (cancelar)="fecharFormulario()"
         (alterarImagem)="definirImagem($event)"
         (solicitarRemocaoImagem)="marcarRemocaoImagem()"

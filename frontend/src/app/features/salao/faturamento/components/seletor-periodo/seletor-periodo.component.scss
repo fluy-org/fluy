@@ -105,11 +105,11 @@ ion-button {
 @media (max-width: 767px) {
   .filtros-periodo ion-card-content {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-    align-items: center;
+    align-items: stretch;
     gap: 12px;
   }
   .seletor ion-select {
-    min-height: 44px;
+    min-height: 58px;
   }
   .datas-periodo {
     display: none;
@@ -117,11 +117,14 @@ ion-button {
   .periodo-curto {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
     gap: 4px;
-    padding: 10px 8px;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 0 8px;
     border: 1px solid var(--fluy-color-border-soft);
-    border-radius: 10px;
+    border-radius: var(--fluy-radius-lg);
     background: var(--fluy-color-input);
     color: var(--fluy-color-title);
     font-size: 11px;

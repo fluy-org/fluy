@@ -4,10 +4,9 @@ import { Router } from '@angular/router';
 import {
   InfiniteScrollCustomEvent,
   IonButton,
-  IonCard,
-  IonCardContent,
   IonContent,
   IonHeader,
+  IonIcon,
   IonInfiniteScroll,
   IonInfiniteScrollContent,
   IonModal,
@@ -18,6 +17,8 @@ import {
   IonSpinner,
   IonText,
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { addOutline, peopleOutline } from 'ionicons/icons';
 import {
   ORDENACAO_CLIENTE,
   SEGMENTO_CLIENTE,
@@ -40,6 +41,7 @@ import type {
   FiltrosListaClientes,
 } from '@app/features/salao/clientes/contracts';
 import { ClientesService } from '@app/features/salao/clientes/services/clientes.service';
+import { EstadoVazioComponent } from '@app/shared/components/estado-vazio/estado-vazio.component';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { ToastService } from '@app/shared/services/toast.service';
 
@@ -50,13 +52,13 @@ import { ToastService } from '@app/shared/services/toast.service';
   standalone: true,
   imports: [
     NavegacaoPainelComponent,
+    EstadoVazioComponent,
     FormularioClienteComponent,
     HeaderComponent,
     IonButton,
-    IonCard,
-    IonCardContent,
     IonContent,
     IonHeader,
+    IonIcon,
     IonInfiniteScroll,
     IonInfiniteScrollContent,
     IonModal,
@@ -70,6 +72,10 @@ import { ToastService } from '@app/shared/services/toast.service';
   ],
 })
 export class ClientesPage implements OnInit {
+  constructor() {
+    addIcons({ addOutline, peopleOutline });
+  }
+
   private readonly clientesService = inject(ClientesService);
   private readonly router = inject(Router);
   private readonly toastService = inject(ToastService);
@@ -223,7 +229,7 @@ export class ClientesPage implements OnInit {
     }
   }
 
-  private async carregar(): Promise<void> {
+  async carregar(): Promise<void> {
     const requisicao = ++this.requisicaoAtual;
     const inicial = !this.carregouUmaVez;
 

@@ -23,13 +23,74 @@
   padding: var(--fluy-space-8);
 }
 
-.page-introduction {
-  margin-block: 20px 14px;
+.abas-configuracao {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--fluy-space-1);
+  width: min(680px, 100% - 2 * var(--fluy-space-3));
+  margin: 0 auto var(--fluy-space-3);
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--fluy-color-surface);
 }
 
-.public-link-card,
-.section-card {
-  margin-bottom: var(--fluy-space-6);
+.aba {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 54px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--fluy-color-muted);
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--fluy-color-focus);
+  }
+
+  &--ativa {
+    background: var(--fluy-color-decorative-light);
+    color: var(--fluy-color-primary);
+  }
+}
+
+.aba__icone {
+  position: relative;
+  display: grid;
+  font-size: 20px;
+}
+
+.aba__pendente {
+  position: absolute;
+  top: -2px;
+  right: -6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fluy-color-accent);
+}
+
+.aba__rotulo {
+  font-size: 12px;
+  font-weight: var(--fluy-font-weight-medium);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.aba--ativa .aba__rotulo {
+  font-weight: var(--fluy-font-weight-bold);
+}
+
+.page-introduction {
+  margin-bottom: var(--fluy-space-4);
+}
+
+.editar-endereco {
+  margin-top: var(--fluy-space-2);
 }
 
 .section-description {
@@ -43,7 +104,7 @@
 .pix-status {
   margin-bottom: var(--fluy-space-4);
   padding: var(--fluy-space-3) var(--fluy-space-4);
-  border: 1px solid var(--fluy-color-border);
+  border: 1px solid var(--fluy-color-border-soft);
   border-radius: var(--fluy-radius-md);
   background: var(--fluy-color-input);
   font-size: var(--fluy-font-size-body);
@@ -62,15 +123,14 @@
   align-items: flex-start;
   gap: var(--fluy-space-2);
   padding: var(--fluy-space-3) var(--fluy-space-4);
-  border: 1px solid var(--ion-color-warning, #ffc409);
-  border-radius: var(--fluy-radius-md);
-  background: rgba(255, 196, 9, 0.12);
+  border-radius: var(--fluy-radius-lg);
+  background: var(--fluy-color-warning-bg);
   color: var(--fluy-color-body);
   font-size: var(--fluy-font-size-body);
 
   ion-icon {
     font-size: 20px;
-    color: var(--ion-color-warning-shade, #946200);
+    color: var(--fluy-color-warning);
     flex-shrink: 0;
     margin-top: 2px;
   }
@@ -94,7 +154,7 @@
   align-items: flex-start;
   gap: 6px;
   padding: 14px;
-  border: 1px solid var(--fluy-color-border);
+  border: 1px solid var(--fluy-color-border-soft);
   border-radius: 12px;
   background: var(--fluy-color-surface);
   text-align: left;
@@ -149,7 +209,7 @@
 
 .pill-opcao {
   padding: 10px 14px;
-  border: 1px solid var(--fluy-color-border);
+  border: 1px solid var(--fluy-color-border-soft);
   border-radius: 999px;
   background: var(--fluy-color-surface);
   color: var(--fluy-color-body);
@@ -215,24 +275,24 @@
 
 .configuration-card {
   margin: 0;
-  border: 1px solid var(--fluy-color-booking-border);
-  border-radius: 16px;
+  border: 0;
+  border-radius: 18px;
   background: var(--fluy-color-surface);
   box-shadow: none;
 }
 
 .configuration-card ion-card-header {
-  padding: 16px 16px 10px;
+  padding: 20px 18px 12px;
 }
 
 .configuration-card ion-card-title {
   color: var(--fluy-color-title);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: var(--fluy-font-weight-semibold);
 }
 
 .configuration-card ion-card-content {
-  padding: 0 16px 16px;
+  padding: 0 18px 20px;
 }
 
 .communication-card {
@@ -278,45 +338,20 @@
   margin: 0;
 }
 
+.form-feedback:empty {
+  display: none;
+}
+
 .form-feedback {
-  min-height: 24px;
-  margin-top: var(--fluy-space-5);
   font-size: var(--fluy-font-size-body);
 }
 
-.success-message {
-  color: var(--fluy-color-success);
+.rodape-unico {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.pix-actions {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: var(--fluy-space-4);
-  // Garante que o botao ultrapasse barras inferiores e seja alcancado pelo scroll.
-  padding-bottom: calc(var(--fluy-space-8) + env(safe-area-inset-bottom));
-}
-
-.save-button {
-  --background: var(--fluy-gradient-brand);
-  --background-hover: var(--fluy-color-primary-hover);
-  --color: var(--fluy-color-on-primary);
-  min-width: 210px;
-  min-height: 48px;
-  font-weight: var(--fluy-font-weight-semibold);
-}
-
-.pix-save-button {
-  min-width: 180px;
-}
-
-.save-button ion-spinner {
-  width: 20px;
-  height: 20px;
+.card-sem-titulo {
+  padding-top: 20px !important;
 }
 
 @media (max-width: 860px) {
@@ -343,11 +378,5 @@
   .pix-status--colapsado {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .pix-actions,
-  .form-actions,
-  .save-button {
-    width: 100%;
   }
 }

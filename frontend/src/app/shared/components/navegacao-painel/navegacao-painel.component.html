@@ -1,3 +1,9 @@
+<button
+  type="button"
+  class="alca"
+  aria-label="Abrir mais opções"
+  (click)="menuPainel.abrir()"
+></button>
 <nav aria-label="Navegação principal">
   @for (destino of destinos; track destino.rota) {
     <ion-button
@@ -15,4 +21,17 @@
       </div>
     </ion-button>
   }
+  <ion-button
+    fill="clear"
+    aria-label="Mais opções"
+    [attr.aria-expanded]="menuPainel.aberto()"
+    (click)="menuPainel.abrir()"
+  >
+    <div class="destino">
+      <div class="icone">
+        <ion-icon name="grid-outline" aria-hidden="true"></ion-icon>
+      </div>
+      <ion-text>Mais</ion-text>
+    </div>
+  </ion-button>
 </nav>

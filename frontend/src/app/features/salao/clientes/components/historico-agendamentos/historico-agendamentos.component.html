@@ -5,8 +5,8 @@
         <h3>{{ agendamento.procedimento.nome }}</h3>
         <p>
           {{ agendamento.inicio_em | horaSalao: fusoHorario() : 'data-hora' }}
-          · {{ formatarValor(agendamento.preco_total) }}
         </p>
+        <p>{{ formatarValor(agendamento.preco_total) }}</p>
       </ion-label>
       <ion-badge slot="end" [color]="estiloEstado[agendamento.estado].cor">
         {{ estiloEstado[agendamento.estado].rotulo }}

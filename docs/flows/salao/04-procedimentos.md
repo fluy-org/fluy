@@ -14,7 +14,7 @@ Permitir que o salão mantenha seu catálogo de procedimentos (serviços ofereci
    - **Nome** (obrigatório)
    - **Duração estimada** em minutos (obrigatório; inclui buffer de preparação/limpeza)
    - **Preço** (obrigatório)
-   - **Sinal** (obrigatório): percentual OU valor fixo
+   - **Sinal** (obrigatório): percentual OU valor fixo. O formulário novo já vem com a escolha do último procedimento pago cadastrado (cobrar ou não, tipo e valor).
    - **Descrição** (opcional; visível para a cliente)
    - **Informações pré-procedimento** (opcional; exibidas à cliente na confirmação, não no catálogo)
    - **Imagem** (opcional; visível para a cliente; entra na fatia 1.6-BE)

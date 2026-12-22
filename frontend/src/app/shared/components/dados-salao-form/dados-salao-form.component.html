@@ -1,188 +1,187 @@
-<div [formGroup]="formulario()" class="dados-salao-form">
-  <section aria-labelledby="sobre-salao-titulo">
-    @if (modo() === 'onboarding') {
-      <h2 id="sobre-salao-titulo" class="section-title">Sobre o salão</h2>
-    }
+<div
+  [formGroup]="formulario()"
+  class="dados-salao-form"
+  [class.dados-salao-form--onboarding]="modo() === 'onboarding'"
+>
+  <section class="secao" aria-labelledby="sobre-salao-titulo">
+    <h2 id="sobre-salao-titulo" class="secao__titulo">Sobre o salão</h2>
 
-    <ion-list lines="full">
-      <ion-item>
-        <ion-label position="stacked">Nome do salão</ion-label>
-        <ion-input
-          formControlName="nome"
-          autocomplete="organization"
-          inputmode="text"
-          placeholder="Ex: Salão da Maria"
-        ></ion-input>
-      </ion-item>
+    <div class="campo">
+      <ion-input
+        formControlName="nome"
+        label="Nome do salão"
+        labelPlacement="stacked"
+        autocomplete="organization"
+        inputmode="text"
+        placeholder="Ex: Salão da Maria"
+      ></ion-input>
       <app-field-error [control]="control('nome')" />
+    </div>
 
-      <ion-item>
-        <ion-label position="stacked">WhatsApp</ion-label>
-        <app-campo-whatsapp
-          formControlName="contato_whatsapp"
-          [exibirLabel]="false"
-          textoApoio=""
-        ></app-campo-whatsapp>
-      </ion-item>
-      <ion-note class="field-note">Com DDD. Ex.: (11) 98765-4321</ion-note>
+    <div class="campo">
+      <app-campo-whatsapp
+        formControlName="contato_whatsapp"
+        label="WhatsApp"
+        textoApoio="Com DDD. Ex.: (11) 98765-4321"
+      ></app-campo-whatsapp>
       <app-field-error [control]="control('contato_whatsapp')" />
-    </ion-list>
+    </div>
   </section>
 
-  <section aria-labelledby="localizacao-salao-titulo">
-    @if (modo() === 'onboarding') {
-      <h2 id="localizacao-salao-titulo" class="section-title">Localização</h2>
-    }
+  <section class="secao" aria-labelledby="localizacao-salao-titulo">
+    <h2 id="localizacao-salao-titulo" class="secao__titulo">Localização</h2>
 
-    <ion-list lines="full">
-      <ion-item>
-        <ion-label position="stacked">CEP</ion-label>
-        <ion-input
-          [value]="formatarCep(control('cep').value)"
-          autocomplete="postal-code"
-          inputmode="numeric"
-          maxlength="9"
-          placeholder="00000-000"
-          (ionBlur)="marcarTocado('cep')"
-          (ionInput)="atualizarCep($event)"
-        ></ion-input>
+    <div class="campo">
+      <ion-input
+        [value]="formatarCep(control('cep').value)"
+        [attr.data-invalido]="control('cep').touched && control('cep').invalid"
+        label="CEP"
+        labelPlacement="stacked"
+        autocomplete="postal-code"
+        inputmode="numeric"
+        maxlength="9"
+        placeholder="00000-000"
+        (ionBlur)="marcarTocado('cep')"
+        (ionInput)="atualizarCep($event)"
+      >
         @if (buscandoCep()) {
           <ion-spinner slot="end" name="crescent" aria-label="Buscando CEP"></ion-spinner>
         }
-      </ion-item>
+      </ion-input>
       @if (erroCep(); as mensagemCep) {
-        <ion-note class="field-note cep-note">{{ mensagemCep }}</ion-note>
+        <ion-note class="campo__apoio">{{ mensagemCep }}</ion-note>
       }
       <app-field-error [control]="control('cep')" />
+    </div>
 
-      <ion-item>
-        <ion-label position="stacked">Rua / Avenida</ion-label>
-        <ion-input
-          formControlName="logradouro"
-          autocomplete="address-line1"
-          inputmode="text"
-          placeholder="Ex: Rua das Flores"
-        ></ion-input>
-      </ion-item>
+    <div class="campo">
+      <ion-input
+        formControlName="logradouro"
+        label="Rua / Avenida"
+        labelPlacement="stacked"
+        autocomplete="address-line1"
+        inputmode="text"
+        placeholder="Ex: Rua das Flores"
+      ></ion-input>
       <app-field-error [control]="control('logradouro')" />
+    </div>
 
-      <div class="campo-duplo">
-        <div class="campo-duplo__item">
-          <ion-item>
-            <ion-label position="stacked">Número</ion-label>
-            <ion-input
-              formControlName="numero"
-              inputmode="text"
-              placeholder="Ex: 123"
-            ></ion-input>
-          </ion-item>
-          <app-field-error [control]="control('numero')" />
-        </div>
-
-        <div class="campo-duplo__item">
-          <ion-item>
-            <ion-label position="stacked">Complemento (opcional)</ion-label>
-            <ion-input
-              formControlName="complemento"
-              autocomplete="address-line2"
-              inputmode="text"
-              placeholder="Ex: Sala 2"
-            ></ion-input>
-          </ion-item>
-          <app-field-error [control]="control('complemento')" />
-        </div>
-      </div>
-
-      <ion-item>
-        <ion-label position="stacked">Bairro</ion-label>
+    <div class="campo-duplo campo-duplo--numero">
+      <div class="campo">
         <ion-input
-          formControlName="bairro"
+          formControlName="numero"
+          label="Número"
+          labelPlacement="stacked"
           inputmode="text"
-          placeholder="Ex: Centro"
+          placeholder="Ex: 123"
         ></ion-input>
-      </ion-item>
-      <app-field-error [control]="control('bairro')" />
-
-      <div class="campo-duplo campo-duplo--cidade-uf">
-        <div class="campo-duplo__item">
-          <ion-item>
-            <ion-label position="stacked">Cidade</ion-label>
-            <ion-input
-              formControlName="cidade"
-              autocomplete="address-level2"
-              inputmode="text"
-              placeholder="Ex: São Paulo"
-            ></ion-input>
-          </ion-item>
-          <app-field-error [control]="control('cidade')" />
-        </div>
-
-        <div class="campo-duplo__item">
-          <ion-item>
-            <ion-label position="stacked">UF</ion-label>
-            <ion-select
-              formControlName="uf"
-              interface="popover"
-              placeholder="UF"
-            >
-              @for (uf of ufsBrasil; track uf) {
-                <ion-select-option [value]="uf">{{ uf }}</ion-select-option>
-              }
-            </ion-select>
-          </ion-item>
-          <app-field-error [control]="control('uf')" />
-        </div>
+        <app-field-error [control]="control('numero')" />
       </div>
 
-      <ion-item>
-        <ion-label position="stacked">Horário da sua cidade</ion-label>
-        <ion-select formControlName="fuso_horario" interface="popover">
-          @for (fusoHorario of fusosHorarios; track fusoHorario) {
-            <ion-select-option [value]="fusoHorario">
-              {{ rotulosFusoHorario[fusoHorario] }}
-            </ion-select-option>
+      <div class="campo">
+        <ion-input
+          formControlName="complemento"
+          label="Complemento (opcional)"
+          labelPlacement="stacked"
+          autocomplete="address-line2"
+          inputmode="text"
+          placeholder="Ex: Sala 2"
+        ></ion-input>
+        <app-field-error [control]="control('complemento')" />
+      </div>
+    </div>
+
+    <div class="campo">
+      <ion-input
+        formControlName="bairro"
+        label="Bairro"
+        labelPlacement="stacked"
+        inputmode="text"
+        placeholder="Ex: Centro"
+      ></ion-input>
+      <app-field-error [control]="control('bairro')" />
+    </div>
+
+    <div class="campo-duplo campo-duplo--cidade-uf">
+      <div class="campo">
+        <ion-input
+          formControlName="cidade"
+          label="Cidade"
+          labelPlacement="stacked"
+          autocomplete="address-level2"
+          inputmode="text"
+          placeholder="Ex: São Paulo"
+        ></ion-input>
+        <app-field-error [control]="control('cidade')" />
+      </div>
+
+      <div class="campo">
+        <ion-select
+          formControlName="uf"
+          label="UF"
+          labelPlacement="stacked"
+          interface="popover"
+          placeholder="UF"
+        >
+          @for (uf of ufsBrasil; track uf) {
+            <ion-select-option [value]="uf">{{ uf }}</ion-select-option>
           }
         </ion-select>
-      </ion-item>
-      <ion-note class="field-note">
+        <app-field-error [control]="control('uf')" />
+      </div>
+    </div>
+
+    <div class="campo">
+      <ion-select
+        formControlName="fuso_horario"
+        label="Horário da sua cidade"
+        labelPlacement="stacked"
+        interface="popover"
+      >
+        @for (fusoHorario of fusosHorarios; track fusoHorario) {
+          <ion-select-option [value]="fusoHorario">
+            {{ rotulosFusoHorario[fusoHorario] }}
+          </ion-select-option>
+        }
+      </ion-select>
+      <ion-note class="campo__apoio">
         Usado para mostrar os horários certos às suas clientes.
       </ion-note>
       <app-field-error [control]="control('fuso_horario')" />
-    </ion-list>
+    </div>
   </section>
 
-  <section aria-labelledby="link-salao-titulo">
-    @if (modo() === 'onboarding') {
-      <h2 id="link-salao-titulo" class="section-title">Link do seu salão</h2>
-      <ion-text class="section-description">
-        <p class="section-description">
-          Escolha o endereço que suas clientes usarão para agendar com você.
-        </p>
-      </ion-text>
-    }
+  <section class="secao" aria-labelledby="link-salao-titulo">
+    <h2 id="link-salao-titulo" class="secao__titulo">Link do seu salão</h2>
+    <ion-text class="secao__descricao">
+      Escolha o endereço que suas clientes usarão para agendar com você.
+    </ion-text>
 
-    <ion-list lines="full">
-      <ion-item>
-        <ion-label position="stacked">Link do seu salão</ion-label>
-        <ion-input
-          [value]="control('subdominio').value"
-          autocapitalize="off"
-          autocomplete="off"
-          inputmode="url"
-          placeholder="salao-da-maria"
-          (ionBlur)="finalizarSubdominio()"
-          (ionInput)="atualizarSubdominio($event)"
-        ></ion-input>
-      </ion-item>
-      <ion-note class="field-note link-preview">
+    <div class="campo">
+      <ion-input
+        [value]="control('subdominio').value"
+        [attr.data-invalido]="
+          (control('subdominio').touched && control('subdominio').invalid) ||
+          sugestoesSubdominio().length > 0
+        "
+        label="Endereço do link"
+        labelPlacement="stacked"
+        autocapitalize="off"
+        autocomplete="off"
+        inputmode="url"
+        placeholder="salao-da-maria"
+        (ionBlur)="finalizarSubdominio()"
+        (ionInput)="atualizarSubdominio($event)"
+      ></ion-input>
+      <ion-note class="campo__apoio link-preview">
         Prévia: <strong>{{ previaLink() }}</strong>
       </ion-note>
       <app-field-error [control]="control('subdominio')" />
-    </ion-list>
+    </div>
 
     @if (sugestoesSubdominio().length > 0) {
-      <ion-text color="danger">
-        <p>Este link já está em uso. Tente uma destas opções:</p>
+      <ion-text color="danger" role="alert">
+        Este link já está em uso. Tente uma destas opções:
       </ion-text>
       <div class="suggestions">
         @for (sugestao of sugestoesSubdominio(); track sugestao) {

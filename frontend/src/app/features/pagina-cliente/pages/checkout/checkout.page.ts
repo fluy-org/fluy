@@ -9,6 +9,7 @@ import {
   computed,
   inject,
   signal,
+  ElementRef,
 } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -79,6 +80,8 @@ import { HoraSalaoPipe } from '@app/shared/pipes/hora-salao.pipe';
 import { zodValidator } from '@app/shared/utils/zod-validator';
 import { ApiError } from '@app/core/errors/api-error';
 import { formatarCpf, limparCpf, validarCpf } from '@app/shared/utils/cpf';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
+import { validationError } from '@app/shared/utils/validation-error';
 
 const TERMOS_BANCOS_MAIS_USADOS = [
   'nubank',
@@ -105,7 +108,7 @@ function validadorCpfCustomizado(
   const limpo = limparCpf(valor);
   if (limpo.length === 0) return null;
   if (limpo.length !== 11 || !validarCpf(limpo)) {
-    return { cpfInvalido: 'Informe um CPF válido com 11 dígitos.' };
+    return validationError('Informe um CPF válido com 11 dígitos.');
   }
   return null;
 }
@@ -163,6 +166,8 @@ export class CheckoutPage implements OnInit, OnDestroy {
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly checkout = inject(CheckoutService);
   private readonly pagina = inject(PaginaClienteService);
   private readonly calendario = inject(CalendarioAgendamentoService);
@@ -542,6 +547,14 @@ export class CheckoutPage implements OnInit, OnDestroy {
     this.fecharModalBanco();
   }
 
+  private avisarErroNoPagamento(mensagem: string): void {
+    this.erro.set(mensagem);
+    this.feedbackFormulario.avisarCamposInvalidos({
+      container: this.elementRef.nativeElement,
+      mensagem,
+    });
+  }
+
   async iniciar(): Promise<void> {
     if (this.enviando() || !this.instituicoesCarregadas()) return;
     const versao = this.versaoTela;
@@ -552,12 +565,15 @@ export class CheckoutPage implements OnInit, OnDestroy {
     const cpfLimpo = limparCpf(dados.pagador.cpf);
 
     if (this.instituicoes().length) {
-      if (!dados.pagador.instituicao_id) {
-        this.erro.set('Selecione o seu banco para pagar com Pix.');
+      if (!validarCpf(cpfLimpo)) {
+        this.formulario.controls.pagador.controls.cpf.setErrors(
+          validationError('Informe um CPF válido.'),
+        );
+        this.avisarErroNoPagamento('Informe um CPF válido.');
         return;
       }
-      if (!validarCpf(cpfLimpo)) {
-        this.erro.set('Informe um CPF válido.');
+      if (!dados.pagador.instituicao_id) {
+        this.avisarErroNoPagamento('Selecione o seu banco para pagar com Pix.');
         return;
       }
     }

@@ -17,19 +17,13 @@
 }
 
 ion-searchbar {
-  --background: var(--fluy-color-input);
-  --border-radius: var(--fluy-radius-lg);
-  --box-shadow: none;
-  border: 1px solid var(--fluy-color-border-soft);
-  border-radius: 10px;
   margin-bottom: var(--fluy-space-3);
-  padding-inline: 0;
 }
 
 .lembretes-filtros {
   display: grid;
   gap: var(--fluy-space-3);
-  margin-bottom: var(--fluy-space-4);
+  margin-bottom: var(--fluy-space-3);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -43,18 +37,20 @@ ion-searchbar {
 
 .feedback {
   display: grid;
+  place-content: center;
   place-items: center;
   gap: var(--fluy-space-3);
   min-height: 240px;
   text-align: center;
 }
 
-.feedback-card {
-  margin-inline: 0;
-  border: 1px solid var(--fluy-color-border-soft);
-  border-radius: var(--fluy-radius-lg);
-  box-shadow: var(--fluy-shadow-sm);
-  text-align: center;
+.oculto {
+  display: none;
+}
+
+.novo-lembrete {
+  min-height: 44px;
+  margin: 0 0 var(--fluy-space-4);
 }
 
 .lembretes-lista {

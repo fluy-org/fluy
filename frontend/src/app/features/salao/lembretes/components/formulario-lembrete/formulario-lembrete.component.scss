@@ -1,5 +1,7 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   height: 100%;
 }
 
@@ -11,6 +13,16 @@ form {
   display: grid;
   gap: var(--fluy-space-3);
   padding: var(--fluy-space-5) 0 0;
+}
+
+.cliente-escolhida {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fluy-space-3);
+  padding: var(--fluy-space-2) var(--fluy-space-3);
+  border-radius: var(--fluy-radius-lg);
+  background: var(--fluy-color-surface-muted);
 }
 
 .mensagem-erro {
@@ -26,12 +38,11 @@ form {
 }
 
 .atalhos-data ion-chip {
+  min-height: 40px;
   margin: 0;
-}
 
-.acoes-formulario {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--fluy-space-3);
-  margin-top: var(--fluy-space-2);
+  &:not(.chip-outline) {
+    --background: var(--fluy-color-primary);
+    --color: var(--fluy-color-on-primary);
+  }
 }

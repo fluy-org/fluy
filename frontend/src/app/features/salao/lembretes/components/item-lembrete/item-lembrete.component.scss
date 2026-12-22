@@ -6,8 +6,9 @@
   display: grid;
   gap: var(--fluy-space-2);
   padding: var(--fluy-space-3);
-  border: 1px solid var(--fluy-color-border-soft);
-  border-radius: var(--fluy-radius-md);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--fluy-color-surface-muted);
 }
 
 .lembrete--atrasado {
@@ -52,21 +53,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--fluy-space-2);
+  margin-top: var(--fluy-space-2);
 }
 
 .lembrete__acoes ion-button {
   margin: 0;
 }
 
-.lembrete__detalhes summary {
-  cursor: pointer;
-  color: var(--fluy-color-primary);
-  font-size: 12px;
-  padding-block: 8px;
-}
-.lembrete:not(.lembrete--compacto) summary {
-  display: none;
-}
 .lembrete--compacto {
   grid-template-columns: 46px minmax(0, 1fr);
   column-gap: 12px;
@@ -110,8 +103,7 @@
 .lembrete--compacto ion-badge {
   font-size: 10px;
 }
-.lembrete__cliente:focus-visible,
-summary:focus-visible {
+.lembrete__cliente:focus-visible {
   outline: 2px solid var(--fluy-color-focus);
   outline-offset: 3px;
 }

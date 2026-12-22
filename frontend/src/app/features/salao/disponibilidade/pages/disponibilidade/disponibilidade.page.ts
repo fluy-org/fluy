@@ -22,14 +22,12 @@ import {
 import {
   AlertController,
   IonButton,
-  IonButtons,
   IonCard,
   IonCardContent,
   IonCardHeader,
   IonCardTitle,
   IonCheckbox,
   IonContent,
-  IonFooter,
   IonHeader,
   IonIcon,
   IonInput,
@@ -40,9 +38,7 @@ import {
   IonSelectOption,
   IonSpinner,
   IonText,
-  IonTitle,
   IonToggle,
-  IonToolbar,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -51,6 +47,8 @@ import {
   calendarOutline,
   copyOutline,
   trashOutline,
+  checkmarkOutline,
+  createOutline,
 } from 'ionicons/icons';
 import { ApiError } from '@app/core/errors/api-error';
 import type { PodeDesativarPagina } from '@app/core/guards/alteracoes-nao-salvas.guard';
@@ -61,6 +59,7 @@ import { DisponibilidadeService } from '@app/features/salao/disponibilidade/serv
 import {
   adicionarDiasIso,
   calcularProximoIntervalo,
+  dividirComPausa,
   extrairDiasComErro,
   formatarDataDiaEspecial,
   formatarListaDias,
@@ -70,6 +69,8 @@ import {
 } from '@app/features/salao/disponibilidade/utils/disponibilidade-utils';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { NavegacaoPainelComponent } from '@app/shared/components/navegacao-painel/navegacao-painel.component';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
+import { RetornoService } from '@app/shared/services/retorno.service';
 import { ToastService } from '@app/shared/services/toast.service';
 
 @Component({
@@ -83,14 +84,12 @@ import { ToastService } from '@app/shared/services/toast.service';
     ModalDiaEspecialComponent,
     NavegacaoPainelComponent,
     IonButton,
-    IonButtons,
     IonCard,
     IonCardContent,
     IonCardHeader,
     IonCardTitle,
     IonCheckbox,
     IonContent,
-    IonFooter,
     IonHeader,
     IonIcon,
     IonInput,
@@ -101,9 +100,7 @@ import { ToastService } from '@app/shared/services/toast.service';
     IonSelectOption,
     IonSpinner,
     IonText,
-    IonTitle,
     IonToggle,
-    IonToolbar,
     CommonModule,
     ReactiveFormsModule,
   ],
@@ -113,6 +110,8 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
   private readonly disponibilidadeService = inject(DisponibilidadeService);
   private readonly alertController = inject(AlertController);
   private readonly toastService = inject(ToastService);
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly retornoService = inject(RetornoService);
   private readonly destroyRef = inject(DestroyRef);
 
   @ViewChild('selectProfissional') private selectProfissional?: IonSelect;
@@ -157,16 +156,16 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
         resumo: formatarResumoDiaEspecial(item),
       }));
   });
+  readonly voltarPara = signal('/painel/agenda');
   readonly profissionalSelecionadoId = signal<string | null>(null);
   readonly carregando = signal(true);
   readonly salvando = signal(false);
   readonly erro = signal<string | null>(null);
   readonly erroFormulario = signal<string | null>(null);
-  readonly mensagemSucesso = signal<string | null>(null);
-  readonly mensagemCopia = signal<string | null>(null);
   readonly janelasFormulario = signal<JanelaSemanalFormulario[]>([]);
   readonly versaoFormulario = signal(0);
   readonly snapshotSalvo = signal('[]');
+  private jaVisitada = false;
   readonly diaEmEdicao = signal<number | null>(null);
   readonly diasComErro = signal<number[]>([]);
   readonly diasDestacados = signal<number[]>([]);
@@ -178,7 +177,7 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
   readonly nomeDiaOrigemCopia = computed(() => {
     const origem = this.diaOrigemCopia();
     return (
-      DIAS_SEMANA.find((dia) => dia.valor === origem)?.nomeCurto ?? 'este dia'
+      DIAS_SEMANA.find((dia) => dia.valor === origem)?.nome ?? 'este dia'
     );
   });
 
@@ -227,7 +226,9 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
       addOutline,
       alertCircleOutline,
       calendarOutline,
+      checkmarkOutline,
       copyOutline,
+      createOutline,
       trashOutline,
     });
 
@@ -236,6 +237,21 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
         clearTimeout(this.timeoutDestaque);
       }
     });
+  }
+
+  ionViewWillEnter(): void {
+    this.voltarPara.set(
+      this.retornoService.obterDestino() ?? '/painel/agenda',
+    );
+
+    // O Ionic mantém a página viva ao trocar de seção: sem recarregar, ela
+    // voltaria com os horários que a pessoa mandou descartar.
+    const profissionalId = this.profissionalSelecionadoId();
+    if (this.jaVisitada && profissionalId && !this.alterado()) {
+      this.limparEstadoTransitorio();
+      void this.carregarDisponibilidade(profissionalId);
+    }
+    this.jaVisitada = true;
   }
 
   ngOnInit(): void {
@@ -254,9 +270,18 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
       return true;
     }
 
-    return this.confirmarDescarteAlteracoes(
+    const descartar = await this.confirmarDescarteAlteracoes(
       'Você fez alterações nos horários que ainda não foram salvas. Deseja sair mesmo assim?',
     );
+
+    if (descartar) {
+      this.snapshotSalvo.set(
+        serializarJanelas(
+          this.janelasFormulario().map((janela) => janela.getRawValue()),
+        ),
+      );
+    }
+    return descartar;
   }
 
   async selecionarProfissional(profissionalId: string): Promise<void> {
@@ -305,6 +330,33 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
         horaFim: proximo.hora_fim,
       }),
     ]);
+    this.limparFeedbacksDeEdicao(diaSemana);
+  }
+
+  adicionarPausa(janela: JanelaSemanalFormulario): void {
+    const diaSemana = janela.controls.dia_semana.value;
+    const partes = dividirComPausa(janela.getRawValue());
+
+    if (!partes) {
+      void this.toastService
+        .erro('Este período é curto demais para uma pausa.')
+        .catch(() => {});
+      return;
+    }
+
+    this.janelasFormulario.update((janelas) =>
+      janelas.flatMap((atual) =>
+        atual === janela
+          ? partes.map((parte) =>
+              this.criarJanelaFormulario({
+                diaSemana,
+                horaInicio: parte.hora_inicio,
+                horaFim: parte.hora_fim,
+              }),
+            )
+          : [atual],
+      ),
+    );
     this.limparFeedbacksDeEdicao(diaSemana);
   }
 
@@ -447,9 +499,7 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
     const mensagem = `Horários copiados para ${textoDias}.`;
 
     this.erroFormulario.set(null);
-    this.mensagemSucesso.set(null);
     this.diasComErro.set([]);
-    this.mensagemCopia.set(mensagem);
     this.destacarDiasCopiados(destinos);
     this.versaoFormulario.update((v) => v + 1);
     this.fecharModalCopia();
@@ -472,8 +522,6 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
     }
 
     this.erroFormulario.set(null);
-    this.mensagemSucesso.set(null);
-    this.mensagemCopia.set(null);
     this.diasComErro.set([]);
     this.janelasFormulario().forEach((janela) => janela.markAllAsTouched());
 
@@ -495,14 +543,14 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
       this.diasComErro.set(dias);
       if (dias.length > 0) {
         this.diaEmEdicao.set(dias[0]);
-        const cardDia = this.elementRef.nativeElement.querySelector(
-          `[data-dia="${dias[0]}"]`,
-        );
-        cardDia?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      this.erroFormulario.set(
-        resultado.error.issues[0]?.message ?? 'Revise os horários informados.',
-      );
+      const mensagem =
+        resultado.error.issues[0]?.message ?? 'Revise os horários informados.';
+      this.erroFormulario.set(mensagem);
+      this.feedbackFormulario.avisarCamposInvalidos({
+        container: this.elementRef.nativeElement,
+        mensagem,
+      });
       return;
     }
 
@@ -516,10 +564,11 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
 
       this.janelasGuardadasPorDia.clear();
       this.preencherFormulario(disponibilidade);
-      this.mensagemSucesso.set('Disponibilidade salva com sucesso.');
+      this.diaEmEdicao.set(null);
       void this.toastService
-        .sucesso('Disponibilidade salva com sucesso.')
+        .sucesso('Horários salvos')
         .catch(() => {});
+      await this.retornoService.voltarParaOrigem();
     } catch (error) {
       if (!(error instanceof ApiError)) {
         throw error;
@@ -794,8 +843,6 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
     this.diasDestacados.set([]);
     this.diasComErro.set([]);
     this.erroFormulario.set(null);
-    this.mensagemSucesso.set(null);
-    this.mensagemCopia.set(null);
     this.modalDiaEspecialAberto.set(false);
     this.overrideEmEdicao.set(null);
     this.erroModalDiaEspecial.set(null);
@@ -820,8 +867,6 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
 
   private limparFeedbacksDeEdicao(diaSemana: number): void {
     this.erroFormulario.set(null);
-    this.mensagemSucesso.set(null);
-    this.mensagemCopia.set(null);
     this.diasComErro.update((dias) => dias.filter((dia) => dia !== diaSemana));
     this.versaoFormulario.update((v) => v + 1);
   }
@@ -881,8 +926,6 @@ export class DisponibilidadePage implements OnInit, PodeDesativarPagina {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.erroFormulario.set(null);
-        this.mensagemSucesso.set(null);
-        this.mensagemCopia.set(null);
         this.diasComErro.update((dias) =>
           dias.filter((dia) => dia !== diaSemana),
         );

@@ -112,14 +112,6 @@ export class ConfirmacaoAgendamentoComponent implements OnDestroy {
 
   readonly resumoPagarAgora = computed(() => {
     const procedimento = this.procedimento();
-    if (procedimento.preco === 0) return 'Gratuito';
-    if (this.devePagarNoSalao()) {
-      const forma = this.salao().forma_pagamento_offline;
-      if (forma === 'whatsapp') return 'R$ 0,00 · Combinar no WhatsApp';
-      if (forma === 'ambos') return 'R$ 0,00 · No salão ou WhatsApp';
-      return 'R$ 0,00 · No atendimento';
-    }
-
     const modalidades = this.regraPagamento().modalidadesAceitas;
     if (modalidades.length === 2) {
       return `A partir de ${this.formatarPreco(procedimento.valor_sinal)} (sinal ou total)`;

@@ -1,6 +1,6 @@
 <ion-header>
   <app-header
-    [titulo]="ficha()?.nome ?? 'Cliente'"
+    titulo="Cliente"
     voltarPara="/painel/clientes"
   ></app-header>
 </ion-header>
@@ -30,7 +30,7 @@
           <!-- Dados básicos -->
           <section class="bloco">
             <div class="cabecalho">
-              <h1>{{ dados.nome }}</h1>
+              <h2>{{ dados.nome }}</h2>
               @if (!dados.ativo) {
                 <ion-badge color="medium">Inativa</ion-badge>
               }
@@ -62,13 +62,14 @@
 
             <div class="acoes">
               <ion-button
+                aria-label="Criar agendamento"
                 [disabled]="!dados.ativo"
                 (click)="criarAgendamento()"
               >
-                Criar agendamento
+                Agendar
               </ion-button>
               <ion-button
-                fill="outline"
+                class="fluy-botao-suave"
                 [disabled]="!dados.ativo"
                 (click)="abrirFormulario()"
               >
@@ -97,7 +98,7 @@
 
           <!-- Métricas -->
           <section class="bloco">
-            <h2 class="bloco__titulo">Métricas</h2>
+            <h2 class="bloco__titulo">Resumo</h2>
             <app-metricas-cliente
               [metricas]="dados.metricas"
               [fusoHorario]="dados.fuso_horario"
@@ -129,14 +130,20 @@
                 (carregarMais)="carregarMaisAgendamentos()"
               ></app-historico-agendamentos>
             } @else {
-              <div class="vazio">
-                <p>Esta cliente ainda não tem agendamentos.</p>
-                @if (dados.ativo) {
-                  <ion-button fill="outline" (click)="criarAgendamento()">
-                    Criar agendamento
-                  </ion-button>
-                }
-              </div>
+              <app-estado-vazio
+                icone="calendar-outline"
+                titulo="Nenhum agendamento ainda"
+                descricao="Os atendimentos desta cliente aparecem aqui."
+              ></app-estado-vazio>
+              @if (dados.ativo) {
+                <ion-button
+                  class="fluy-acao-secao fluy-botao-suave criar-agendamento"
+                  expand="block"
+                  (click)="criarAgendamento()"
+                >
+                  Criar agendamento
+                </ion-button>
+              }
             }
           </section>
 
@@ -144,6 +151,8 @@
             <app-galeria-cliente
               [clienteId]="dados.id"
               titulo="Imagens de referência"
+              tituloVazio="Nenhuma imagem de referência"
+              icone="images-outline"
               mensagemVazia="As fotos que a cliente envia ao agendar aparecem aqui."
               visibilidade="publica_para_cliente"
             ></app-galeria-cliente>
@@ -153,6 +162,8 @@
             <app-galeria-cliente
               [clienteId]="dados.id"
               titulo="Anexos internos"
+              tituloVazio="Nenhum anexo interno"
+              icone="attach-outline"
               mensagemVazia="Os anexos que você adiciona num atendimento aparecem aqui."
               visibilidade="interna_do_salao"
             ></app-galeria-cliente>

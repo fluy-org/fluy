@@ -25,6 +25,8 @@
       <ion-card
         class="form-card"
         [class.form-card-recolhido]="etapaAberta() !== 1"
+        [class.form-card-erro]="etapaComErro() === 1"
+        [attr.data-invalido]="etapaComErro() === 1"
       >
         <ion-card-content>
           <button
@@ -104,7 +106,7 @@
               <span>Não encontrou a cliente?</span>
               <ion-button
                 type="button"
-                fill="clear"
+                class="fluy-botao-suave"
                 size="small"
                 (click)="abrirFormularioCliente()"
               >
@@ -119,6 +121,8 @@
       <ion-card
         class="form-card"
         [class.form-card-recolhido]="etapaAberta() !== 2"
+        [class.form-card-erro]="etapaComErro() === 2"
+        [attr.data-invalido]="etapaComErro() === 2"
       >
         <ion-card-content>
           <button
@@ -169,6 +173,8 @@
       <ion-card
         class="form-card"
         [class.form-card-recolhido]="etapaAberta() !== 3"
+        [class.form-card-erro]="etapaComErro() === 3"
+        [attr.data-invalido]="etapaComErro() === 3"
       >
         <ion-card-content>
           <button
@@ -249,12 +255,16 @@
 
 @if (!carregandoInicial()) {
 <div class="agendamento-actions" role="group" aria-label="Ações do agendamento">
-  <ion-button type="button" fill="outline" (click)="cancelarAgendamento()">
+  <ion-button
+    type="button"
+    class="fluy-botao-suave"
+    (click)="cancelarAgendamento()"
+  >
     Cancelar
   </ion-button>
   <ion-button
     type="button"
-    [disabled]="salvando() || avaliandoHorario() || formulario.invalid"
+    [disabled]="salvando() || avaliandoHorario()"
     (click)="enviarFormulario()"
   >
     {{ avaliandoHorario() ? 'Verificando horário…' : salvando() ? 'Salvando...' : 'Agendar' }}

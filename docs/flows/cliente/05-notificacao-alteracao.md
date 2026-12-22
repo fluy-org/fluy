@@ -38,6 +38,7 @@ Comunicar à cliente que o salão remarcou ou cancelou um agendamento dela, gara
 
 ## Regras de negócio
 
+- **Fora do app, quem avisa é o salão.** Depois de remarcar ou cancelar, o painel oferece "Avisar pelo WhatsApp", um link `wa.me` com a mensagem pronta. Não há integração com API do WhatsApp nem envio automático; o Fluy não sabe se a mensagem foi enviada. O push PWA segue como incremento futuro.
 - **Toda alteração feita pelo salão em agendamento futuro dispara notificação para a cliente.**
 - **UID do agendamento é imutável.** Mesmo com remarcações, o `.ics` mantém o mesmo UID, com `SEQUENCE` incrementado — assim o calendário nativo entende que é update, não novo evento.
 - **Aviso in-app permanente até "reconhecimento"** — impede que cliente perca a notícia por não ter push.

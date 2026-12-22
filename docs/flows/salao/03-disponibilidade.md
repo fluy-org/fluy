@@ -8,7 +8,7 @@ Permitir que o salão defina quando está disponível para atendimentos, atravé
 
 ### Configurar template semanal
 
-1. Salão acessa "Disponibilidade" no painel.
+1. Salão acessa "Horários" no painel.
 2. Sistema exibe os 7 dias da semana.
 3. Para cada dia, salão define:
    - **Sem atendimento** (dia fechado), OU
@@ -17,7 +17,7 @@ Permitir que o salão defina quando está disponível para atendimentos, atravé
 
 ### Configurar dia especial para data específica
 
-1. Salão acessa a seção **"Dias especiais"** na tela de Disponibilidade e clica em **"Adicionar dia especial"** (ou edita um dia especial já listado).
+1. Salão acessa a seção **"Dias especiais"** na tela de Horários e clica em **"Adicionar dia especial"** (ou edita um dia especial já listado).
 2. Salão seleciona uma data no calendário.
 3. Salão escolhe:
    - **Fechado o dia todo** (feriado, folga).

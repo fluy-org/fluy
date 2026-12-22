@@ -6,7 +6,10 @@ import {
   input,
   output,
   signal,
+  ElementRef,
+  inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type { LembreteResponseDto } from '@fluy/schema';
 import { criarLembreteSchema } from '@fluy/schema';
@@ -17,6 +20,7 @@ import {
   IonHeader,
   IonInput,
   IonTextarea,
+  IonText,
 } from '@ionic/angular/standalone';
 import { extrairDataCivil } from '@app/shared/utils/data-civil';
 import { zodValidator } from '@app/shared/utils/zod-validator';
@@ -29,6 +33,7 @@ const dadosLembreteSchema = criarLembreteSchema.pick({
 });
 
 import { HeaderComponent } from '@app/shared/components/header/header.component';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 @Component({
   selector: 'app-formulario-lembrete',
@@ -43,19 +48,24 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
     IonContent,
     IonHeader,
     IonInput,
+    IonText,
     IonTextarea,
     ReactiveFormsModule,
   ],
 })
 export class FormularioLembreteComponent {
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   // Nulo cria; preenchido edita o lembrete informado.
   readonly lembrete = input<LembreteResponseDto | null>(null);
   readonly fusoHorario = input<string | null>(null);
+  readonly clienteNome = input<string | null>(null);
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
 
   readonly salvar = output<{ texto: string; data_alvo: string }>();
   readonly cancelar = output<void>();
+  readonly trocarCliente = output<void>();
   readonly erroValidacao = signal<string | null>(null);
   readonly dataSelecionada = signal('');
   readonly modoData = signal<'semana' | 'mes' | 'personalizada' | null>(null);
@@ -77,6 +87,9 @@ export class FormularioLembreteComponent {
 
   constructor() {
     effect(() => this.preencherFormulario(this.lembrete()));
+    this.formulario.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.erroValidacao.set(null));
   }
 
   mudarData(valor: string | number | null | undefined): void {
@@ -111,9 +124,14 @@ export class FormularioLembreteComponent {
     );
 
     if (!resultado.success) {
-      this.erroValidacao.set(
-        resultado.error.issues[0]?.message ?? 'Revise os dados informados.',
-      );
+      const mensagem = this.formulario.controls.texto.invalid
+        ? 'Escreva o que você quer lembrar.'
+        : 'Escolha a data do lembrete.';
+      this.erroValidacao.set(mensagem);
+      this.feedbackFormulario.avisarCamposInvalidos({
+        container: this.elementRef.nativeElement,
+        mensagem,
+      });
       return;
     }
 

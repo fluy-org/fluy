@@ -31,13 +31,27 @@
     }
     @case ("detalhe") {
       @if (agendamento(); as detalhe) {
+        @if (avisoParaCliente(); as aviso) {
+          <section class="aviso-cliente" aria-labelledby="aviso-cliente-titulo">
+            <h2 id="aviso-cliente-titulo">{{ aviso.titulo }}</h2>
+            <ion-text>
+              A mensagem já vai pronta. É só enviar no WhatsApp.
+            </ion-text>
+            <ion-button
+              expand="block"
+              [href]="aviso.url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ion-icon slot="start" name="logo-whatsapp"></ion-icon>
+              Avisar pelo WhatsApp
+            </ion-button>
+          </section>
+        }
+
         <app-detalhe-agendamento
           [agendamento]="detalhe"
         ></app-detalhe-agendamento>
-
-        @for (aviso of avisos(); track aviso) {
-          <p class="aviso">{{ aviso }}</p>
-        }
 
         <ion-segment
           class="abas-detalhe"
@@ -100,12 +114,11 @@
             expand="block"
             (click)="acionar('concluir')"
           >
-            Concluir atendimento
+            Concluir
           </ion-button>
         }
         <ion-button
-          fill="outline"
-          color="medium"
+          class="fluy-botao-suave rodape-acoes__mais"
           aria-label="Mais ações"
           (click)="abrirMaisAcoes()"
         >

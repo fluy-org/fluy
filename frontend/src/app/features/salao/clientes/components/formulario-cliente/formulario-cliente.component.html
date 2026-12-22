@@ -1,43 +1,61 @@
 <ion-header>
-  <app-header [titulo]="titulo()" [fechavel]="true" (fechar)="cancelarFormulario()"></app-header>
+  <app-header
+    [titulo]="titulo()"
+    [fechavel]="true"
+    (fechar)="cancelarFormulario()"
+  ></app-header>
 </ion-header>
 
-<ion-content class="fluy-page-safe ion-padding">
+<ion-content class="fluy-page-safe">
   <form [formGroup]="formulario" (ngSubmit)="enviarFormulario()">
-    <ion-input
-      formControlName="nome"
-      label="Nome"
-      labelPlacement="stacked"
-      maxlength="200"
-      placeholder="Nome da cliente"
-    ></ion-input>
-    <app-field-error [control]="formulario.controls.nome" />
+    <div class="campos">
+      <div>
+        <ion-input
+          formControlName="nome"
+          label="Nome"
+          labelPlacement="stacked"
+          maxlength="200"
+          placeholder="Nome da cliente"
+        ></ion-input>
+        <app-field-error [control]="formulario.controls.nome" />
+      </div>
 
-    <app-campo-whatsapp formControlName="whatsapp"></app-campo-whatsapp>
-    <app-field-error [control]="formulario.controls.whatsapp" />
+      <div>
+        <app-campo-whatsapp formControlName="whatsapp"></app-campo-whatsapp>
+        <app-field-error [control]="formulario.controls.whatsapp" />
+      </div>
 
-    <ion-textarea
-      formControlName="observacoes"
-      label="Observações"
-      labelPlacement="stacked"
-      autoGrow="true"
-      placeholder="Informações relevantes sobre a cliente"
-    ></ion-textarea>
-    <app-field-error [control]="formulario.controls.observacoes" />
+      <div>
+        <ion-textarea
+          formControlName="observacoes"
+          label="Observações (opcional)"
+          labelPlacement="stacked"
+          autoGrow="true"
+          placeholder="Informações relevantes sobre a cliente"
+        ></ion-textarea>
+        <app-field-error [control]="formulario.controls.observacoes" />
+      </div>
+    </div>
 
     @if (erroValidacao()) {
-      <ion-text class="mensagem-erro" color="danger">{{ erroValidacao() }}</ion-text>
+      <ion-text class="mensagem-erro" color="danger">{{
+        erroValidacao()
+      }}</ion-text>
     }
 
     @if (erroExterno()) {
-      <ion-text class="mensagem-erro" color="danger">{{ erroExterno() }}</ion-text>
+      <ion-text class="mensagem-erro" color="danger">{{
+        erroExterno()
+      }}</ion-text>
     }
 
     @if (clienteDuplicado(); as duplicada) {
       <div class="aviso-duplicada">
         <ion-text color="warning">
           <p class="aviso-duplicada__texto">
-            Esta cliente já está cadastrada{{ duplicada.status === 'inativa' ? ' (inativa)' : '' }}.
+            Esta cliente já está cadastrada{{
+              duplicada.status === "inativa" ? " (inativa)" : ""
+            }}.
           </p>
         </ion-text>
         <div class="aviso-duplicada__acoes">
@@ -50,7 +68,7 @@
           >
             Abrir ficha
           </ion-button>
-          @if (duplicada.status === 'inativa') {
+          @if (duplicada.status === "inativa") {
             <ion-button
               type="button"
               size="small"
@@ -64,19 +82,29 @@
       </div>
     }
 
-    <div class="acoes-formulario">
-      <ion-button
-        type="button"
-        fill="outline"
-        [disabled]="salvando()"
-        (click)="cancelarFormulario()"
-      >
-        Cancelar
-      </ion-button>
-
-      <ion-button type="submit" [disabled]="salvando()">
-        {{ salvando() ? 'Salvando...' : 'Salvar cliente' }}
-      </ion-button>
-    </div>
+    <button
+      type="submit"
+      class="submit-oculto"
+      tabindex="-1"
+      aria-hidden="true"
+    ></button>
   </form>
 </ion-content>
+<div class="acoes-formulario">
+  <ion-button
+    type="button"
+    fill="clear"
+    color="medium"
+    [disabled]="salvando()"
+    (click)="cancelarFormulario()"
+  >
+    Cancelar
+  </ion-button>
+  <ion-button
+    type="button"
+    [disabled]="salvando()"
+    (click)="enviarFormulario()"
+  >
+    {{ salvando() ? "Salvando..." : "Salvar cliente" }}
+  </ion-button>
+</div>

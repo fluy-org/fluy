@@ -1,10 +1,17 @@
-import { Injector, NgZone, runInInjectionContext, signal } from '@angular/core';
+import {
+  Injector,
+  NgZone,
+  runInInjectionContext,
+  signal,
+  ElementRef,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiError } from '@app/core/errors/api-error';
 import { CheckoutPage } from './checkout.page';
 import { CheckoutService } from '@app/features/pagina-cliente/services/checkout.service';
 import { PaginaClienteService } from '@app/features/pagina-cliente/services/pagina-cliente.service';
 import { CalendarioAgendamentoService } from '@app/features/avisos/services/calendario-agendamento.service';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 describe('Checkout: isolamento da orquestração da página', () => {
   const contexto = signal<unknown>({
@@ -64,6 +71,14 @@ describe('Checkout: isolamento da orquestração da página', () => {
             useValue: new NgZone({ enableLongStackTrace: false }),
           },
           { provide: CheckoutService, useValue: checkout },
+          {
+            provide: ElementRef,
+            useValue: new ElementRef(document.createElement('div')),
+          },
+          {
+            provide: FeedbackFormularioService,
+            useValue: { avisarCamposInvalidos: jasmine.createSpy() },
+          },
           { provide: PaginaClienteService, useValue: pagina },
           { provide: CalendarioAgendamentoService, useValue: {} },
         ],

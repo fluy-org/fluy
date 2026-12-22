@@ -18,6 +18,7 @@
           <div class="campo">
             <ion-textarea
               [formControl]="textoEdicao"
+              [attr.data-invalido]="!!erroEdicao()"
               aria-label="Editar nota"
               autoGrow="true"
               maxlength="2000"
@@ -84,13 +85,18 @@
     ></app-ver-mais>
   }
 } @else {
-  <p class="vazio">Nenhuma nota registrada.</p>
+  <app-estado-vazio
+    icone="create-outline"
+    titulo="Nenhuma nota registrada"
+    descricao="Guarde aqui preferências, alergias e combinados da cliente."
+  ></app-estado-vazio>
 }
 
 @if (!somenteLeitura()) {
   <div class="campo nova-nota">
     <ion-textarea
       [formControl]="texto"
+      [attr.data-invalido]="!!erroFormulario()"
       aria-label="Nova nota"
       autoGrow="true"
       maxlength="2000"
@@ -103,8 +109,8 @@
 
     <ion-button
       type="button"
-      fill="outline"
-      size="small"
+      class="fluy-acao-secao fluy-botao-suave"
+      expand="block"
       [disabled]="salvando()"
       (click)="salvar()"
     >

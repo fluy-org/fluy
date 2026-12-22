@@ -19,7 +19,7 @@
     <div class="clientes-filtros">
       <ion-select
         aria-label="Filtrar clientes por segmento"
-        label="Segmento"
+        label="Mostrar"
         label-placement="stacked"
         interface="popover"
         [value]="filtros().segmento"
@@ -48,8 +48,9 @@
       </ion-select>
 
       <ion-select
+        class="ordenacao-clientes"
         aria-label="Ordenar clientes"
-        label="Ordenação"
+        label="Ordenar por"
         label-placement="stacked"
         interface="popover"
         [value]="filtros().ordenacao"
@@ -67,8 +68,11 @@
       class="adicionar-cliente"
       expand="block"
       (click)="abrirFormulario()"
-      >+ Cadastrar cliente</ion-button
     >
+      <ion-icon slot="start" name="add-outline" aria-hidden="true"></ion-icon>
+      Cadastrar cliente
+    </ion-button>
+
     @switch (estadoPagina()) { @case ('carregando') {
     <div class="feedback">
       <ion-spinner aria-label="Carregando clientes"></ion-spinner>
@@ -77,25 +81,22 @@
     } @case ('erro') {
     <div class="feedback">
       <ion-text color="danger"><p>{{ erro() }}</p></ion-text>
+      <ion-button fill="outline" (click)="carregar()">
+        Tentar novamente
+      </ion-button>
     </div>
     } @case ('vazio') {
-    <ion-card class="feedback-card">
-      <ion-card-content class="estado-vazio">
-        <ion-text>
-          <p>
-            Suas clientes aparecem aqui quando agendam pelo seu link ou quando
-            você as cadastra.
-          </p>
-        </ion-text>
-        <ion-button (click)="abrirFormulario()">Cadastrar cliente</ion-button>
-      </ion-card-content>
-    </ion-card>
+    <app-estado-vazio
+      icone="people-outline"
+      titulo="Nenhuma cliente ainda"
+      descricao="Elas aparecem aqui quando agendam pelo seu link ou quando você as cadastra."
+    ></app-estado-vazio>
     } @case ('sem-resultados') {
-    <ion-card class="feedback-card">
-      <ion-card-content>
-        Nenhuma cliente encontrada para esta pesquisa.
-      </ion-card-content>
-    </ion-card>
+    <app-estado-vazio
+      icone="people-outline"
+      titulo="Nenhuma cliente encontrada"
+      descricao="Mude a busca ou os filtros para ver outras clientes."
+    ></app-estado-vazio>
     } @case ('lista') { @if (fusoHorario(); as fuso) {
     <section class="clientes-lista" aria-label="Lista de clientes">
       @for (cliente of clientes(); track cliente.id) {

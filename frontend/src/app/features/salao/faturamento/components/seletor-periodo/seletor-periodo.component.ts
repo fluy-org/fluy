@@ -4,6 +4,8 @@ import {
   effect,
   input,
   output,
+  ElementRef,
+  inject,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
@@ -33,6 +35,7 @@ import { FieldErrorComponent } from '@app/shared/components/field-error/field-er
 import { zodValidator } from '@app/shared/utils/zod-validator';
 import { formatarDataPorExtenso } from '@app/shared/utils/data-civil';
 import { formatarFusoHorario } from '@app/shared/utils/salao-utils';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 @Component({
   selector: 'app-seletor-periodo',
@@ -54,6 +57,8 @@ import { formatarFusoHorario } from '@app/shared/utils/salao-utils';
   ],
 })
 export class SeletorPeriodoComponent {
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly selecao = input.required<SelecaoPeriodoFaturamento>();
   readonly periodoAtual = input<PeriodoFaturamentoDto | null>(null);
   readonly intervaloAplicado = input<PeriodoFaturamentoDto | null>(null);
@@ -111,7 +116,13 @@ export class SeletorPeriodoComponent {
   aplicarIntervalo(): void {
     if (this.carregando()) return;
     this.formulario.markAllAsTouched();
-    if (this.formulario.invalid) return;
+    if (this.formulario.invalid) {
+      this.feedbackFormulario.avisarCamposInvalidos({
+        container: this.elementRef.nativeElement,
+        mensagem: 'Revise as datas do período.',
+      });
+      return;
+    }
     this.aplicar.emit(this.formulario.getRawValue());
   }
 

@@ -25,7 +25,7 @@
 }
 
 .header-identification {
-  padding: 0 var(--fluy-space-4) var(--fluy-space-3);
+  padding: var(--fluy-space-3) var(--fluy-space-4);
 }
 
 h1 {
@@ -51,10 +51,14 @@ ion-back-button,
 ion-buttons ion-button {
   --color: var(--fluy-color-title);
 }
-ion-buttons ion-button {
-  font-size: 28px;
-}
 
 ion-menu-button {
   --color: var(--fluy-color-title);
+}
+
+// No celular a navegação completa fica só na barra inferior.
+@media (max-width: 900px) {
+  ion-menu-button {
+    display: none;
+  }
 }

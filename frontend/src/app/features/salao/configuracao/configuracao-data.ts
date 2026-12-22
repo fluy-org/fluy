@@ -3,6 +3,39 @@ import type {
   ModalidadeCobrancaOnline,
   TipoChavePix,
 } from '@fluy/schema';
+import type { AbaConfiguracao } from '@app/features/salao/configuracao/contracts';
+
+export const ABAS_CONFIGURACAO: ReadonlyArray<{
+  valor: AbaConfiguracao;
+  rotulo: string;
+  descricao: string;
+  icone: string;
+}> = [
+  {
+    valor: 'recebimento',
+    rotulo: 'Receber',
+    descricao: 'Recebimento e Pix',
+    icone: 'wallet-outline',
+  },
+  {
+    valor: 'pagina',
+    rotulo: 'Link',
+    descricao: 'Página de agendamento',
+    icone: 'link-outline',
+  },
+  {
+    valor: 'dados',
+    rotulo: 'Dados',
+    descricao: 'Dados do salão',
+    icone: 'storefront-outline',
+  },
+  {
+    valor: 'regras',
+    rotulo: 'Regras',
+    descricao: 'Regras de funcionamento',
+    icone: 'options-outline',
+  },
+];
 
 export const ROTULOS_TIPO_CHAVE_PIX: Record<TipoChavePix, string> = {
   cpf: 'CPF',

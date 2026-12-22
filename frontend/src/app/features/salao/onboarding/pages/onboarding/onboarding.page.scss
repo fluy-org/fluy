@@ -2,53 +2,41 @@
   display: block;
 }
 
+ion-toolbar {
+  --background: var(--fluy-color-background);
+  --border-width: 0;
+}
+
+.botao-sair {
+  font-weight: var(--fluy-font-weight-medium);
+}
+
 main {
   margin: 0 auto;
   max-width: 560px;
-  padding-bottom: 24px;
+  padding-top: var(--fluy-space-3);
+}
+
+.introducao {
+  display: grid;
+  gap: var(--fluy-space-2);
+  margin-bottom: var(--fluy-space-5);
+  color: var(--fluy-color-muted);
+  line-height: 1.5;
 }
 
 h1 {
-  margin-bottom: 8px;
-}
-
-form {
-  margin-top: 28px;
-}
-
-section + section {
-  margin-top: 32px;
-}
-
-h2 {
-  font-size: 1.125rem;
-  margin: 0 0 8px;
-}
-
-.section-description {
-  color: var(--ion-color-medium);
-  margin: 0 0 12px;
-}
-
-.field-note {
-  display: block;
-  margin: 6px 16px 0;
-}
-
-.field-note {
-  color: var(--ion-color-medium);
-}
-
-.suggestions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: var(--fluy-font-weight-bold);
+  letter-spacing: -0.03em;
 }
 
 .general-error {
-  margin-top: 24px;
+  margin: var(--fluy-space-5) 0 0;
 }
 
-ion-button[type="submit"] {
-  margin-top: 32px;
+ion-button[type='submit'] {
+  min-height: 50px;
+  margin: var(--fluy-space-6) 0 0;
 }

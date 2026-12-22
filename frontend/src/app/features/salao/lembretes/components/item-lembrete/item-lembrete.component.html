@@ -43,15 +43,16 @@
   <p class="lembrete__texto">{{ lembrete().texto }}</p>
 
   @if (!somenteLeitura()) {
-    <details class="lembrete__detalhes" [open]="!compacto()">
-      <summary>Ações do lembrete</summary>
       <div class="lembrete__acoes">
-        <ion-button size="small" (click)="concluir.emit(lembrete().id)">
+        <ion-button
+          class="fluy-botao-suave"
+          size="small"
+          (click)="concluir.emit(lembrete().id)">
           Concluir
         </ion-button>
         <ion-button
           size="small"
-          fill="outline"
+          class="fluy-botao-suave"
           (click)="editar.emit(lembrete())"
         >
           Editar
@@ -65,6 +66,5 @@
           Excluir
         </ion-button>
       </div>
-    </details>
   }
 </article>

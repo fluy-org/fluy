@@ -30,6 +30,9 @@ import { NavegacaoPainelComponent } from '@app/shared/components/navegacao-paine
 import { ToastService } from '@app/shared/services/toast.service';
 import { formatarWhatsapp } from '@app/shared/utils/formatacao';
 import { GaleriaClienteComponent } from '@app/features/salao/anexos/components/galeria-cliente/galeria-cliente.component';
+import { addIcons } from 'ionicons';
+import { calendarOutline } from 'ionicons/icons';
+import { EstadoVazioComponent } from '@app/shared/components/estado-vazio/estado-vazio.component';
 
 @Component({
   selector: 'app-cliente-ficha',
@@ -37,6 +40,7 @@ import { GaleriaClienteComponent } from '@app/features/salao/anexos/components/g
   styleUrls: ['./cliente-ficha.page.scss'],
   standalone: true,
   imports: [
+    EstadoVazioComponent,
     FormularioClienteComponent,
     GaleriaClienteComponent,
     HeaderComponent,
@@ -99,6 +103,10 @@ export class ClienteFichaPage implements OnInit {
     const digitos = ficha.whatsapp.replace(/\D/g, '');
     return digitos ? `https://wa.me/${digitos}` : '';
   });
+
+  constructor() {
+    addIcons({ calendarOutline });
+  }
 
   ngOnInit(): void {
     void this.carregar();

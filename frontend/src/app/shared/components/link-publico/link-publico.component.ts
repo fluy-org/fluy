@@ -15,6 +15,7 @@ import { addIcons } from 'ionicons';
 import {
   checkmarkOutline,
   copyOutline,
+  openOutline,
   shareSocialOutline,
 } from 'ionicons/icons';
 
@@ -28,9 +29,7 @@ import {
 })
 export class LinkPublicoComponent {
   readonly subdominio = input<string | null | undefined>();
-  readonly urlManual = input<string | null | undefined>(undefined, {
-    alias: 'url',
-  });
+  readonly url = input<string | null | undefined>();
   readonly titulo = input<string>('Página de agendamento');
   readonly subtitulo = input<string>(
     'Compartilhe este link para suas clientes agendarem diretamente com o seu salão.',
@@ -39,11 +38,10 @@ export class LinkPublicoComponent {
 
   readonly copiando = signal(false);
   readonly copiado = signal(false);
-  readonly mensagemFeedback = signal<string | null>(null);
   readonly erroFeedback = signal<string | null>(null);
 
   readonly urlFinal = computed(() => {
-    const url = this.urlManual();
+    const url = this.url();
     if (url) {
       return url;
     }
@@ -59,10 +57,15 @@ export class LinkPublicoComponent {
     ).toString();
   });
 
+  readonly enderecoVisivel = computed(() =>
+    this.urlFinal().replace(/^https?:\/\//, ''),
+  );
+
   constructor() {
     addIcons({
       copyOutline,
       checkmarkOutline,
+      openOutline,
       shareSocialOutline,
     });
   }
@@ -79,10 +82,8 @@ export class LinkPublicoComponent {
     try {
       await navigator.clipboard.writeText(url);
       this.copiado.set(true);
-      this.mensagemFeedback.set('Link copiado com sucesso!');
       setTimeout(() => {
         this.copiado.set(false);
-        this.mensagemFeedback.set(null);
       }, 3000);
     } catch {
       this.erroFeedback.set(

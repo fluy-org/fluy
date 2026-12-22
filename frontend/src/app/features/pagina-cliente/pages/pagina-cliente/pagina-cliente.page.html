@@ -7,8 +7,13 @@
   } @else if (estado() === 'erro') {
   <div class="estado-pagina estado-erro">
     <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+    @if (salaoInexistente()) {
     <h1>Salão não encontrado</h1>
-    <ion-text>Confira o endereço informado ou tente novamente.</ion-text>
+    <ion-text>Confira o endereço com o salão.</ion-text>
+    } @else {
+    <h1>Não foi possível abrir a página</h1>
+    <ion-text>Verifique sua conexão e tente novamente.</ion-text>
+    }
     <ion-button type="button" fill="outline" (click)="recarregar()">
       Tentar novamente
     </ion-button>
@@ -95,9 +100,10 @@
           >Seu horário foi reservado e já aparece na agenda do salão.</ion-text
         >
         <ion-text>
-          {{ formatarDataPorExtenso(dataSelecionada()) }} às {{ horaSelecionada() }} · {{
-          procedimentoSelecionado()?.nome }}
+          {{ formatarDataPorExtenso(dataSelecionada()) }} às {{
+          horaSelecionada() }}
         </ion-text>
+        <strong>{{ procedimentoSelecionado()?.nome }}</strong>
       </section>
       <div class="acao-confirmacao">
         @if (erroAgendamento()) {
@@ -129,7 +135,7 @@
         <ion-button
           type="button"
           expand="block"
-          fill="outline"
+          class="fluy-botao-suave"
           [disabled]="baixandoCalendario()"
           (click)="baixarCalendarioCriado()"
         >
@@ -144,7 +150,7 @@
         <ion-button
           type="button"
           expand="block"
-          fill="outline"
+          class="fluy-botao-suave"
           (click)="abrirMeusAgendamentosAposConfirmar()"
         >
           Ver meus agendamentos
@@ -152,7 +158,7 @@
         <ion-button
           type="button"
           expand="block"
-          [fill]="mostrarBotaoWhatsappPagamentoFinal() ? 'clear' : 'solid'"
+          [class.fluy-botao-suave]="mostrarBotaoWhatsappPagamentoFinal()"
           (click)="fecharAgendamentoConfirmado()"
         >
           Fechar
@@ -187,16 +193,17 @@
         (mudarMes)="mudarMesDoCalendario($event)"
         (selecionarData)="alterarData($event)"
         (selecionarHora)="selecionarHora($event)"
+        (tentarNovamente)="recarregarHorarios()"
       ></app-escolha-horario>
 
       @if (horaSelecionada(); as hora) {
       <section class="selecao-atual" aria-live="polite">
         <div>
-          <ion-text>Horário selecionado</ion-text>
-          <strong>{{ formatarDataPorExtenso(dataSelecionada()) }} às {{ hora }}</strong>
+          <ion-text>{{ formatarDataPorExtenso(dataSelecionada()) }}</ion-text>
+          <strong>{{ hora }}</strong>
         </div>
         <ion-button type="button" expand="block" (click)="revisarAgendamento()">
-          Revisar agendamento
+          Revisar
         </ion-button>
       </section>
       } } @else {
@@ -211,12 +218,13 @@
         [carregando]="carregandoCatalogo()"
         [erro]="erroCatalogo()"
         (selecionar)="selecionarProcedimento($event)"
+        (tentarNovamente)="abrirCatalogo()"
       ></app-catalogo-procedimentos>
 
       @if (procedimentoSelecionado(); as procedimento) {
       <section class="selecao-atual" aria-live="polite">
         <div>
-          <ion-text>Procedimento selecionado</ion-text>
+          <ion-text>Selecionado</ion-text>
           <strong>{{ procedimento.nome }}</strong>
         </div>
         <ion-button
@@ -224,7 +232,7 @@
           expand="block"
           (click)="abrirEscolhaHorario()"
         >
-          Escolher data e horário
+          Escolher horário
         </ion-button>
       </section>
       } } } @else {
@@ -240,15 +248,16 @@
       <section class="informacoes-salao" aria-label="Informações do salão">
         <div>
           <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
-          <ion-text>{{ formatarEndereco(salaoAtual) }}</ion-text>
-          <a
-            [href]="gerarUrlMapa(salaoAtual)"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="link-mapa"
-          >
-            Abrir no mapa
-          </a>
+          <span class="endereco">
+            <ion-text>{{ formatarEndereco(salaoAtual) }}</ion-text>
+            <a
+              [href]="gerarUrlMapa(salaoAtual)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link-mapa"
+              >Abrir no mapa</a
+            >
+          </span>
         </div>
         <div>
           <ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon>
@@ -278,12 +287,12 @@
         </div>
 
         <ion-button type="button" expand="block" (click)="abrirCatalogo()">
-          Continuar como {{ clienteAtual.nome }}
+          Agendar horário
         </ion-button>
         <ion-button
           type="button"
           expand="block"
-          fill="outline"
+          class="fluy-botao-suave"
           (click)="abrirMeusAgendamentos()"
         >
           Meus agendamentos
@@ -291,19 +300,10 @@
         <ion-button
           type="button"
           expand="block"
-          fill="clear"
-          (click)="agendarComoOutraPessoa()"
-        >
-          Agendar como outra pessoa
-        </ion-button>
-        <ion-button
-          type="button"
-          expand="block"
-          fill="clear"
-          color="medium"
+          class="fluy-botao-suave"
           (click)="sair()"
         >
-          Sair
+          Sair ou trocar de pessoa
         </ion-button>
       </section>
       } @else if (exibirFormulario()) {
@@ -313,7 +313,7 @@
           <div>
             <h2>Vamos começar</h2>
             <ion-text
-              >Informe seus dados para acessar os agendamentos.</ion-text
+              >Informe seus dados para agendar.</ion-text
             >
           </div>
         </div>
@@ -326,12 +326,26 @@
             maxlength="200"
             placeholder="Como podemos chamar você?"
           ></ion-input>
+          <app-field-error [control]="formulario.controls.nome"></app-field-error>
 
-          <app-campo-whatsapp formControlName="whatsapp"></app-campo-whatsapp>
+          <app-campo-whatsapp
+            formControlName="whatsapp"
+            textoApoio="O salão pode usar este número para falar com você sobre seus agendamentos."
+          ></app-campo-whatsapp>
+          <app-field-error
+            [control]="formulario.controls.whatsapp"
+          ></app-field-error>
 
-          <ion-checkbox formControlName="consentimento_privacidade">
+          <ion-checkbox
+            formControlName="consentimento_privacidade"
+            labelPlacement="end"
+            justify="start"
+          >
             Concordo com o uso dos meus dados para identificação e agendamentos.
           </ion-checkbox>
+          <app-field-error
+            [control]="formulario.controls.consentimento_privacidade"
+          ></app-field-error>
 
           <ion-button
             class="link-privacidade"
@@ -347,6 +361,8 @@
           <ion-text class="aviso-privacidade">
             Seu nome, WhatsApp e identificador deste dispositivo serão usados
             para reconhecer você e administrar seus agendamentos neste salão.
+            O salão pode enviar mensagens para o seu WhatsApp sobre eles, como
+            avisos de remarcação ou cancelamento.
             Para exercer seus direitos sobre esses dados, entre em contato
             diretamente com o salão.
           </ion-text>

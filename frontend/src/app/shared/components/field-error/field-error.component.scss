@@ -1,8 +1,14 @@
 :host {
   display: block;
-  margin: 6px 16px 0;
+  margin: 4px 2px 0;
+}
+
+// Sem erro, o componente vazio não pode ocupar um espaço entre os campos.
+:host(:empty) {
+  display: none;
 }
 
 ion-note {
   display: block;
+  font-size: var(--fluy-font-size-small);
 }

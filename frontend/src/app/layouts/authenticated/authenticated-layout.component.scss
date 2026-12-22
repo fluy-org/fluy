@@ -11,3 +11,58 @@ ion-split-pane {
   --color: var(--ion-color-danger);
   margin-top: var(--fluy-space-3);
 }
+
+.gaveta-painel {
+  --height: auto;
+  --max-width: 620px;
+  --border-radius: 24px 24px 0 0;
+}
+
+.gaveta {
+  padding: 28px var(--fluy-space-4)
+    max(var(--fluy-space-3), env(safe-area-inset-bottom, 0px));
+}
+
+.gaveta h2 {
+  margin: 0 0 var(--fluy-space-4);
+  font-size: 1.125rem;
+  font-weight: var(--fluy-font-weight-bold);
+}
+
+.gaveta__destinos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--fluy-space-3);
+}
+
+.gaveta__destino {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fluy-space-2);
+  min-height: 92px;
+  padding: var(--fluy-space-2);
+  border: 0;
+  border-radius: 18px;
+  background: var(--fluy-color-surface-muted);
+  color: var(--fluy-color-title);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--fluy-font-weight-medium);
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.gaveta__destino:focus-visible {
+  outline: 2px solid var(--fluy-color-focus);
+}
+
+.gaveta__destino ion-icon {
+  color: var(--fluy-color-primary);
+  font-size: 26px;
+}
+
+.gaveta__sair {
+  margin: var(--fluy-space-3) 0 0;
+}

@@ -61,6 +61,39 @@ export function calcularProximoIntervalo(
   };
 }
 
+const DURACAO_PAUSA_MIN = 60;
+const INICIO_ALMOCO_MIN = 12 * 60;
+
+/** Abre uma pausa de uma hora no período: no almoço quando couber, senão no meio. */
+export function dividirComPausa(
+  janela: Pick<JanelaSemanalItem, 'hora_inicio' | 'hora_fim'>,
+): Array<{ hora_inicio: string; hora_fim: string }> | null {
+  const inicio = horaParaMinutos(janela.hora_inicio);
+  const fim = horaParaMinutos(janela.hora_fim);
+
+  if (fim - inicio < DURACAO_PAUSA_MIN + 60) {
+    return null;
+  }
+
+  const almocoCabe =
+    inicio < INICIO_ALMOCO_MIN && fim > INICIO_ALMOCO_MIN + DURACAO_PAUSA_MIN;
+  const inicioPausa = almocoCabe
+    ? INICIO_ALMOCO_MIN
+    : Math.floor((inicio + fim - DURACAO_PAUSA_MIN) / 2 / 30) * 30;
+
+  if (inicioPausa <= inicio) {
+    return null;
+  }
+
+  return [
+    { hora_inicio: janela.hora_inicio, hora_fim: minutosParaHora(inicioPausa) },
+    {
+      hora_inicio: minutosParaHora(inicioPausa + DURACAO_PAUSA_MIN),
+      hora_fim: janela.hora_fim,
+    },
+  ];
+}
+
 export function serializarJanelas(janelas: JanelaSemanalItem[]): string {
   const ordenadas = [...janelas].sort((a, b) => {
     if (a.dia_semana !== b.dia_semana) {

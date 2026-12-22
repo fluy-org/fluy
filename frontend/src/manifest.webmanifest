@@ -8,8 +8,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#fff8f9",
-  "theme_color": "#e57d90",
+  "background_color": "#100c27",
+  "theme_color": "#100c27",
   "icons": [
     {
       "src": "assets/icon/fluy-icon-192.png",

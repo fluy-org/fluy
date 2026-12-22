@@ -9,9 +9,21 @@
 
 .ficha {
   display: grid;
-  gap: var(--fluy-space-6);
+  gap: var(--fluy-space-4);
   width: min(100%, 960px);
   margin: 0 auto;
+}
+
+.bloco {
+  min-width: 0;
+  padding: var(--fluy-space-4);
+  border-radius: 20px;
+  background: var(--fluy-color-surface);
+  box-shadow: var(--fluy-shadow-md);
+}
+
+.criar-agendamento {
+  margin-top: var(--fluy-space-3);
 }
 
 .bloco__titulo {
@@ -28,7 +40,7 @@
   gap: var(--fluy-space-3);
 }
 
-.cabecalho h1 {
+.cabecalho h2 {
   margin: 0;
   color: var(--fluy-color-title);
 }
@@ -65,23 +77,19 @@
 }
 
 .acoes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
   gap: var(--fluy-space-2);
+  max-width: 420px;
   margin-top: var(--fluy-space-4);
 }
 
 .acoes ion-button {
+  --padding-start: 8px;
+  --padding-end: 8px;
+  min-width: 0;
+  min-height: 42px;
   margin: 0;
+  font-size: 14px;
 }
 
-.vazio {
-  margin: 0;
-  color: var(--fluy-color-muted);
-}
-
-div.vazio {
-  display: grid;
-  justify-items: start;
-  gap: var(--fluy-space-3);
-}

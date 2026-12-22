@@ -12,7 +12,6 @@ header .passo { display: grid; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; 
 .mini-recibo-linha { display: flex; justify-content: space-between; align-items: baseline; gap: var(--fluy-space-2); font-size: var(--fluy-font-size-body); }
 .mini-recibo-linha ion-text { color: var(--fluy-color-muted); }
 .mini-recibo-linha strong { color: var(--fluy-color-title); text-align: right; }
-.mini-recibo-linha--destaque { padding-block: var(--fluy-space-2); border-block: 1px solid var(--fluy-color-border-soft); }
 .mini-recibo-linha--destaque strong { color: var(--fluy-color-primary); font-size: 1.05rem; }
 .pagamento-sinal, .pagamento-escolha { display: grid; gap: var(--fluy-space-3); padding: var(--fluy-space-4); border: 1px solid var(--fluy-color-border-soft); border-radius: var(--fluy-radius-lg); background: var(--fluy-color-surface); }
 .sinal-destaque { display: flex; justify-content: space-between; align-items: center; }
@@ -32,7 +31,7 @@ header .passo { display: grid; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; 
 .opcao-info strong { color: var(--fluy-color-title); font-size: var(--fluy-font-size-body); }
 .opcao-info ion-text { color: var(--fluy-color-muted); font-size: var(--fluy-font-size-small); }
 .opcao-apoio { font-size: var(--fluy-font-size-xs); font-style: italic; }
-.pagamento-aviso { border-left: 4px solid var(--fluy-color-primary); }
+.link-mapa { width: fit-content; padding-block: var(--fluy-space-1); color: var(--fluy-color-primary-hover); font-weight: var(--fluy-font-weight-semibold); text-decoration: none; }
 .resumo > div { display: flex; gap: var(--fluy-space-3); align-items: flex-start; }
 .resumo ion-icon { flex: 0 0 auto; color: var(--fluy-color-primary); font-size: 1.25rem; }
 .resumo > div > div { display: grid; gap: var(--fluy-space-1); min-width: 0; }

@@ -86,9 +86,8 @@ ion-item {
 ion-card {
   --background: var(--fluy-color-surface);
   --color: var(--fluy-color-body);
-  border: 1px solid var(--fluy-color-border-soft);
   border-radius: 18px;
-  box-shadow: var(--fluy-shadow-sm);
+  box-shadow: var(--fluy-shadow-md);
 }
 
 ion-button {
@@ -136,18 +135,35 @@ ion-badge[color='medium'] {
 }
 
 ion-button[fill='outline'] {
+  --border-width: 1px;
   --border-color: var(--fluy-color-primary);
   --color: var(--fluy-color-primary);
 }
 
-ion-searchbar {
-  --background: var(--fluy-color-input);
+/* O [class] vence a especificidade dos estilos internos do Ionic. */
+ion-searchbar[class] {
+  --background: var(--fluy-color-surface-muted);
   --color: var(--fluy-color-body);
   --placeholder-color: var(--fluy-color-placeholder);
   --icon-color: var(--fluy-color-muted);
   --clear-button-color: var(--fluy-color-muted);
   --box-shadow: none;
   --border-radius: 14px;
+  padding: 0;
+}
+
+ion-searchbar[class] .searchbar-input-container {
+  height: 46px;
+}
+
+ion-searchbar[class] input.searchbar-input {
+  font-size: 15px;
+}
+
+/* Sem rótulo, a seta ficaria colada no texto em vez de no fim do campo. */
+ion-select:not(ion-item ion-select)::part(inner) {
+  width: 100%;
+  justify-content: space-between;
 }
 
 ion-input,
@@ -155,12 +171,14 @@ ion-textarea {
   --color: var(--fluy-color-body);
 }
 
-ion-input,
-ion-textarea,
-ion-select {
+ion-input[class],
+ion-textarea[class],
+ion-select[class] {
   --placeholder-color: var(--fluy-color-placeholder);
   --placeholder-opacity: 1;
   --highlight-color-focused: var(--fluy-color-focus);
+  --highlight-color-valid: var(--fluy-color-focus);
+  --highlight-height: 0px;
   font-size: var(--fluy-font-size-body);
 }
 
@@ -186,12 +204,12 @@ ion-select::part(icon) {
 ion-input:not(ion-item ion-input):not([fill='outline']),
 ion-textarea:not(ion-item ion-textarea):not([fill='outline']),
 ion-select:not(ion-item ion-select):not([fill='outline']) {
-  --background: var(--fluy-color-input);
+  --background: transparent;
   --padding-start: var(--fluy-space-3);
   --padding-end: var(--fluy-space-3);
   background: var(--fluy-color-input);
-  border: 1px solid var(--fluy-color-border);
-  border-radius: var(--fluy-radius-md);
+  border: 1px solid var(--fluy-color-border-soft);
+  border-radius: var(--fluy-radius-lg);
 }
 
 ion-textarea:not(ion-item ion-textarea):not([fill='outline']) {
@@ -200,13 +218,27 @@ ion-textarea:not(ion-item ion-textarea):not([fill='outline']) {
 }
 
 ion-select:not(ion-item ion-select):not([fill='outline']) {
-  min-height: 44px;
+  min-height: 46px;
+}
+
+/* Mesma altura do ion-input com rótulo, para campos lado a lado alinharem. */
+ion-select.select-label-placement-stacked:not(ion-item ion-select):not([fill='outline']) {
+  min-height: 58px;
 }
 
 ion-input:not(ion-item ion-input):not([fill='outline']):focus-within,
 ion-textarea:not(ion-item ion-textarea):not([fill='outline']):focus-within,
 ion-select:not(ion-item ion-select):not([fill='outline']):focus-within {
   border-color: var(--fluy-color-focus);
+}
+
+ion-input:not(ion-item ion-input).ng-invalid.ng-touched,
+ion-textarea:not(ion-item ion-textarea).ng-invalid.ng-touched,
+ion-select:not(ion-item ion-select).ng-invalid.ng-touched,
+ion-input:not(ion-item ion-input)[data-invalido='true'],
+app-campo-whatsapp.ng-invalid.ng-touched ion-input:not(ion-item ion-input) {
+  --border-color: var(--fluy-color-danger);
+  border-color: var(--fluy-color-danger) !important;
 }
 
 ion-modal {
@@ -250,6 +282,42 @@ ion-menu ion-toolbar {
  */
 /* @import '@ionic/angular/css/palettes/dark.system.css'; */
 
+/* Ação principal de um bloco de conteúdo: mesmo tamanho em toda a ficha. */
+.fluy-acao-secao {
+  min-height: 44px;
+  margin-inline: 0;
+  margin-bottom: 0;
+}
+
+/* A sombra padrão do Ionic vira uma faixa cinza sob o cabeçalho no tema claro. */
+ion-header[class] {
+  box-shadow: none;
+}
+
+/* Evita que o texto pareça cortado ao passar por baixo do cabeçalho. */
+.fluy-cabecalho-suave {
+  position: relative;
+  box-shadow: none;
+}
+
+.fluy-cabecalho-suave::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 16px;
+  background: linear-gradient(var(--fluy-color-background), transparent);
+  pointer-events: none;
+}
+
+/*
+ * No iPhone, o Ionic soma a altura do teclado ao espaçamento da rolagem. Quando
+ * a tela também encolhe, a área de rolagem passa do próprio limite e cobre as
+ * barras de ação logo abaixo.
+ */
+ion-content:not([fullscreen]) {
+  overflow: hidden;
+}
+
 /*
  * Área de rolagem segura para todas as páginas.
  * O espaço fixo também protege a última ação nos simuladores de celular,
@@ -263,4 +331,87 @@ ion-menu ion-toolbar {
 
 .fluy-page-safe.fluy-page-with-bottom-navigation {
   --padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Rodapé de formulário: fica fora do ion-content para nunca sair da tela. */
+.fluy-rodape-formulario {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: var(--fluy-space-3);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--fluy-color-border-soft);
+  background: var(--fluy-color-surface);
+}
+
+.fluy-rodape-formulario ion-button {
+  min-height: 44px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.fluy-submit-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  padding: 0;
+}
+
+/* Ação secundária: tem fundo, sem competir com o degradê da ação principal. */
+ion-button.fluy-botao-suave:not([fill='outline']):not([fill='clear']):not([color]) {
+  --background: var(--fluy-color-surface-muted);
+  --background-hover: var(--fluy-color-decorative-light);
+  --background-activated: var(--fluy-color-decorative-light);
+  --box-shadow: none;
+  --color: var(--fluy-color-primary);
+  min-height: 44px;
+  font-size: 14px;
+}
+
+/* Especificidade zero: a tela ainda consegue dar o próprio respiro. */
+:where(ion-button.fluy-botao-suave) {
+  margin: 0;
+}
+
+/* O "small" do Ionic tem 28px, difícil de acertar com o dedo. */
+ion-button[size='small'] {
+  min-height: 40px;
+  font-size: 13px;
+}
+
+/* Com a barra inferior logo abaixo, quem cuida da área segura é ela. */
+.fluy-rodape-formulario--com-navegacao {
+  padding-bottom: 12px;
+}
+
+@media (min-width: 901px) {
+  .fluy-rodape-formulario {
+    grid-template-columns: minmax(0, 200px) minmax(0, 320px);
+    justify-content: center;
+  }
+}
+
+/* O texto de ajuda nasce encostado na borda do campo. */
+ion-input:not(ion-item ion-input):not([fill='outline']) .input-bottom {
+  padding: 0 var(--fluy-space-3) var(--fluy-space-2);
+  border-top: 0;
+}
+
+/* Nome de procedimento comprido quebra em duas linhas em vez de sumir com reticências. */
+ion-select::part(text),
+ion-select-popover ion-radio::part(label) {
+  white-space: normal;
+}
+
+/* No Android o Ionic escreve abas e botões de aviso em maiúsculas, e o texto é cortado. */
+ion-segment-button {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+ion-alert .alert-button-group .alert-button.alert-button {
+  text-transform: none;
 }

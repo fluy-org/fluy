@@ -1,0 +1,147 @@
+<ion-header>
+  <app-header titulo="Revisão do salão" voltarPara="/painel/agenda"></app-header>
+  @if (setup(); as s) {
+    <app-status-operacao
+      [setup]="s"
+      [mostrarRevisao]="false"
+      (compartilhar)="compartilhar()"
+    ></app-status-operacao>
+  }
+</ion-header>
+
+<ion-content class="fluy-page-safe">
+  <main class="page-content">
+    @if (carregando()) {
+      <div class="feedback" role="status">
+        <ion-spinner name="crescent" aria-label="Carregando revisão"></ion-spinner>
+      </div>
+    } @else if (erro()) {
+      <div class="feedback" role="alert">
+        <ion-text color="danger">{{ erro() }}</ion-text>
+        <ion-button fill="outline" (click)="carregar()">Tentar novamente</ion-button>
+      </div>
+    } @else {
+      <section class="bloco" aria-labelledby="revisao-procedimentos">
+        <div class="bloco__cabecalho">
+          <h2 id="revisao-procedimentos">Procedimentos</h2>
+          <ion-button
+            class="fluy-botao-suave"
+            size="small"
+            routerLink="/painel/procedimentos"
+            [queryParams]="retorno"
+            aria-label="Editar procedimentos"
+          >
+            Editar
+          </ion-button>
+        </div>
+        @for (procedimento of procedimentosAtivos(); track procedimento.id) {
+          <div class="linha">
+            <ion-text class="linha__rotulo">{{ procedimento.nome }}</ion-text>
+            <ion-text class="linha__valor">
+              {{ formatarDuracao(procedimento.duracao_min) }} ·
+              {{ formatarValor(procedimento.preco) }}
+            </ion-text>
+          </div>
+        } @empty {
+          <app-estado-vazio
+            icone="cut-outline"
+            titulo="Nenhum procedimento ativo"
+            descricao="Cadastre pelo menos um para suas clientes agendarem."
+          ></app-estado-vazio>
+        }
+      </section>
+
+      <section class="bloco" aria-labelledby="revisao-horarios">
+        <div class="bloco__cabecalho">
+          <h2 id="revisao-horarios">Dias e horários</h2>
+          <ion-button
+            class="fluy-botao-suave"
+            size="small"
+            routerLink="/painel/disponibilidade"
+            [queryParams]="retorno"
+            aria-label="Editar dias e horários"
+          >
+            Editar
+          </ion-button>
+        </div>
+        @if (temHorarios()) {
+          @for (agenda of agendas(); track $index) {
+            @if (agendas().length > 1) {
+              <h3>{{ agenda.nome }}</h3>
+            }
+            @for (dia of agenda.dias; track dia.nome) {
+              <div class="linha" [class.linha--fechada]="!dia.horarios">
+                <ion-text class="linha__rotulo">{{ dia.nome }}</ion-text>
+                <ion-text>{{ dia.horarios || 'Fechado' }}</ion-text>
+              </div>
+            }
+          }
+        } @else {
+          <app-estado-vazio
+            icone="time-outline"
+            titulo="Nenhum dia aberto"
+            descricao="Defina quando você atende para liberar a agenda."
+          ></app-estado-vazio>
+        }
+      </section>
+
+      <section class="bloco" aria-labelledby="revisao-recebimento">
+        <div class="bloco__cabecalho">
+          <h2 id="revisao-recebimento">Recebimento</h2>
+          <ion-button
+            class="fluy-botao-suave"
+            size="small"
+            routerLink="/painel/configuracao"
+            [queryParams]="{ aba: 'recebimento', retorno: '/painel/revisao' }"
+            aria-label="Editar recebimento"
+          >
+            Editar
+          </ion-button>
+        </div>
+        @if (formaRecebimento(); as forma) {
+          <div class="linha">
+            <ion-text class="linha__rotulo">Como você recebe</ion-text>
+            <ion-text>{{ forma }}</ion-text>
+          </div>
+        } @else {
+          <app-estado-vazio
+            icone="wallet-outline"
+            titulo="Forma de recebimento não definida"
+            descricao="Sem escolher, suas clientes pagam direto no salão."
+          ></app-estado-vazio>
+        }
+      </section>
+
+      @if (salao(); as dados) {
+        <section class="bloco" aria-labelledby="revisao-dados">
+          <div class="bloco__cabecalho">
+            <h2 id="revisao-dados">Dados do salão</h2>
+            <ion-button
+              class="fluy-botao-suave"
+              size="small"
+              routerLink="/painel/configuracao"
+              [queryParams]="{ aba: 'dados', retorno: '/painel/revisao' }"
+              aria-label="Editar dados do salão"
+            >
+              Editar
+            </ion-button>
+          </div>
+          <div class="linha">
+            <ion-text class="linha__rotulo">Nome</ion-text>
+            <ion-text>{{ dados.nome }}</ion-text>
+          </div>
+          <div class="linha">
+            <ion-text class="linha__rotulo">WhatsApp</ion-text>
+            <ion-text>{{ formatarWhatsapp(dados.contato_whatsapp) }}</ion-text>
+          </div>
+          <div class="linha">
+            <ion-text class="linha__rotulo">Endereço</ion-text>
+            <ion-text>{{ dados.endereco || 'Não informado' }}</ion-text>
+          </div>
+        </section>
+      }
+    }
+  </main>
+</ion-content>
+
+<app-navegacao-painel></app-navegacao-painel>

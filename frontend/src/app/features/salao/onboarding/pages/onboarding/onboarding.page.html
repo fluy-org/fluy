@@ -1,8 +1,15 @@
-<ion-header>
+<ion-header class="fluy-cabecalho-suave">
   <ion-toolbar>
     <ion-title>Crie seu salão</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="sair()" [disabled]="saindo()">
+      <ion-button
+        class="botao-sair"
+        fill="clear"
+        color="medium"
+        size="small"
+        (click)="sair()"
+        [disabled]="saindo()"
+      >
         {{ saindo() ? 'Saindo...' : 'Sair' }}
       </ion-button>
     </ion-buttons>
@@ -11,10 +18,12 @@
 
 <ion-content class="ion-padding fluy-page-safe">
   <main>
-    <ion-text>
+    <div class="introducao">
       <h1>Vamos preparar seu salão</h1>
-      <p>Comece com as informações que suas clientes vão encontrar.</p>
-    </ion-text>
+      <ion-text>
+        Comece com as informações que suas clientes vão encontrar.
+      </ion-text>
+    </div>
 
     <form [formGroup]="formulario" (ngSubmit)="criar()">
       <app-dados-salao-form

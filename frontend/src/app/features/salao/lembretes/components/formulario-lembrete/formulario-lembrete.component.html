@@ -4,16 +4,37 @@
 
 <ion-content class="ion-padding fluy-page-safe">
   <form [formGroup]="formulario" (ngSubmit)="enviarFormulario()">
+    @if (clienteNome(); as nome) {
+      <div class="cliente-escolhida">
+        <ion-text>Cliente: <strong>{{ nome }}</strong></ion-text>
+        <ion-button
+          type="button"
+          fill="clear"
+          size="small"
+          [disabled]="salvando()"
+          (click)="trocarCliente.emit()"
+        >
+          Trocar
+        </ion-button>
+      </div>
+    }
+
     <ion-textarea
       formControlName="texto"
-      label="Texto"
+      label="O que você quer lembrar?"
       labelPlacement="stacked"
       autoGrow="true"
       maxlength="2000"
       placeholder="Ex.: ligar para agendar a manutenção"
     ></ion-textarea>
 
-    <div class="atalhos-data">
+    <div
+      class="atalhos-data"
+      tabindex="-1"
+      role="group"
+      aria-label="Data do lembrete"
+      [attr.data-invalido]="!!erroValidacao() && !dataSelecionada()"
+    >
       <ion-chip
         [outline]="modoData() !== 'semana'"
         [color]="modoData() === 'semana' ? 'primary' : 'medium'"
@@ -55,19 +76,29 @@
       <p class="mensagem-erro">{{ erroExterno() }}</p>
     }
 
-    <div class="acoes-formulario">
-      <ion-button
-        type="button"
-        fill="outline"
-        [disabled]="salvando()"
-        (click)="cancelarFormulario()"
-      >
-        Cancelar
-      </ion-button>
-
-      <ion-button type="submit" [disabled]="salvando()">
-        {{ salvando() ? 'Salvando...' : 'Salvar lembrete' }}
-      </ion-button>
-    </div>
+    <button
+      type="submit"
+      class="fluy-submit-oculto"
+      tabindex="-1"
+      aria-hidden="true"
+    ></button>
   </form>
 </ion-content>
+<div class="fluy-rodape-formulario">
+  <ion-button
+    type="button"
+    fill="clear"
+    color="medium"
+    [disabled]="salvando()"
+    (click)="cancelarFormulario()"
+  >
+    Cancelar
+  </ion-button>
+  <ion-button
+    type="button"
+    [disabled]="salvando()"
+    (click)="enviarFormulario()"
+  >
+    {{ salvando() ? 'Salvando...' : 'Salvar lembrete' }}
+  </ion-button>
+</div>

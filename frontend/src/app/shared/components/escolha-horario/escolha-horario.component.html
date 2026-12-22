@@ -27,7 +27,7 @@
       <ion-spinner name="crescent"></ion-spinner>
       <ion-text>Buscando horários disponíveis...</ion-text>
     </div>
-  } @else if (data() && horarios().length === 0) {
+  } @else if (data() && horarios().length === 0 && !erro()) {
     <ion-text class="vazio">Não há horários livres nesta data. Escolha outro dia.</ion-text>
   } @else if (horarios().length > 0) {
     <div class="horarios-secao">
@@ -83,9 +83,8 @@
     <div class="encaixe-secao">
       <ion-button
         type="button"
-        fill="clear"
         size="small"
-        class="encaixe-toggle"
+        class="encaixe-toggle fluy-botao-suave"
         [attr.aria-expanded]="encaixeAberto()"
         (click)="alternarEncaixe()"
       >

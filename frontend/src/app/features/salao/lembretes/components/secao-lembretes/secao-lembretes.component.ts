@@ -23,6 +23,9 @@ import type { EscopoAnotacao } from '@app/shared/contracts';
 import { VerMaisComponent } from '@app/shared/components/ver-mais/ver-mais.component';
 import { ToastService } from '@app/shared/services/toast.service';
 import { extrairDataCivil } from '@app/shared/utils/data-civil';
+import { addIcons } from 'ionicons';
+import { notificationsOutline } from 'ionicons/icons';
+import { EstadoVazioComponent } from '@app/shared/components/estado-vazio/estado-vazio.component';
 
 // Bloco embutível (exceção registrada no CLAUDE.md do frontend): a ficha e o
 // detalhe do agendamento listam e gerenciam lembretes do mesmo jeito, só com
@@ -34,6 +37,7 @@ import { extrairDataCivil } from '@app/shared/utils/data-civil';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EstadoVazioComponent,
     FormularioLembreteComponent,
     IonButton,
     IonModal,
@@ -79,6 +83,7 @@ export class SecaoLembretesComponent {
   readonly erroFormulario = signal<string | null>(null);
 
   constructor() {
+    addIcons({ notificationsOutline });
     effect(() => {
       const escopo = this.escopo();
 

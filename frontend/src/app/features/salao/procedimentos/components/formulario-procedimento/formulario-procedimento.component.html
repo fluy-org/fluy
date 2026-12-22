@@ -20,14 +20,14 @@
         <div class="campo-imagem-cabecalho">
           <div>
             <strong id="titulo-imagem-procedimento">
-              Imagem do procedimento
+              Foto do procedimento (opcional)
             </strong>
             <p>JPEG, PNG ou WebP de até 5 MB.</p>
           </div>
 
           <label class="seletor-imagem">
             <ion-icon name="image-outline" aria-hidden="true"></ion-icon>
-            {{ arquivoImagem() ? 'Trocar imagem' : 'Selecionar imagem' }}
+            {{ arquivoImagem() ? 'Trocar foto' : 'Escolher foto' }}
             <input
               #inputImagem
               type="file"
@@ -88,7 +88,7 @@
       </div>
 
       <ion-textarea
-        label="Descrição"
+        label="Descrição (opcional)"
         labelPlacement="stacked"
         placeholder="Descreva o procedimento"
         [autoGrow]="true"
@@ -97,7 +97,7 @@
 
       <div class="campo-bloco campo-inteiro">
         <ion-textarea
-          label="Orientações antes do procedimento"
+          label="Orientações antes do atendimento (opcional)"
           labelPlacement="stacked"
           placeholder="Ex.: Chegar com o cabelo seco"
           [autoGrow]="true"
@@ -114,6 +114,7 @@
           <ion-select
             [class.campo-invalido]="!!errosCampos()['duracao_min']"
             label="Horas"
+            interface="popover"
             labelPlacement="stacked"
             placeholder="0 h"
             formControlName="duracao_horas"
@@ -126,6 +127,7 @@
           <ion-select
             [class.campo-invalido]="!!errosCampos()['duracao_min']"
             label="Minutos"
+            interface="popover"
             labelPlacement="stacked"
             placeholder="0 min"
             formControlName="duracao_minutos"
@@ -145,7 +147,11 @@
       <section class="bloco-valor-sinal campo-inteiro" aria-labelledby="titulo-valor-sinal">
         <span id="titulo-valor-sinal" class="campo-grupo-rotulo">Valor e sinal</span>
 
-        <div class="campo-bloco" data-campo="preco">
+        <div
+          class="campo-bloco"
+          data-campo="preco"
+          [attr.data-invalido]="!!errosCampos()['preco']"
+        >
           <app-campo-moeda
             label="Preço"
             placeholder="0,00"
@@ -179,6 +185,13 @@
           ></ion-toggle>
         </div>
 
+        @if (sinalSemCobranca() && cobrarSinal() && !sinalDesabilitado()) {
+          <ion-note class="campo-apoio aviso-valor-total">
+            Hoje você recebe só no salão. O sinal só será cobrado quando o Pix
+            pelo site estiver ativo em Configurações.
+          </ion-note>
+        }
+
         @if (cobrarSinal() && !sinalDesabilitado()) {
           <div class="sinal-config">
             <ion-segment
@@ -194,7 +207,11 @@
               </ion-segment-button>
             </ion-segment>
 
-            <div class="campo-bloco" data-campo="valor_sinal">
+            <div
+              class="campo-bloco"
+              data-campo="valor_sinal"
+              [attr.data-invalido]="!!errosCampos()['valor_sinal']"
+            >
               @if (tipoSinal() === 'fixo') {
                 <app-campo-moeda
                   label="Valor do sinal"
@@ -238,11 +255,15 @@
           [class.campo-invalido]="!!errosCampos()['periodo_manutencao_dias']"
           [attr.aria-invalid]="!!errosCampos()['periodo_manutencao_dias']"
           type="number"
-          label="Período de manutenção em dias"
+          label="Retorno sugerido em dias (opcional)"
           labelPlacement="stacked"
           placeholder="30"
           formControlName="periodo_manutencao_dias"
         ></ion-input>
+        <ion-note class="campo-apoio">
+          Ao concluir o atendimento, você ganha um lembrete para chamar a
+          cliente de volta.
+        </ion-note>
         @if (errosCampos()['periodo_manutencao_dias']; as erro) {
           <ion-note color="danger" role="alert" class="campo-erro">{{ erro }}</ion-note>
         }
@@ -259,7 +280,7 @@
 <div class="formulario-actions">
   <ion-button
     type="button"
-    fill="outline"
+    fill="clear"
     color="medium"
     [disabled]="salvando()"
     (click)="cancelarFormulario()"

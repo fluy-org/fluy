@@ -46,9 +46,13 @@ form {
 
 .form-card {
   margin: 0;
-  border: 1px solid var(--fluy-color-booking-border);
+  border: 1px solid transparent;
   border-radius: 16px;
   box-shadow: var(--fluy-shadow-sm);
+}
+
+.form-card-erro {
+  border-color: var(--fluy-color-danger);
 }
 
 .form-card-recolhido {
@@ -108,13 +112,6 @@ form {
   background: var(--fluy-gradient-brand);
   color: var(--fluy-color-primary-contrast);
   font-weight: var(--fluy-font-weight-semibold);
-}
-
-ion-searchbar {
-  --background: var(--fluy-color-input);
-  --border-radius: var(--fluy-radius-md);
-  --box-shadow: none;
-  padding-inline: 0;
 }
 
 .cliente-picker {
@@ -279,9 +276,6 @@ ion-searchbar {
 }
 .cliente-picker ion-searchbar {
   order: -1;
-  padding: 0;
-  border: 1px solid var(--fluy-color-border-soft);
-  border-radius: 10px;
 }
 .section-toggle:focus-visible,
 .cliente-opcao:focus-visible {

@@ -9,6 +9,7 @@ import {
   OnDestroy,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -41,6 +42,7 @@ import {
 import { addIcons } from 'ionicons';
 import { imageOutline } from 'ionicons/icons';
 import { startWith } from 'rxjs';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 const TAMANHO_MAXIMO_IMAGEM_BYTES = 5 * 1024 * 1024;
 const TIPOS_IMAGEM_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
@@ -75,13 +77,19 @@ const MINUTOS_PADRAO = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
   ],
 })
 export class FormularioProcedimentoComponent implements OnDestroy {
-  private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
 
   // Quando recebe um procedimento, o mesmo formulario passa a operar em edicao.
   readonly procedimento = input<ProcedimentoResponseDto | null>(null);
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
   readonly salaoCobraValorTotalOnline = input(false);
+  readonly sinalSemCobranca = input(false);
+  readonly sinalSugerido = input<Pick<
+    ProcedimentoResponseDto,
+    'tipo_sinal' | 'valor_sinal'
+  > | null>(null);
 
   readonly salvar = output<CriarProcedimentoDto>();
   readonly cancelar = output<void>();
@@ -202,6 +210,22 @@ export class FormularioProcedimentoComponent implements OnDestroy {
 
       this.preencherFormulario(procedimento);
       this.limparSelecaoImagem(procedimento?.imagem_url ?? null);
+    });
+
+    // A lista pode terminar de carregar com o formulário já aberto; a sugestão
+    // só entra enquanto a pessoa não mexeu em nada.
+    effect(() => {
+      const sugestao = this.sinalSugerido();
+
+      untracked(() => {
+        if (sugestao && !this.procedimento() && this.formulario.pristine) {
+          this.formulario.patchValue({
+            cobrar_sinal: sugestao.valor_sinal > 0,
+            tipo_sinal: sugestao.tipo_sinal,
+            valor_sinal: sugestao.valor_sinal,
+          });
+        }
+      });
     });
 
     // Desabilita e zera o sinal quando o procedimento e gratuito (preco = 0).
@@ -327,12 +351,10 @@ export class FormularioProcedimentoComponent implements OnDestroy {
     const resultado = this.validarDadosFormulario();
 
     if (!resultado.success) {
-      const mapa = this.mapearErros(resultado.error.issues);
-      this.errosCampos.set(mapa);
-      const primeiroCampo = Object.keys(mapa)[0];
-      if (primeiroCampo) {
-        this.rolarParaCampo(primeiroCampo);
-      }
+      this.errosCampos.set(this.mapearErros(resultado.error.issues));
+      this.feedbackFormulario.avisarCamposInvalidos({
+        container: this.elementRef.nativeElement,
+      });
       return;
     }
 
@@ -392,13 +414,6 @@ export class FormularioProcedimentoComponent implements OnDestroy {
       }
     }
     return mapa;
-  }
-
-  private rolarParaCampo(campo: string): void {
-    const alvo = this.elementRef.nativeElement.querySelector(
-      `[data-campo="${campo}"]`,
-    );
-    alvo?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   private preencherFormulario(

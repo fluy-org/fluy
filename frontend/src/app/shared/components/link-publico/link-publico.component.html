@@ -9,15 +9,13 @@
   @if (urlFinal(); as url) {
     <div class="link-publico-corpo">
       <div class="link-url-box" tabindex="0" aria-label="Link público do salão">
-        <ion-text>{{ url }}</ion-text>
+        <ion-text>{{ enderecoVisivel() }}</ion-text>
       </div>
 
       <div class="link-acoes">
         <ion-button
           type="button"
-          fill="solid"
-          color="primary"
-          size="small"
+          class="fluy-botao-suave"
           [disabled]="copiando()"
           (click)="copiar()"
         >
@@ -29,15 +27,13 @@
             Copiado!
           } @else {
             <ion-icon name="copy-outline" slot="start" aria-hidden="true"></ion-icon>
-            Copiar link
+            Copiar
           }
         </ion-button>
 
         <ion-button
           type="button"
-          fill="outline"
-          color="primary"
-          size="small"
+          class="link-compartilhar"
           (click)="compartilhar()"
         >
           <ion-icon name="share-social-outline" slot="start" aria-hidden="true"></ion-icon>
@@ -45,10 +41,18 @@
         </ion-button>
       </div>
 
+      <ion-button
+        class="fluy-botao-suave"
+        expand="block"
+        [href]="url"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <ion-icon name="open-outline" slot="start" aria-hidden="true"></ion-icon>
+        Ver minha página
+      </ion-button>
+
       <div class="link-feedback" role="status" aria-live="polite">
-        @if (mensagemFeedback(); as msg) {
-          <ion-text color="success"><small>{{ msg }}</small></ion-text>
-        }
         @if (erroFeedback(); as erro) {
           <ion-text color="danger"><small>{{ erro }}</small></ion-text>
         }

@@ -41,7 +41,7 @@ Lista tabular, paginada, do mais recente para o mais antigo, com colunas:
 
 Sinal e restante são distinguidos pelo tipo gravado em cada pagamento (`pagamento_agendamento.tipo`), não pelo método.
 
-A tabela é exibida acima de 900 px; até 900 px, os mesmos campos aparecem em cards. Datas de eventos mostram data e hora no fuso do salão (exibido com nome legível, como "Horário de Brasília"). Valores usam reais, com método ("Pix", "Cartão na maquininha", "Dinheiro", "Cartão", "Outro") e origem ("Pago pelo app" / "Registrado por você") dos pagamentos; pagamentos ausentes e valor médio por atendimento sem concluídos aparecem como “—”, e valores zero continuam monetários.
+A tabela é exibida acima de 900 px; até 900 px, os mesmos campos aparecem em cards, sem os que estão vazios (sem sinal, o recebimento aparece como "Pago"). Datas de eventos mostram data e hora no fuso do salão (exibido com nome legível, como "Horário de Brasília"). Valores usam reais, com método ("Pix", "Cartão na maquininha", "Dinheiro", "Cartão", "Outro") e origem ("Pago pelo app" / "Registrado por você") dos pagamentos; pagamentos ausentes e valor médio por atendimento sem concluídos aparecem como “—”, e valores zero continuam monetários.
 
 Os nomes das clientes abrem suas fichas em `/painel/clientes/:id`. Cada atendimento oferece **Ver atendimento**, que abre o detalhe em `/painel/agenda/:id`. Os sinais retidos também dão acesso à ficha da cliente e ao detalhe do agendamento. São links de consulta; a tela não executa correções financeiras. O procedimento continua identificado pelo nome registrado no relatório, pois ainda não existe uma página individual de consulta do procedimento. Valores monetários ficam alinhados à direita na tabela, com método e origem em texto secundário e pendências destacadas por texto e cor.
 
@@ -103,7 +103,7 @@ As duas listas têm cursores independentes e acumulam páginas sem repetir agend
 - **Salão altera valor de um procedimento após o atendimento** (raramente): valores congelados protegem, mas se salão editar retroativamente o agendamento, precisa revalidar.
 - **Múltiplos usuários (futuro) alterando dados durante o cálculo:** cache curto ou cálculo em tempo real.
 - **Volume grande de atendimentos** (salões maiores): paginação da tabela.
-- **Cliente ainda não pagou o restante ao final do período:** atendimento aparece na lista com valor e texto "Restante pendente", destacados visualmente. O alerta de dado incompleto é informativo e não oferece ação de correção financeira. Um concluído sem recebimento não transforma o período em vazio.
+- **Cliente ainda não pagou o restante ao final do período:** atendimento aparece na lista com valor e texto "Falta receber", destacados visualmente. O alerta de dado incompleto é informativo e não oferece ação de correção financeira. Um concluído sem recebimento não transforma o período em vazio.
 
 ## Roteiro de validação da tela (7.2)
 

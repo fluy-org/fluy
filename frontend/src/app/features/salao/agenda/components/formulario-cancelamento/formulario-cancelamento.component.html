@@ -12,8 +12,8 @@
     </p>
   } @else {
     <p class="aviso">
-      O cancelamento não pode ser desfeito. A cliente será notificada do
-      cancelamento.
+      O cancelamento não pode ser desfeito. Depois de cancelar, você pode
+      avisar a cliente pelo WhatsApp.
     </p>
   }
 
@@ -39,19 +39,30 @@
       <p class="mensagem-erro">{{ erroExterno() }}</p>
     }
 
-    <div class="acoes-formulario">
-      <ion-button
-        type="button"
-        fill="outline"
-        [disabled]="salvando()"
-        (click)="cancelarFormulario()"
-      >
-        Voltar
-      </ion-button>
-
-      <ion-button type="submit" color="danger" [disabled]="salvando()">
-        {{ salvando() ? 'Cancelando...' : 'Cancelar agendamento' }}
-      </ion-button>
-    </div>
+    <button
+      type="submit"
+      class="fluy-submit-oculto"
+      tabindex="-1"
+      aria-hidden="true"
+    ></button>
   </form>
 </ion-content>
+<div class="fluy-rodape-formulario">
+  <ion-button
+    type="button"
+    fill="clear"
+    color="medium"
+    [disabled]="salvando()"
+    (click)="cancelarFormulario()"
+  >
+    Voltar
+  </ion-button>
+  <ion-button
+    type="button"
+    color="danger"
+    [disabled]="salvando()"
+    (click)="enviarFormulario()"
+  >
+    {{ salvando() ? 'Cancelando...' : 'Cancelar agendamento' }}
+  </ion-button>
+</div>

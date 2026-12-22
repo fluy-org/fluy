@@ -6,6 +6,7 @@ import {
   input,
   output,
   signal,
+  ElementRef,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type {
@@ -32,6 +33,7 @@ import {
 } from '@app/shared/utils/data-civil';
 
 import { HeaderComponent } from '@app/shared/components/header/header.component';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 @Component({
   selector: 'app-formulario-remarcacao',
@@ -51,6 +53,8 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
   ],
 })
 export class FormularioRemarcacaoComponent {
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly alertController = inject(AlertController);
   private readonly rotuloAvaliacao = new RotuloAvaliacaoPipe();
 
@@ -133,12 +137,20 @@ export class FormularioRemarcacaoComponent {
     this.formulario.markAllAsTouched();
     this.erroValidacao.set(null);
 
+    const { data, hora_inicio } = this.formulario.getRawValue();
+    if (!data || !hora_inicio) {
+      this.avisarErro(
+        data ? 'Escolha o novo horário.' : 'Escolha o novo dia e o horário.',
+      );
+      return;
+    }
+
     const resultado = remarcarAgendamentoSchema.safeParse(
       this.formulario.getRawValue(),
     );
 
     if (!resultado.success) {
-      this.erroValidacao.set(
+      this.avisarErro(
         resultado.error.issues[0]?.message ??
           'Escolha a nova data e o horário.',
       );
@@ -148,7 +160,7 @@ export class FormularioRemarcacaoComponent {
     const avaliacao = this.avaliacao();
 
     if (!avaliacao || avaliacao.status === 'indisponivel') {
-      this.erroValidacao.set('Escolha um horário disponível.');
+      this.avisarErro('Escolha um horário disponível.');
       return;
     }
 
@@ -199,6 +211,14 @@ export class FormularioRemarcacaoComponent {
     }
 
     this.cancelar.emit();
+  }
+
+  private avisarErro(mensagem: string): void {
+    this.erroValidacao.set(mensagem);
+    this.feedbackFormulario.avisarCamposInvalidos({
+      container: this.elementRef.nativeElement,
+      mensagem,
+    });
   }
 
   private limparConfirmacao(): void {

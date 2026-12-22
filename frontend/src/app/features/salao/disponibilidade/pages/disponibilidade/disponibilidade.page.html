@@ -1,7 +1,7 @@
 <ion-header>
   <app-header
-    titulo="Disponibilidade de horários"
-    voltarPara="/painel/agenda"
+    titulo="Horários"
+    [voltarPara]="voltarPara()"
   ></app-header>
 </ion-header>
 
@@ -18,7 +18,6 @@
     <ion-select
       #selectProfissional
       class="professional-select"
-      fill="outline"
       label="Profissional"
       label-placement="stacked"
       interface="popover"
@@ -37,7 +36,7 @@
     @if (carregando()) {
     <section class="feedback" aria-live="polite">
       <ion-spinner></ion-spinner>
-      <ion-text>Carregando disponibilidade...</ion-text>
+      <ion-text>Carregando horários...</ion-text>
     </section>
     } @else if (erro()) {
     <section class="feedback" aria-live="assertive">
@@ -69,11 +68,12 @@
     </div>
     }
 
-    <section class="days-list" aria-label="Disponibilidade semanal">
+    <section class="days-list" aria-label="Horários da semana">
       @for (dia of diasSemana(); track dia.valor) {
       <ion-card
         class="day-card"
         [attr.data-dia]="dia.valor"
+        [attr.data-invalido]="diasComErro().includes(dia.valor)"
         [class.closed-day]="dia.janelas.length === 0"
         [class.error-day]="diasComErro().includes(dia.valor)"
         [class.copied-day]="diasDestacados().includes(dia.valor)"
@@ -100,19 +100,6 @@
             <ion-text class="resumo-horario">{{ dia.resumo }}</ion-text>
             }
           </div>
-
-          @if (dia.janelas.length > 0) {
-          <ion-button
-            fill="clear"
-            size="small"
-            class="editar-dia"
-            [attr.aria-expanded]="diaEmEdicao() === dia.valor"
-            [attr.aria-label]="'Editar horários de ' + dia.nome"
-            (click)="diaEmEdicao.set(diaEmEdicao() === dia.valor ? null : dia.valor)"
-          >
-            {{ diaEmEdicao() === dia.valor ? 'Concluir' : 'Editar' }}
-          </ion-button>
-          }
         </ion-card-header>
 
         @if (dia.janelas.length > 0 && diaEmEdicao() === dia.valor) {
@@ -131,7 +118,6 @@
                 </label>
                 <ion-input
                   type="time"
-                  fill="outline"
                   [id]="'inicio-' + dia.valor + '-' + $index"
                   [aria-label]="'Horário inicial do período ' + ($index + 1) + ' em ' + dia.nome"
                   [formControl]="janela.controls.hora_inicio"
@@ -147,7 +133,6 @@
                 </label>
                 <ion-input
                   type="time"
-                  fill="outline"
                   [id]="'fim-' + dia.valor + '-' + $index"
                   [aria-label]="'Horário final do período ' + ($index + 1) + ' em ' + dia.nome"
                   [formControl]="janela.controls.hora_fim"
@@ -167,28 +152,47 @@
             }
           </div>
 
-          <ion-button
-            class="add-period-button"
-            fill="clear"
-            size="small"
-            (click)="adicionarIntervalo(dia.valor)"
-          >
-            <ion-icon slot="start" name="add-outline"></ion-icon>
-            Adicionar período
-          </ion-button>
+          <div class="period-actions">
+            @if (dia.janelas.length === 1) {
+            <ion-button
+              class="fluy-botao-suave"
+              (click)="adicionarPausa(dia.janelas[0])"
+            >
+              Adicionar pausa
+            </ion-button>
+            }
+            <ion-button
+              class="fluy-botao-suave"
+              (click)="adicionarIntervalo(dia.valor)"
+            >
+              Outro período
+            </ion-button>
+          </div>
         </ion-card-content>
         }
 
         @if (dia.janelas.length > 0) {
-        <div class="copy-day-action">
+        <div class="day-actions">
           <ion-button
-            class="copy-day-button"
-            fill="clear"
-            size="small"
+            class="fluy-botao-suave"
+            [attr.aria-expanded]="diaEmEdicao() === dia.valor"
+            [attr.aria-label]="(diaEmEdicao() === dia.valor ? 'Concluir' : 'Editar') + ' horários de ' + dia.nome"
+            (click)="diaEmEdicao.set(diaEmEdicao() === dia.valor ? null : dia.valor)"
+          >
+            <ion-icon
+              slot="start"
+              [name]="diaEmEdicao() === dia.valor ? 'checkmark-outline' : 'create-outline'"
+              aria-hidden="true"
+            ></ion-icon>
+            {{ diaEmEdicao() === dia.valor ? 'Concluir' : 'Editar' }}
+          </ion-button>
+          <ion-button
+            class="fluy-botao-suave"
+            [attr.aria-label]="'Copiar horários de ' + dia.nome + ' para outros dias'"
             (click)="abrirModalCopia(dia.valor)"
           >
-            <ion-icon slot="start" name="copy-outline"></ion-icon>
-            Copiar para…
+            <ion-icon slot="start" name="copy-outline" aria-hidden="true"></ion-icon>
+            Copiar
           </ion-button>
         </div>
         }
@@ -207,50 +211,44 @@
             </div>
           </div>
           <ion-button
-            class="add-special-day-button"
-            fill="outline"
-            size="small"
+            class="fluy-botao-suave add-special-day-button"
             (click)="abrirNovoDiaEspecial()"
           >
             <ion-icon slot="start" name="add-outline"></ion-icon>
-            Adicionar dia especial
+            Adicionar
           </ion-button>
         </div>
 
         @if (diasEspeciaisFuturos().length === 0) {
         <div class="exceptions-empty">
-          <ion-text>Nenhum dia especial cadastrado neste período.</ion-text>
+          <ion-text>Nenhum dia especial nos próximos dias.</ion-text>
         </div>
         } @else {
-        <ion-list class="exceptions-list" lines="none">
+        <div class="exceptions-list">
           @for (item of diasEspeciaisFuturos(); track item.data) {
-          <ion-item class="exception-item">
-            <div class="exception-info">
-              <ion-text>
-                <strong>{{ item.dataFormatada }} · {{ item.resumo }}</strong>
-              </ion-text>
-            </div>
-            <div class="exception-actions" slot="end">
+          <div class="exception-item">
+            <ion-text>
+              <strong>{{ item.dataFormatada }} · {{ item.resumo }}</strong>
+            </ion-text>
+            <div class="exception-actions">
               <ion-button
-                fill="clear"
-                size="small"
+                class="fluy-botao-suave"
                 (click)="editarDiaEspecial(item)"
               >
                 Editar
               </ion-button>
               <ion-button
                 fill="clear"
-                size="small"
                 color="danger"
                 [disabled]="removendoDataEspecial() === item.data"
                 (click)="confirmarRemocaoDiaEspecial(item)"
               >
-                Voltar ao horário normal
+                Remover
               </ion-button>
             </div>
-          </ion-item>
+          </div>
           }
-        </ion-list>
+        </div>
         }
 
         @if (podeCarregarMaisOverrides()) {
@@ -263,7 +261,7 @@
           >
             @if (carregandoMaisOverrides()) {
             <ion-spinner name="lines-small"></ion-spinner>
-            } @else { Ver mais }
+            } @else { Buscar mais adiante }
           </ion-button>
         </div>
         }
@@ -273,43 +271,33 @@
     <div class="form-feedback" aria-live="polite">
       @if (erroFormulario()) {
       <ion-text color="danger">{{ erroFormulario() }}</ion-text>
-      } @else if (mensagemCopia()) {
-      <ion-text class="copy-message">{{ mensagemCopia() }}</ion-text>
-      } @else if (mensagemSucesso()) {
-      <ion-text class="success-message">{{ mensagemSucesso() }}</ion-text>
       }
     </div>
     }
   </main>
 </ion-content>
 
-@if (!carregando() && !erro() && profissionaisAtivos().length > 0) {
-<ion-footer class="save-footer">
-  @if (alterado()) {
-  <div class="unsaved-indicator" role="status">
-    <ion-text>Alterações não salvas</ion-text>
-  </div>
-  }
-  <div class="page-actions">
-    <ion-button
-      class="cancel-button"
-      fill="outline"
-      [disabled]="!alterado() || salvando()"
-      (click)="cancelarAlteracoes()"
-    >
-      Cancelar
-    </ion-button>
-    <ion-button
-      class="save-button"
-      [disabled]="salvando()"
-      (click)="salvarDisponibilidade()"
-    >
-      @if (salvando()) {
-      <ion-spinner name="lines-small"></ion-spinner>
-      } @else { Salvar }
-    </ion-button>
-  </div>
-</ion-footer>
+@if (alterado() && !carregando() && !erro()) {
+<div class="fluy-rodape-formulario fluy-rodape-formulario--com-navegacao">
+  <ion-button
+    type="button"
+    fill="clear"
+    color="medium"
+    [disabled]="salvando()"
+    (click)="cancelarAlteracoes()"
+  >
+    Cancelar
+  </ion-button>
+  <ion-button
+    type="button"
+    [disabled]="salvando()"
+    (click)="salvarDisponibilidade()"
+  >
+    @if (salvando()) {
+    <ion-spinner name="lines-small"></ion-spinner>
+    } @else { Salvar horários }
+  </ion-button>
+</div>
 }
 
 <app-navegacao-painel></app-navegacao-painel>
@@ -317,33 +305,33 @@
 <ion-modal [isOpen]="modalCopiaAberto()" (didDismiss)="fecharModalCopia()">
   <ng-template>
     <ion-header>
-      <ion-toolbar>
-        <ion-title>Copiar horários de {{ nomeDiaOrigemCopia() }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button (click)="fecharModalCopia()">Fechar</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
+      <app-header
+        titulo="Copiar horários"
+        [fechavel]="true"
+        (fechar)="fecharModalCopia()"
+      ></app-header>
     </ion-header>
 
     <ion-content class="copy-modal-content">
+      <ion-text class="copy-intro">
+        Escolha os dias que terão os mesmos horários de {{ nomeDiaOrigemCopia() }}.
+      </ion-text>
       <div class="copy-shortcuts">
         <ion-button
-          fill="outline"
-          size="small"
+          class="fluy-botao-suave"
           (click)="selecionarDiasUteisCopia()"
         >
           Dias úteis
         </ion-button>
         <ion-button
-          fill="outline"
-          size="small"
+          class="fluy-botao-suave"
           (click)="selecionarTodosDiasCopia()"
         >
           Todos os dias
         </ion-button>
       </div>
 
-      <ion-list>
+      <ion-list class="copy-days" lines="none">
         @for (dia of diasDisponiveisParaCopia(); track dia.valor) {
         <ion-item>
           <ion-checkbox
@@ -357,17 +345,17 @@
       </ion-list>
     </ion-content>
 
-    <ion-footer class="copy-modal-footer">
-      <ion-button fill="outline" (click)="fecharModalCopia()">
+    <div class="fluy-rodape-formulario">
+      <ion-button fill="clear" color="medium" (click)="fecharModalCopia()">
         Cancelar
       </ion-button>
       <ion-button
         [disabled]="diasDestinoCopia().length === 0"
         (click)="confirmarCopia()"
       >
-        Aplicar
+        Copiar
       </ion-button>
-    </ion-footer>
+    </div>
   </ng-template>
 </ion-modal>
 

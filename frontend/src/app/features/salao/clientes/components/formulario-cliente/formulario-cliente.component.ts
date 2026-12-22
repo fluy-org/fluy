@@ -26,6 +26,7 @@ import {
 } from '@ionic/angular/standalone';
 import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
 import { FieldErrorComponent } from '@app/shared/components/field-error/field-error.component';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 import { aplicarErrosZodNoFormulario } from '@app/shared/utils/zod-form-errors';
 import { zodValidator } from '@app/shared/utils/zod-validator';
 
@@ -51,7 +52,8 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
   ],
 })
 export class FormularioClienteComponent {
-  private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
 
   readonly cliente = input<ClienteResponseDto | null>(null);
   readonly salvando = input(false);
@@ -98,6 +100,8 @@ export class FormularioClienteComponent {
       aplicarErrosZodNoFormulario({
         formulario: this.formulario,
         issues: resultado.error.issues,
+      });
+      this.feedbackFormulario.avisarCamposInvalidos({
         container: this.elementRef.nativeElement,
       });
       this.erroValidacao.set('Revise os campos destacados acima.');

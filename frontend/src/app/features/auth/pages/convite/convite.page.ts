@@ -1,4 +1,10 @@
-import { AfterViewInit, Component, inject, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  inject,
+  signal,
+  ElementRef,
+} from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -31,6 +37,7 @@ import {
   identificarEstadoTerminalConvite,
   identificarMensagemErroCadastroConvite,
 } from './convite-page.utils';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 type EstadoConvite =
   | 'cadastro'
@@ -107,6 +114,8 @@ export class ConvitePage implements AfterViewInit {
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly estado = signal<EstadoConvite>('carregando');
   readonly emailConvite = signal('');
@@ -141,7 +150,14 @@ export class ConvitePage implements AfterViewInit {
     this.formulario.markAllAsTouched();
     this.erroCadastro.set(null);
 
-    if (this.formulario.invalid || this.enviando()) {
+    if (this.enviando()) {
+      return;
+    }
+
+    if (this.formulario.invalid) {
+      this.feedbackFormulario.avisarCamposInvalidos({
+        container: this.elementRef.nativeElement,
+      });
       return;
     }
 

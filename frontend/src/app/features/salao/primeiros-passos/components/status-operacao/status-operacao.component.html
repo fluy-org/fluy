@@ -1,0 +1,34 @@
+<section
+  class="status-operacao"
+  [class.status-operacao--pronto]="pronto()"
+  aria-label="Situação do salão"
+>
+  <ion-icon
+    class="status-operacao__icone"
+    [name]="pronto() ? 'checkmark-circle' : 'alert-circle-outline'"
+    aria-hidden="true"
+  ></ion-icon>
+
+  <div class="status-operacao__texto">
+    @if (pronto()) {
+      <strong>Salão pronto para agendar</strong>
+      @if (mostrarRevisao()) {
+        <a routerLink="/painel/revisao">Revisar meu salão</a>
+      }
+    } @else {
+      <strong>Falta pouco para receber agendamentos</strong>
+      <ion-text>{{ textoPendencias() }}</ion-text>
+    }
+  </div>
+
+  @if (pronto()) {
+    <ion-button size="small" (click)="compartilhar.emit()">
+      <ion-icon slot="start" name="share-social-outline" aria-hidden="true"></ion-icon>
+      Compartilhar
+    </ion-button>
+  } @else {
+    <ion-button size="small" routerLink="/painel/primeiros-passos">
+      Continuar
+    </ion-button>
+  }
+</section>

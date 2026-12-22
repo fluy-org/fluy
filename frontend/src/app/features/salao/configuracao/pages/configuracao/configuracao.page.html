@@ -1,13 +1,39 @@
 <ion-header>
   <app-header
     titulo="Configurações do salão"
-    voltarPara="/painel/agenda"
+    [voltarPara]="voltarPara()"
   ></app-header>
+  <nav class="abas-configuracao" aria-label="Seções de configuração">
+    @for (aba of abas; track aba.valor) {
+      <button
+        type="button"
+        class="aba"
+        [class.aba--ativa]="abaAtiva() === aba.valor"
+        [attr.aria-current]="abaAtiva() === aba.valor ? 'page' : null"
+        [attr.aria-label]="aba.descricao + (abaAlterada(aba.valor) ? ', alterações não salvas' : '')"
+        (click)="abrirAba(aba.valor)"
+      >
+        <span class="aba__icone">
+          <ion-icon [name]="aba.icone" aria-hidden="true"></ion-icon>
+          @if (abaAlterada(aba.valor)) {
+            <span
+              class="aba__pendente"
+              role="img"
+              aria-label="Alterações não salvas"
+            ></span>
+          }
+        </span>
+        <ion-text class="aba__rotulo">{{ aba.rotulo }}</ion-text>
+      </button>
+    }
+  </nav>
 </ion-header>
 
 <ion-content class="configuration-page fluy-page-safe">
   <main class="page-content">
-    <section #secaoPagamentos aria-labelledby="titulo-pagamentos">
+    @switch (abaAtiva()) {
+    @case ('recebimento') {
+    <section aria-labelledby="titulo-pagamentos">
       <ion-card class="configuration-card section-card">
         <ion-card-header>
           <ion-card-title id="titulo-pagamentos">
@@ -103,7 +129,7 @@
                           <ion-select
                             label="Tipo de chave"
                             labelPlacement="stacked"
-                            fill="outline"
+                            interface="popover"
                             formControlName="tipo_chave"
                           >
                             @for (tipo of tiposChave; track tipo) {
@@ -125,7 +151,6 @@
                             <ion-input
                               label="Chave Pix"
                               labelPlacement="stacked"
-                              fill="outline"
                               formControlName="chave"
                               [placeholder]="placeholdersTipoChave[tipoChaveAtual()]"
                               [inputmode]="inputModeChavePix()"
@@ -142,7 +167,6 @@
                         <ion-input
                           label="Nome do recebedor"
                           labelPlacement="stacked"
-                          fill="outline"
                           formControlName="nome_recebedor"
                           placeholder="Ex.: Ana Silva ou Studio Ana LTDA"
                         ></ion-input>
@@ -223,58 +247,62 @@
                 @if (erroRecebimento(); as erro) {
                   <ion-text color="danger" role="alert">{{ erro }}</ion-text>
                 }
-                @if (sucessoRecebimento(); as sucesso) {
-                  <ion-text class="success-message" role="status">{{ sucesso }}</ion-text>
-                }
               </div>
 
-              <div class="pix-actions">
-                <ion-button
-                  type="button"
-                  [disabled]="salvandoRecebimento()"
-                  class="save-button pix-save-button"
-                  (click)="salvarRecebimento()"
-                >
-                  @if (salvandoRecebimento()) {
-                    <ion-spinner name="crescent" aria-label="Salvando pagamentos"></ion-spinner>
-                  } @else {
-                    Salvar pagamentos
-                  }
-                </ion-button>
-              </div>
             </div>
           } @else {
-            <ion-button (click)="carregarRecebimento()">Tentar novamente</ion-button>
+            <div class="feedback" role="alert">
+              <ion-text color="danger">{{ erroRecebimento() }}</ion-text>
+              <ion-button fill="outline" (click)="carregarRecebimento()">Tentar novamente</ion-button>
+            </div>
           }
         </ion-card-content>
       </ion-card>
     </section>
+    }
 
+    @case ('pagina') {
     <section aria-labelledby="titulo-link-publico">
-      <ion-card class="configuration-card public-link-card">
+      <ion-card class="configuration-card section-card">
+        <ion-card-header>
+          <ion-card-title id="titulo-link-publico">
+            Página de agendamento
+          </ion-card-title>
+        </ion-card-header>
         <ion-card-content>
+          <ion-text class="section-description">
+            Compartilhe este link para suas clientes agendarem diretamente com o
+            seu salão.
+          </ion-text>
           @if (carregandoLinkPublico()) {
             <div class="public-link-loading" role="status">
               <ion-spinner name="crescent" aria-label="Carregando link de agendamento"></ion-spinner>
               <ion-text>Carregando link...</ion-text>
             </div>
           } @else if (linkPublico()) {
-            <app-link-publico [url]="linkPublico()"></app-link-publico>
+            <app-link-publico
+              [url]="linkPublico()"
+              [compacto]="true"
+            ></app-link-publico>
+            <ion-button
+              class="editar-endereco fluy-botao-suave"
+              expand="block"
+              (click)="abrirAba('dados')"
+            >
+              Alterar o endereço do link
+            </ion-button>
           } @else if (erroLinkPublico(); as erro) {
             <ion-text color="danger">{{ erro }}</ion-text>
           }
         </ion-card-content>
       </ion-card>
     </section>
+    }
 
-    <section aria-labelledby="titulo-dados-salao">
+    @case ('dados') {
+    <section aria-label="Dados do salão">
       <ion-card class="configuration-card section-card">
-        <ion-card-header>
-          <ion-card-title id="titulo-dados-salao">
-            Dados do salão
-          </ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
+        <ion-card-content class="card-sem-titulo">
           @if (carregandoLinkPublico()) {
             <div class="section-loading" role="status">
               <ion-spinner name="crescent" aria-label="Carregando dados do salão"></ion-spinner>
@@ -294,20 +322,9 @@
                 @if (erroDadosSalao(); as erro) {
                   <ion-text color="danger" role="alert"><p>{{ erro }}</p></ion-text>
                 }
-                @if (sucessoDadosSalao(); as sucesso) {
-                  <ion-text class="success-message" role="status"><p>{{ sucesso }}</p></ion-text>
-                }
               </div>
 
-              <div class="form-actions">
-                <ion-button type="submit" [disabled]="salvandoDadosSalao()" class="save-button">
-                  @if (salvandoDadosSalao()) {
-                    <ion-spinner name="crescent" aria-label="Salvando dados do salão"></ion-spinner>
-                  } @else {
-                    Salvar dados do salão
-                  }
-                </ion-button>
-              </div>
+              <button type="submit" class="fluy-submit-oculto" tabindex="-1" aria-hidden="true"></button>
             </form>
           } @else if (erroLinkPublico(); as erro) {
             <ion-text color="danger">{{ erro }}</ion-text>
@@ -315,7 +332,9 @@
         </ion-card-content>
       </ion-card>
     </section>
+    }
 
+    @case ('regras') {
     @if (carregando()) {
     <div class="feedback" role="status">
       <ion-spinner aria-label="Carregando configurações"></ion-spinner>
@@ -463,19 +482,42 @@
       <div class="form-feedback" aria-live="polite">
         @if (erroFormulario(); as erro) {
         <ion-text color="danger"><p>{{ erro }}</p></ion-text>
-        } @if (mensagemSucesso(); as mensagem) {
-        <ion-text class="success-message"><p>{{ mensagem }}</p></ion-text>
         }
       </div>
 
-      <div class="form-actions">
-        <ion-button type="submit" [disabled]="salvando()" class="save-button">
-          @if (salvando()) {
-          <ion-spinner name="crescent" aria-label="Salvando"></ion-spinner>
-          } @else { Salvar configurações }
-        </ion-button>
-      </div>
+              <button type="submit" class="fluy-submit-oculto" tabindex="-1" aria-hidden="true"></button>
     </form>
+    }
+    }
     }
   </main>
 </ion-content>
+
+@if (mostrarSalvar(abaAtiva())) {
+<div class="fluy-rodape-formulario fluy-rodape-formulario--com-navegacao" [class.rodape-unico]="!abaAlterada(abaAtiva())">
+  @if (abaAlterada(abaAtiva())) {
+    <ion-button
+      type="button"
+      fill="clear"
+      color="medium"
+      [disabled]="salvandoAba()"
+      (click)="descartarAba(abaAtiva())"
+    >
+      Cancelar
+    </ion-button>
+  }
+  <ion-button
+    type="button"
+    [disabled]="salvandoAba()"
+    (click)="salvarAba(abaAtiva())"
+  >
+    @if (salvandoAba()) {
+      <ion-spinner name="crescent" aria-label="Salvando"></ion-spinner>
+    } @else {
+      Salvar
+    }
+  </ion-button>
+</div>
+}
+
+<app-navegacao-painel></app-navegacao-painel>

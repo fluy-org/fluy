@@ -7,6 +7,9 @@ import {
   OnInit,
   inject,
   signal,
+  effect,
+  viewChild,
+  ElementRef,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -52,6 +55,7 @@ import {
 } from '@app/features/pagina-cliente/pagina-cliente-utils';
 import { ApiError } from '@app/core/errors/api-error';
 import { CentralAvisosComponent } from '@app/features/avisos/components/central-avisos/central-avisos.component';
+import { FieldErrorComponent } from '@app/shared/components/field-error/field-error.component';
 import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
 import { addIcons } from 'ionicons';
 import {
@@ -69,6 +73,8 @@ import {
   gerarGradeDoMes,
 } from '@app/shared/utils/calendario';
 import { formatarDataPorExtenso } from '@app/shared/utils/formatacao';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
+import { aplicarErrosZodNoFormulario } from '@app/shared/utils/zod-form-errors';
 
 @Component({
   selector: 'app-pagina-cliente-page',
@@ -81,6 +87,7 @@ import { formatarDataPorExtenso } from '@app/shared/utils/formatacao';
     MeusAgendamentosComponent,
     CentralAvisosComponent,
     CampoWhatsappComponent,
+    FieldErrorComponent,
     IonButton,
     IonCheckbox,
     IonContent,
@@ -102,6 +109,10 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly paginaClienteService = inject(PaginaClienteService);
   private readonly calendarioService = inject(CalendarioAgendamentoService);
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  private readonly conteudo = viewChild(IonContent);
 
   private versaoPagina = 0;
   private versaoDiasDisponiveis = 0;
@@ -172,6 +183,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   readonly subdominio = signal('');
   readonly credencialCliente = signal<string | null>(null);
   readonly estado = signal<EstadoPaginaCliente>('carregando');
+  readonly salaoInexistente = signal(false);
   readonly formatarWhatsapp = formatarWhatsappInternacional;
   readonly cliente = signal<SessaoClientePublicaResponseDto['cliente']>(null);
   readonly identificando = signal(false);
@@ -239,6 +251,16 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   });
 
   constructor() {
+    // As etapas trocam dentro da mesma página: sem isto a próxima abre já rolada.
+    effect(() => {
+      this.catalogoAberto();
+      this.escolhendoHorario();
+      this.revisandoAgendamento();
+      this.agendamentoCriado();
+      this.meusAgendamentosAberto();
+      this.detalheAgendamento();
+      void this.conteudo()?.scrollToTop(0);
+    });
     addIcons({
       alertCircleOutline,
       arrowBackOutline,
@@ -275,9 +297,17 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     });
 
     if (!resultado.success) {
-      this.erroIdentificacao.set(
-        resultado.error.issues[0]?.message ?? 'Revise os dados informados.',
-      );
+      const mensagem =
+        resultado.error.issues[0]?.message ?? 'Revise os dados informados.';
+      this.erroIdentificacao.set(null);
+      aplicarErrosZodNoFormulario({
+        formulario: this.formulario,
+        issues: resultado.error.issues,
+      });
+      this.feedbackFormulario.avisarCamposInvalidos({
+        container: this.elementRef.nativeElement,
+        mensagem,
+      });
       return;
     }
 
@@ -292,6 +322,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
       this.cliente.set(resposta.cliente);
       this.credencialCliente.set(credencial);
       this.exibirFormulario.set(false);
+      void this.abrirCatalogo();
     } catch (error: unknown) {
       this.paginaClienteService.removerCredencial(subdominio);
       this.credencialCliente.set(null);
@@ -304,17 +335,6 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     } finally {
       this.identificando.set(false);
     }
-  }
-
-  async agendarComoOutraPessoa(): Promise<void> {
-    const subdominio = this.obterSubdominio();
-    await this.paginaClienteService.revogarSessao(subdominio);
-    this.checkout.removerContextosDoSalao(subdominio);
-    this.credencialCliente.set(null);
-    this.paginaClienteService.limparAgendamentos();
-    this.cliente.set(null);
-    this.formulario.reset();
-    this.exibirFormulario.set(true);
   }
 
   async sair(): Promise<void> {
@@ -659,6 +679,11 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     }
   }
 
+  recarregarHorarios(): void {
+    const data = this.dataSelecionada();
+    void (data ? this.alterarData(data) : this.carregarDiasDisponiveis());
+  }
+
   mudarMesDoCalendario(mes: string): void {
     this.mesDoCalendario.set(mes);
     void this.carregarDiasDisponiveis();
@@ -948,6 +973,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     const subdominio = this.route.snapshot.paramMap.get('subdominio');
 
     if (!subdominio) {
+      this.salaoInexistente.set(true);
       this.estado.set('erro');
       return;
     }
@@ -973,8 +999,11 @@ export class PaginaClientePage implements OnInit, OnDestroy {
       this.exibirFormulario.set(!this.cliente());
       this.estado.set('pronto');
       this.atenderPedidoDeMeusAgendamentos();
-    } catch {
+    } catch (error: unknown) {
       this.credencialCliente.set(null);
+      this.salaoInexistente.set(
+        error instanceof ApiError && error.status === 404,
+      );
       this.estado.set('erro');
     }
   }

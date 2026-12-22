@@ -1,11 +1,11 @@
 .primeiros-passos-page {
-  --background: var(--ion-background-color, #fff);
+  --background: var(--fluy-color-background);
 }
 
 .page-content {
   max-width: 680px;
   margin: 0 auto;
-  padding: 1rem 0 2rem 0;
+  padding: var(--fluy-space-4);
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -15,28 +15,83 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  background-color: var(--ion-color-success-tint, #ebfbee);
-  border: 1px solid var(--ion-color-success, #2dd36f);
-  border-radius: 12px;
+  background-color: var(--fluy-color-surface);
+  border-radius: 18px;
   padding: 1rem;
-  color: var(--ion-color-success-shade, #1e7e34);
 
   ion-icon {
-    font-size: 2rem;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--fluy-color-success-bg);
+    color: var(--fluy-color-success);
+    font-size: 1.4rem;
     flex-shrink: 0;
   }
 
-  h3 {
+  h2 {
     margin: 0 0 0.25rem 0;
-    font-size: 1.1rem;
-    font-weight: 700;
+    font-size: 1rem;
+    font-weight: 600;
   }
 
   p {
     margin: 0;
     font-size: 0.875rem;
-    color: var(--ion-color-dark, #222);
+    color: var(--fluy-color-muted);
   }
+}
+
+.conclusao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fluy-space-2);
+  padding: var(--fluy-space-6) var(--fluy-space-5) var(--fluy-space-4);
+  border-radius: 20px;
+  background: var(--fluy-gradient-summary);
+  color: var(--fluy-color-body);
+  text-align: center;
+  line-height: 1.5;
+
+  h2 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+
+  ion-button {
+    align-self: stretch;
+    margin: 0;
+  }
+
+  ion-button:first-of-type {
+    margin-top: var(--fluy-space-3);
+  }
+}
+
+.conclusao__icone {
+  display: grid;
+  color: var(--fluy-color-success);
+  font-size: 48px;
+}
+
+.saida {
+  display: grid;
+  gap: var(--fluy-space-2);
+  color: var(--fluy-color-muted);
+  font-size: 13px;
+  text-align: center;
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.progresso-total {
+  flex-shrink: 0;
+  color: var(--fluy-color-primary);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .secao-progresso {
@@ -49,6 +104,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--fluy-space-3);
 
   h2 {
     margin: 0;
@@ -70,19 +126,18 @@ ion-progress-bar {
 
 .passo-card {
   margin: 0;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  border: 1px solid var(--ion-color-light-shade, #e5e5e5);
-  transition: border-color 0.2s ease;
+  border-radius: 20px;
 
-  &--concluido {
-    border-left: 4px solid var(--ion-color-success, #2dd36f);
+  ion-card-header {
+    padding: 18px 18px 10px;
   }
 
   ion-card-content {
+    padding: 0 18px 18px;
+
     p {
       margin: 0 0 0.875rem 0;
-      color: var(--ion-color-step-600, #555);
+      color: var(--fluy-color-muted);
       font-size: 0.9375rem;
       line-height: 1.4;
     }
@@ -95,6 +150,7 @@ ion-progress-bar {
   gap: 0.75rem;
 
   ion-icon {
+    flex-shrink: 0;
     font-size: 1.75rem;
     margin-top: 0.125rem;
   }
@@ -106,7 +162,9 @@ ion-progress-bar {
 }
 
 .passo-acao {
+  min-height: 44px;
   margin: 0;
+  font-size: 14px;
 }
 
 .feedback {
@@ -126,9 +184,9 @@ ion-progress-bar {
   align-items: flex-start;
   gap: 0.35rem;
   padding: 0.875rem;
-  border-radius: 12px;
-  border: 1px solid var(--fluy-color-border, #d9d9d9);
-  background: var(--fluy-color-surface, #fff);
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: var(--fluy-color-surface-muted);
   text-align: left;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -150,7 +208,7 @@ ion-progress-bar {
   }
 
   .opcao-nota {
-    color: var(--ion-color-warning-shade, #946200);
+    color: var(--fluy-color-warning);
     font-weight: 600;
   }
 
@@ -185,8 +243,8 @@ ion-progress-bar {
 .offline-pill {
   padding: 0.45rem 0.85rem;
   border-radius: 999px;
-  border: 1px solid var(--fluy-color-border, #d9d9d9);
-  background: var(--fluy-color-surface, #fff);
+  border: 1px solid transparent;
+  background: var(--fluy-color-surface-muted);
   color: var(--fluy-color-body, #333);
   font-size: 0.8125rem;
   cursor: pointer;

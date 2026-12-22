@@ -9,3 +9,5 @@ export type GruposDaAgenda = {
   ativos: AgendamentoAgendaResponseDto[];
   encerrados: AgendamentoAgendaResponseDto[];
 };
+
+export type AlteracaoParaAvisar = 'remarcado' | 'cancelado';

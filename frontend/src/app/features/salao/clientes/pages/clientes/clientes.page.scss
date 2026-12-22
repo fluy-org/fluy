@@ -26,26 +26,12 @@
   margin: 0;
 }
 
-ion-searchbar {
-  --background: var(--fluy-color-input);
-  --border-radius: var(--fluy-radius-lg);
-  --box-shadow: var(--fluy-shadow-sm);
-  padding-inline: 0;
-}
-
 .feedback {
   display: grid;
+  place-content: center;
   place-items: center;
   gap: var(--fluy-space-3);
   min-height: 240px;
-  text-align: center;
-}
-
-.feedback-card {
-  margin-inline: 0;
-  border: 1px solid var(--fluy-color-border-soft);
-  border-radius: var(--fluy-radius-lg);
-  box-shadow: var(--fluy-shadow-sm);
   text-align: center;
 }
 
@@ -58,16 +44,6 @@ ion-searchbar {
 
 .ordenacao-clientes {
   grid-column: 1 / -1;
-}
-.ordenacao-clientes summary {
-  font-size: 11px;
-  color: var(--fluy-color-muted);
-  cursor: pointer;
-  text-align: right;
-  padding: 4px;
-}
-.ordenacao-clientes summary:focus-visible {
-  outline: 2px solid var(--fluy-color-focus);
 }
 
 .clientes-filtros ion-select {
@@ -83,24 +59,8 @@ ion-searchbar {
   margin: 0 0 12px;
   min-height: 44px;
 }
-ion-searchbar {
-  border: 1px solid var(--fluy-color-border);
-  border-radius: 12px;
-  padding: 0;
-  --box-shadow: none;
-}
 .clientes-filtros {
   gap: 8px;
-}
-
-.estado-vazio {
-  display: grid;
-  justify-items: center;
-  gap: var(--fluy-space-3);
-}
-
-.estado-vazio p {
-  margin: 0;
 }
 
 @media (min-width: 768px) {
@@ -110,11 +70,6 @@ ion-searchbar {
 
   .clientes-lista {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .clientes-toolbar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
   }
 
   .clientes-filtros {

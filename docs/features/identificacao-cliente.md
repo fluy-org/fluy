@@ -51,6 +51,6 @@ Usado por:
 - UUID armazenado é específico ao salão (subdomínio) — uma cliente que agenda em 2 salões tem 2 UUIDs distintos.
 - **Sessão verificada vs não-verificada:** Quando um cliente inédito se cadastra, sua sessão original é verificada. Quando um novo dispositivo informa um WhatsApp existente, a sessão nasce não-verificada (`verificada_em = null`) para impedir vazamento de dados privados ou cancelamentos não autorizados.
 - **Isolamento de agendamentos:** Agendamentos guardam a sessão que os gerou (`sessao_cliente_id`). Em sessões não-verificadas, apenas agendamentos criados pela própria sessão são listados ou canceláveis.
-- **Expiração e revogação:** As sessões têm validade de 90 dias renovadas a cada requisição. Clicar em "Sair" ou "Agendar como outra pessoa" revoga a sessão no backend e limpa o armazenamento local.
+- **Expiração e revogação:** As sessões têm validade de 90 dias renovadas a cada requisição. Clicar em "Sair ou trocar de pessoa" revoga a sessão no backend e limpa o armazenamento local.
 - **Recuperação de acesso:** Link mágico gerado pelo salão na ficha da cliente e enviado via WhatsApp (`wa.me`). Ver PENDENCIAS.md itens 5 e 7.
 - **Consentimento LGPD:** Coleta de consentimento no primeiro acesso da cliente. Ver PENDENCIAS.md item 3.

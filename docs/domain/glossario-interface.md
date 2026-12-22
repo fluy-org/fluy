@@ -15,8 +15,9 @@ Termos aprovados para exibição nas telas, mensagens de validação e retornos 
 | No-show / Marcar no-show / No-shows | Não compareceu / Falta / Faltas | Agenda, detalhe do agendamento, ficha da cliente, faturamento |
 | Agendamento confirmado (como pré-requisito de ação do salão) | Status **Agendado** (`"Só agendamentos com status Agendado podem ser concluídos."`) | Validações de conclusão, falta e remarcação |
 | Exceções do horário | Encaixe fora do horário de atendimento | Criação e remarcação de agendamento com encaixe |
-| Janela / Janelas | Horário / Horários / Período | Disponibilidade semanal, dias especiais e avaliação de horário |
-| Override | Dia especial | Disponibilidade e bloqueios |
+| Disponibilidade | Horários | Menu e tela de dias e horários de atendimento |
+| Janela / Janelas | Horário / Horários / Período | Horários da semana, dias especiais e avaliação de horário |
+| Override | Dia especial | Horários e bloqueios |
 | Formato YYYY-MM-DD | `"Escolha uma data válida."` | Schemas e validadores de data |
 | DDI | Celular com DDD | Campo de WhatsApp e chave Pix telefone |
 | MiB | MB | Upload e validação de imagens/anexos |

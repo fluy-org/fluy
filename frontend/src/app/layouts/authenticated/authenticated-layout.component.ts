@@ -13,9 +13,32 @@ import {
   IonSplitPane,
   IonTitle,
   IonToolbar,
+  IonButton,
+  IonIcon,
+  IonModal,
+  NavController,
 } from '@ionic/angular/standalone';
 import { AuthService } from '@app/core/services/auth/auth.service';
 import { CentralAvisosComponent } from '@app/features/avisos/components/central-avisos/central-avisos.component';
+import { addIcons } from 'ionicons';
+import {
+  addCircleOutline,
+  calendarOutline,
+  checkmarkDoneOutline,
+  cutOutline,
+  flagOutline,
+  logOutOutline,
+  notificationsOutline,
+  peopleOutline,
+  settingsOutline,
+  statsChartOutline,
+  timeOutline,
+} from 'ionicons/icons';
+import { MenuPainelService } from '@app/shared/services/menu-painel.service';
+import {
+  DESTINOS_GAVETA_PAINEL,
+  DESTINOS_MENU_PAINEL,
+} from './authenticated-data';
 
 @Component({
   selector: 'app-authenticated-layout',
@@ -23,6 +46,9 @@ import { CentralAvisosComponent } from '@app/features/avisos/components/central-
   styleUrls: ['./authenticated-layout.component.scss'],
   standalone: true,
   imports: [
+    IonButton,
+    IonIcon,
+    IonModal,
     IonContent,
     IonHeader,
     IonItem,
@@ -42,8 +68,33 @@ import { CentralAvisosComponent } from '@app/features/avisos/components/central-
 export class AuthenticatedLayoutComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly navController = inject(NavController);
+  readonly menuPainel = inject(MenuPainelService);
 
+  readonly destinosMenu = DESTINOS_MENU_PAINEL;
+  readonly destinosGaveta = DESTINOS_GAVETA_PAINEL;
   readonly saindo = signal(false);
+
+  constructor() {
+    addIcons({
+      addCircleOutline,
+      calendarOutline,
+      checkmarkDoneOutline,
+      cutOutline,
+      flagOutline,
+      logOutOutline,
+      notificationsOutline,
+      peopleOutline,
+      settingsOutline,
+      statsChartOutline,
+      timeOutline,
+    });
+  }
+
+  irPara(rota: string): void {
+    this.menuPainel.fechar();
+    void this.navController.navigateRoot(rota);
+  }
 
   abrirAgendamento(agendamentoId: string): void {
     void this.router.navigate(['/painel/agenda', agendamentoId]);
@@ -59,6 +110,7 @@ export class AuthenticatedLayoutComponent {
     try {
       await this.authService.logout();
     } finally {
+      this.menuPainel.fechar();
       this.saindo.set(false);
     }
   }

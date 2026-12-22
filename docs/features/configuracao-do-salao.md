@@ -1,5 +1,10 @@
 # Configuração do Salão
 
+## Atualização de 22/12/2026 (abas)
+
+- A tela é dividida em quatro abas, identificadas na URL: Recebimento e Pix (`?aba=recebimento`), Página de agendamento (`?aba=pagina`), Dados do salão (`?aba=dados`) e Regras de funcionamento (`?aba=regras`). No menu, os nomes aparecem curtos (Receber, Link, Dados e Regras). Recarregar, voltar e link direto preservam a aba. Links antigos com `?secao=pagamentos` abrem Recebimento e Pix.
+- Salvar mantém a pessoa na aba, sem alterações pendentes. Se a tela foi aberta por um fluxo guiado (`?retorno=`), salvar volta para a origem.
+
 ## Atualização de 21/12/2026 (Pagamentos pelo site e fora do site)
 
 - O salão gerencia em um único card (**Pagamentos**, via `GET/PUT /salao/configuracao/pagamentos`):

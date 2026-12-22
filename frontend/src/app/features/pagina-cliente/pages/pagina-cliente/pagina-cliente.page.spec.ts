@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import type { ProcedimentoPublicoResponseDto } from '@fluy/schema';
@@ -23,6 +23,10 @@ describe('Calendário público: respostas concorrentes', () => {
         { provide: Router, useValue: {} },
         { provide: ActivatedRoute, useValue: {} },
         { provide: CheckoutService, useValue: {} },
+        {
+          provide: ElementRef,
+          useValue: new ElementRef(document.createElement('div')),
+        },
         { provide: CalendarioAgendamentoService, useValue: {} },
         {
           provide: PaginaClienteService,

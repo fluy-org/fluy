@@ -5,6 +5,8 @@ import {
   input,
   output,
   signal,
+  ElementRef,
+  inject,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import type { CancelarAgendamentoDto } from '@fluy/schema';
@@ -19,6 +21,7 @@ import { formatarValor } from '@app/shared/utils/formatacao';
 import { zodValidator } from '@app/shared/utils/zod-validator';
 
 import { HeaderComponent } from '@app/shared/components/header/header.component';
+import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 @Component({
   selector: 'app-formulario-cancelamento',
@@ -36,6 +39,8 @@ import { HeaderComponent } from '@app/shared/components/header/header.component'
   ],
 })
 export class FormularioCancelamentoComponent {
+  private readonly feedbackFormulario = inject(FeedbackFormularioService);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly valorPago = input(0);
   readonly salvando = input(false);
   readonly erroExterno = input<string | null>(null);
@@ -67,9 +72,13 @@ export class FormularioCancelamentoComponent {
     );
 
     if (!resultado.success) {
-      this.erroValidacao.set(
-        resultado.error.issues[0]?.message ?? 'Revise os dados informados.',
-      );
+      const mensagem =
+        resultado.error.issues[0]?.message ?? 'Revise os dados informados.';
+      this.erroValidacao.set(mensagem);
+      this.feedbackFormulario.avisarCamposInvalidos({
+        container: this.elementRef.nativeElement,
+        mensagem,
+      });
       return;
     }
 
