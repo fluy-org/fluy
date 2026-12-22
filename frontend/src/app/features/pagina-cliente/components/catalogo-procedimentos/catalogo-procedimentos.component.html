@@ -20,6 +20,9 @@
     <div class="feedback feedback--erro" role="alert">
       <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
       <ion-text>{{ erro() }}</ion-text>
+      <ion-button type="button" fill="outline" (click)="tentarNovamente.emit()">
+        Tentar novamente
+      </ion-button>
     </div>
   } @else if (procedimentos().length === 0) {
     <div class="feedback">

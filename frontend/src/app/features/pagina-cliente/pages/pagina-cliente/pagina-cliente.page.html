@@ -7,8 +7,13 @@
   } @else if (estado() === 'erro') {
   <div class="estado-pagina estado-erro">
     <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+    @if (salaoInexistente()) {
     <h1>Salão não encontrado</h1>
-    <ion-text>Confira o endereço informado ou tente novamente.</ion-text>
+    <ion-text>Confira o endereço com o salão.</ion-text>
+    } @else {
+    <h1>Não foi possível abrir a página</h1>
+    <ion-text>Verifique sua conexão e tente novamente.</ion-text>
+    }
     <ion-button type="button" fill="outline" (click)="recarregar()">
       Tentar novamente
     </ion-button>
@@ -188,6 +193,7 @@
         (mudarMes)="mudarMesDoCalendario($event)"
         (selecionarData)="alterarData($event)"
         (selecionarHora)="selecionarHora($event)"
+        (tentarNovamente)="recarregarHorarios()"
       ></app-escolha-horario>
 
       @if (horaSelecionada(); as hora) {
@@ -212,6 +218,7 @@
         [carregando]="carregandoCatalogo()"
         [erro]="erroCatalogo()"
         (selecionar)="selecionarProcedimento($event)"
+        (tentarNovamente)="abrirCatalogo()"
       ></app-catalogo-procedimentos>
 
       @if (procedimentoSelecionado(); as procedimento) {

@@ -384,6 +384,10 @@ ion-content {
   margin: var(--fluy-space-2) 0 0;
 }
 
+.estado-pagina ion-button {
+  margin-top: var(--fluy-space-4);
+}
+
 .estado-pagina ion-icon {
   color: var(--fluy-color-danger);
   font-size: 2.5rem;

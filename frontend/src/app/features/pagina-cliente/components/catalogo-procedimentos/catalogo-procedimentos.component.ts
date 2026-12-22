@@ -59,6 +59,7 @@ export class CatalogoProcedimentosComponent {
   readonly formaPagamentoOffline = input<FormaPagamentoOffline>('no_salao');
 
   readonly selecionar = output<ProcedimentoPublicoResponseDto>();
+  readonly tentarNovamente = output<void>();
 
   readonly urlWhatsapp = computed(() => {
     const zap = this.contatoWhatsapp();

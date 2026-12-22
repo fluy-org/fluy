@@ -183,6 +183,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   readonly subdominio = signal('');
   readonly credencialCliente = signal<string | null>(null);
   readonly estado = signal<EstadoPaginaCliente>('carregando');
+  readonly salaoInexistente = signal(false);
   readonly formatarWhatsapp = formatarWhatsappInternacional;
   readonly cliente = signal<SessaoClientePublicaResponseDto['cliente']>(null);
   readonly identificando = signal(false);
@@ -689,6 +690,11 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     }
   }
 
+  recarregarHorarios(): void {
+    const data = this.dataSelecionada();
+    void (data ? this.alterarData(data) : this.carregarDiasDisponiveis());
+  }
+
   mudarMesDoCalendario(mes: string): void {
     this.mesDoCalendario.set(mes);
     void this.carregarDiasDisponiveis();
@@ -978,6 +984,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     const subdominio = this.route.snapshot.paramMap.get('subdominio');
 
     if (!subdominio) {
+      this.salaoInexistente.set(true);
       this.estado.set('erro');
       return;
     }
@@ -1003,8 +1010,11 @@ export class PaginaClientePage implements OnInit, OnDestroy {
       this.exibirFormulario.set(!this.cliente());
       this.estado.set('pronto');
       this.atenderPedidoDeMeusAgendamentos();
-    } catch {
+    } catch (error: unknown) {
       this.credencialCliente.set(null);
+      this.salaoInexistente.set(
+        error instanceof ApiError && error.status === 404,
+      );
       this.estado.set('erro');
     }
   }
