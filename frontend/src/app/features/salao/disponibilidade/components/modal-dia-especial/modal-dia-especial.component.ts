@@ -19,10 +19,8 @@ import {
 } from '@fluy/schema';
 import {
   IonButton,
-  IonButtons,
   IonContent,
   IonDatetime,
-  IonFooter,
   IonHeader,
   IonIcon,
   IonInput,
@@ -32,8 +30,6 @@ import {
   IonRadioGroup,
   IonSpinner,
   IonText,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { addOutline, trashOutline } from 'ionicons/icons';
@@ -41,6 +37,7 @@ import {
   calcularProximoIntervalo,
   formatarDataDiaEspecial,
 } from '@app/features/salao/disponibilidade/utils/disponibilidade-utils';
+import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { FeedbackFormularioService } from '@app/shared/services/feedback-formulario.service';
 
 type JanelaEspecialFormGroup = FormGroup<{
@@ -56,10 +53,8 @@ type JanelaEspecialFormGroup = FormGroup<{
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     IonButton,
-    IonButtons,
     IonContent,
     IonDatetime,
-    IonFooter,
     IonHeader,
     IonIcon,
     IonInput,
@@ -69,8 +64,7 @@ type JanelaEspecialFormGroup = FormGroup<{
     IonRadioGroup,
     IonSpinner,
     IonText,
-    IonTitle,
-    IonToolbar,
+    HeaderComponent,
     ReactiveFormsModule,
   ],
 })

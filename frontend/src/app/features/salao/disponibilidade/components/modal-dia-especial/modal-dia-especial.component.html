@@ -5,14 +5,11 @@
 >
   <ng-template>
     <ion-header>
-      <ion-toolbar>
-        <ion-title>{{ tituloModal() }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button [disabled]="salvando()" (click)="fechar.emit()">
-            Fechar
-          </ion-button>
-        </ion-buttons>
-      </ion-toolbar>
+      <app-header
+        [titulo]="tituloModal()"
+        [fechavel]="true"
+        (fechar)="!salvando() && fechar.emit()"
+      ></app-header>
     </ion-header>
 
     <ion-content #conteudoModal class="special-day-modal-content">
@@ -99,9 +96,8 @@
         </div>
 
         <ion-button
-          class="add-period-button"
-          fill="clear"
-          size="small"
+          class="fluy-botao-suave add-period-button"
+          expand="block"
           (click)="adicionarPeriodo()"
         >
           <ion-icon slot="start" name="add-outline"></ion-icon>
@@ -117,9 +113,10 @@
       }
     </ion-content>
 
-    <ion-footer class="special-day-modal-footer">
+    <div class="fluy-rodape-formulario">
       <ion-button
-        fill="outline"
+        fill="clear"
+        color="medium"
         [disabled]="salvando()"
         (click)="fechar.emit()"
       >
@@ -130,6 +127,6 @@
         <ion-spinner name="lines-small"></ion-spinner>
         } @else { Salvar }
       </ion-button>
-    </ion-footer>
+    </div>
   </ng-template>
 </ion-modal>

@@ -65,26 +65,10 @@ ion-datetime {
 }
 
 .add-period-button {
-  margin-top: var(--fluy-space-2);
-  --color: var(--fluy-color-accent);
-  font-weight: var(--fluy-font-weight-semibold);
+  margin-top: var(--fluy-space-3);
 }
 
 .modal-error {
   margin-top: var(--fluy-space-2);
   font-size: 14px;
-}
-
-.special-day-modal-footer {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--fluy-space-3);
-  padding: var(--fluy-space-3) var(--fluy-space-4);
-  background: var(--fluy-color-surface);
-  border-top: 1px solid var(--fluy-color-border-soft);
-}
-
-.special-day-modal-footer ion-button {
-  margin: 0;
-  min-height: 44px;
 }
