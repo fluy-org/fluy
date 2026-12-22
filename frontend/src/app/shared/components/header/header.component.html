@@ -2,9 +2,14 @@
   @if (voltarPara() || fechavel()) {
     <ion-buttons slot="start">
       @if (fechavel()) {
-        <ion-button fill="clear" aria-label="Voltar" (click)="fechar.emit()"
-          >‹</ion-button
+        <ion-button
+          class="voltar-modal"
+          fill="clear"
+          aria-label="Voltar"
+          (click)="fechar.emit()"
         >
+          <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+        </ion-button>
       } @else {
         <ion-back-button
           [defaultHref]="voltarPara() ?? undefined"

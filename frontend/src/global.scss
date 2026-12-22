@@ -135,6 +135,7 @@ ion-badge[color='medium'] {
 }
 
 ion-button[fill='outline'] {
+  --border-width: 1px;
   --border-color: var(--fluy-color-primary);
   --color: var(--fluy-color-primary);
 }
@@ -151,6 +152,20 @@ ion-searchbar[class] {
   padding: 0;
 }
 
+ion-searchbar[class] .searchbar-input-container {
+  height: 46px;
+}
+
+ion-searchbar[class] input.searchbar-input {
+  font-size: 15px;
+}
+
+/* Sem rótulo, a seta ficaria colada no texto em vez de no fim do campo. */
+ion-select:not(ion-item ion-select)::part(inner) {
+  width: 100%;
+  justify-content: space-between;
+}
+
 ion-input,
 ion-textarea {
   --color: var(--fluy-color-body);
@@ -162,6 +177,8 @@ ion-select[class] {
   --placeholder-color: var(--fluy-color-placeholder);
   --placeholder-opacity: 1;
   --highlight-color-focused: var(--fluy-color-focus);
+  --highlight-color-valid: var(--fluy-color-focus);
+  --highlight-height: 0px;
   font-size: var(--fluy-font-size-body);
 }
 
@@ -201,7 +218,12 @@ ion-textarea:not(ion-item ion-textarea):not([fill='outline']) {
 }
 
 ion-select:not(ion-item ion-select):not([fill='outline']) {
-  min-height: 44px;
+  min-height: 46px;
+}
+
+/* Mesma altura do ion-input com rótulo, para campos lado a lado alinharem. */
+ion-select.select-label-placement-stacked:not(ion-item ion-select):not([fill='outline']) {
+  min-height: 58px;
 }
 
 ion-input:not(ion-item ion-input):not([fill='outline']):focus-within,
@@ -309,4 +331,76 @@ ion-content:not([fullscreen]) {
 
 .fluy-page-safe.fluy-page-with-bottom-navigation {
   --padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Rodapé de formulário: fica fora do ion-content para nunca sair da tela. */
+.fluy-rodape-formulario {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: var(--fluy-space-3);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--fluy-color-border-soft);
+  background: var(--fluy-color-surface);
+}
+
+.fluy-rodape-formulario ion-button {
+  min-height: 44px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.fluy-submit-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  padding: 0;
+}
+
+/* Ação secundária: tem fundo, sem competir com o degradê da ação principal. */
+ion-button.fluy-botao-suave:not([fill='outline']):not([fill='clear']):not([color]) {
+  --background: var(--fluy-color-surface-muted);
+  --background-hover: var(--fluy-color-decorative-light);
+  --background-activated: var(--fluy-color-decorative-light);
+  --box-shadow: none;
+  --color: var(--fluy-color-primary);
+  min-height: 44px;
+  font-size: 14px;
+}
+
+/* Especificidade zero: a tela ainda consegue dar o próprio respiro. */
+:where(ion-button.fluy-botao-suave) {
+  margin: 0;
+}
+
+/* O "small" do Ionic tem 28px, difícil de acertar com o dedo. */
+ion-button[size='small'] {
+  min-height: 40px;
+  font-size: 13px;
+}
+
+/* Com a barra inferior logo abaixo, quem cuida da área segura é ela. */
+.fluy-rodape-formulario--com-navegacao {
+  padding-bottom: 12px;
+}
+
+@media (min-width: 901px) {
+  .fluy-rodape-formulario {
+    grid-template-columns: minmax(0, 200px) minmax(0, 320px);
+    justify-content: center;
+  }
+}
+
+/* O texto de ajuda nasce encostado na borda do campo. */
+ion-input:not(ion-item ion-input):not([fill='outline']) .input-bottom {
+  padding: 0 var(--fluy-space-3) var(--fluy-space-2);
+  border-top: 0;
+}
+
+/* Nome de procedimento comprido quebra em duas linhas em vez de sumir com reticências. */
+ion-select::part(text) {
+  white-space: normal;
 }
