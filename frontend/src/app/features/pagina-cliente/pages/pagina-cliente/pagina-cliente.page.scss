@@ -72,6 +72,30 @@ ion-content {
   min-width: 0;
 }
 
+.endereco {
+  display: grid;
+  gap: var(--fluy-space-1);
+  min-width: 0;
+}
+
+.link-mapa {
+  width: fit-content;
+  padding-block: var(--fluy-space-1);
+  color: var(--fluy-color-primary-hover);
+  font-weight: var(--fluy-font-weight-semibold);
+  text-decoration: none;
+}
+
+.acoes-conta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--fluy-space-2);
+}
+
+.cartao-identificacao form app-field-error:empty {
+  display: none;
+}
+
 .informacoes-salao div {
   display: flex;
   align-items: center;
@@ -216,9 +240,8 @@ ion-content {
   color: var(--fluy-color-primary-hover);
   background: transparent;
   font: inherit;
-  text-decoration: underline;
+  font-size: var(--fluy-font-size-small);
   cursor: pointer;
-  overflow-wrap: anywhere;
 }
 
 .aviso-privacidade,
@@ -253,9 +276,12 @@ ion-content {
 .selecao-atual {
   position: sticky;
   bottom: 0;
+  z-index: 2;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--fluy-space-3);
-  padding: var(--fluy-space-4);
+  padding: var(--fluy-space-3);
   border: 1px solid var(--fluy-color-border-soft);
   border-radius: var(--fluy-radius-lg);
   background: var(--fluy-color-surface);
@@ -301,6 +327,10 @@ ion-content {
   margin: 0;
   color: var(--fluy-color-title);
   font-size: 1.5rem;
+}
+
+.agendamento-confirmado strong {
+  color: var(--fluy-color-title);
 }
 
 .agendamento-confirmado ion-text {

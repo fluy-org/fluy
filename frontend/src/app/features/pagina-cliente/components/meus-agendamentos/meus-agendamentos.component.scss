@@ -73,6 +73,16 @@ header ion-text,
   box-shadow: var(--fluy-shadow-sm);
 }
 
+.referencias-detalhe h2 {
+  color: var(--fluy-color-title);
+  font-size: 1rem;
+}
+
+.botao-cancelar {
+  min-height: 44px;
+  margin: 0;
+}
+
 .agendamento h2 {
   min-width: 0;
   color: var(--fluy-color-title);

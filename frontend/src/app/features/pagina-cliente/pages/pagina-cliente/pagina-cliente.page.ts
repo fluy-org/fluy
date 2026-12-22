@@ -7,6 +7,8 @@ import {
   OnInit,
   inject,
   signal,
+  effect,
+  viewChild,
   ElementRef,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -53,6 +55,7 @@ import {
 } from '@app/features/pagina-cliente/pagina-cliente-utils';
 import { ApiError } from '@app/core/errors/api-error';
 import { CentralAvisosComponent } from '@app/features/avisos/components/central-avisos/central-avisos.component';
+import { FieldErrorComponent } from '@app/shared/components/field-error/field-error.component';
 import { CampoWhatsappComponent } from '@app/shared/components/campo-whatsapp/campo-whatsapp.component';
 import { addIcons } from 'ionicons';
 import {
@@ -84,6 +87,7 @@ import { aplicarErrosZodNoFormulario } from '@app/shared/utils/zod-form-errors';
     MeusAgendamentosComponent,
     CentralAvisosComponent,
     CampoWhatsappComponent,
+    FieldErrorComponent,
     IonButton,
     IonCheckbox,
     IonContent,
@@ -107,6 +111,8 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   private readonly calendarioService = inject(CalendarioAgendamentoService);
   private readonly feedbackFormulario = inject(FeedbackFormularioService);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  private readonly conteudo = viewChild(IonContent);
 
   private versaoPagina = 0;
   private versaoDiasDisponiveis = 0;
@@ -244,6 +250,16 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   });
 
   constructor() {
+    // As etapas trocam dentro da mesma página: sem isto a próxima abre já rolada.
+    effect(() => {
+      this.catalogoAberto();
+      this.escolhendoHorario();
+      this.revisandoAgendamento();
+      this.agendamentoCriado();
+      this.meusAgendamentosAberto();
+      this.detalheAgendamento();
+      void this.conteudo()?.scrollToTop(0);
+    });
     addIcons({
       alertCircleOutline,
       arrowBackOutline,
@@ -282,7 +298,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     if (!resultado.success) {
       const mensagem =
         resultado.error.issues[0]?.message ?? 'Revise os dados informados.';
-      this.erroIdentificacao.set(mensagem);
+      this.erroIdentificacao.set(null);
       aplicarErrosZodNoFormulario({
         formulario: this.formulario,
         issues: resultado.error.issues,
@@ -305,6 +321,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
       this.cliente.set(resposta.cliente);
       this.credencialCliente.set(credencial);
       this.exibirFormulario.set(false);
+      void this.abrirCatalogo();
     } catch (error: unknown) {
       this.paginaClienteService.removerCredencial(subdominio);
       this.credencialCliente.set(null);

@@ -41,16 +41,17 @@
       <ion-icon name="cash-outline" aria-hidden="true"></ion-icon>
       <div>
         <ion-text>Valor do procedimento</ion-text>
-        <strong>{{ formatarPreco(procedimento().preco) }}</strong>
+        <strong>{{
+          procedimento().preco === 0
+            ? 'Gratuito'
+            : formatarPreco(procedimento().preco)
+        }}</strong>
       </div>
     </div>
   </div>
 
+  @if (!devePagarNoSalao()) {
   <section class="mini-recibo" aria-label="Resumo de valores">
-    <div class="mini-recibo-linha">
-      <ion-text>Valor do procedimento</ion-text>
-      <strong>{{ formatarPreco(procedimento().preco) }}</strong>
-    </div>
     <div class="mini-recibo-linha mini-recibo-linha--destaque">
       <ion-text>Para confirmar agora</ion-text>
       <strong>{{ resumoPagarAgora() }}</strong>
@@ -62,6 +63,7 @@
       </div>
     }
   </section>
+  }
 
   @if (procedimento().preco > 0) {
     @if (!regraPagamento().permiteOnline) {
@@ -203,7 +205,7 @@
 
     <ion-button
       type="button"
-      fill="outline"
+      class="fluy-botao-suave"
       [disabled]="salvando() || referencias().length >= limiteReferencias"
       (click)="abrirSeletor()"
     >
@@ -220,7 +222,7 @@
   }
 
   <div class="acoes">
-    <ion-button type="button" fill="outline" [disabled]="salvando()" (click)="voltar.emit()">
+    <ion-button type="button" class="fluy-botao-suave" [disabled]="salvando()" (click)="voltar.emit()">
       Voltar
     </ion-button>
     <ion-button type="button" [disabled]="salvando()" (click)="confirmarAgendamento()">

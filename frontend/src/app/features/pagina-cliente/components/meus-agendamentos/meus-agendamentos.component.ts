@@ -256,7 +256,7 @@ export class MeusAgendamentosComponent implements OnDestroy {
       return `Pago (${rotuloFormaPagamentoOffline(this.formaPagamentoOffline()).toLowerCase()})`;
     }
     if (item.pagamento_no_salao) {
-      return `Pagamento ${rotuloFormaPagamentoOffline(this.formaPagamentoOffline()).toLowerCase()}`;
+      return rotuloFormaPagamentoOffline(this.formaPagamentoOffline());
     }
     if (item.valor_sinal === 0) return 'Sem sinal';
     return 'Sem pagamento online';

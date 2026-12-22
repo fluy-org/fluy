@@ -16,7 +16,7 @@
     </div>
   } @else if (detalhe(); as agendamento) {
     <header>
-      <h1 id="titulo-meus-agendamentos">Detalhes do agendamento</h1>
+      <h1 id="titulo-meus-agendamentos">Seu agendamento</h1>
       <ion-badge [color]="obterCorExibicao(agendamento)">
         {{ obterRotuloExibicao(agendamento) }}
       </ion-badge>
@@ -153,8 +153,7 @@
       @if ((agendamento.estado === 'reservado' || agendamento.estado === 'agendado') && (referencias().length + novasReferencias().length) < limiteReferencias) {
         <ion-button
           type="button"
-          fill="outline"
-          class="botao-adicionar-referencia"
+          class="botao-adicionar-referencia fluy-botao-suave"
           [disabled]="enviandoReferencias()"
           (click)="abrirSeletor()"
         >
@@ -355,6 +354,7 @@
           expand="block"
           fill="outline"
           color="danger"
+          class="botao-cancelar"
           (click)="solicitarCancelamento.emit()"
         >
           Cancelar agendamento
