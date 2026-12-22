@@ -26,6 +26,9 @@ Uso real no Chrome em 390 × 844 (e conferência rápida em 1280 px), com uma co
 | Faturamento | Cartão de atendimento com cerca de 370 px e campos vazios; "Restante" sem sinal | 2 | Resolvido no celular | `8419da1` |
 | Painel | Título colado no topo, contador cobrindo o sino, contornos fortes | 1 | Resolvido | `1caf1ed` |
 | Computador | Filtros e faixa desalinhados, ícone de procedimento vazio | 1 | Resolvido | `0acdbb4` |
+| Procedimentos, Clientes e Lembretes | Sem conexão, a tela pedia para tentar de novo, mas não tinha botão | 2 | Resolvido com "Tentar novamente" | `ac08247` |
+| Faturamento | Campo de período baixo, com rótulo e valor apertados | 1 | Resolvido | `ac08247` |
+| Página da cliente | Sem conexão, dizia "Salão não encontrado"; procedimentos e horários não tinham como tentar de novo | 3 | Resolvido, com mensagem própria para cada caso | `ce5cb34` |
 
 ## Ficou de fora
 
@@ -41,12 +44,13 @@ Uso real no Chrome em 390 × 844 (e conferência rápida em 1280 px), com uma co
 
 - Tarefa 1 (criar o salão): não repetida, porque a conta já tem salão. O código dessa tela não mudou, mas ela usa os estilos globais alterados.
 - Tarefas 2 a 10: refeitas no Chrome depois das correções. Na 2, com um serviço simples; o de sinal e o de nome longo são da primeira rodada. Na 3, com um dia aberto e fechado, a pausa e um dia especial. Na 4, só a tela, sem trocar a forma de recebimento.
-- Tema claro conferido na Agenda, Procedimentos, Clientes e página da cliente.
+- Tema claro conferido nas telas principais do painel, no Novo agendamento, no Novo procedimento e na página da cliente.
+- Carregamento e queda de conexão simulados na abertura das telas do menu e da página da cliente. Nas telas corrigidas, "Tentar novamente" recuperou o conteúdo com a conexão de volta.
 
 ## Não testado
 
 - iPhone de verdade, teclado aberto e gesto de arrastar: a moldura não simula.
 - Pagamento por Pix, checkout e sinal pago: o ambiente está em produção.
 - Envio de imagens e abertura do WhatsApp.
-- Telas de carregamento e de erro de conexão, uma por uma.
-- Tema claro nas demais telas.
+- Queda de conexão no meio de um salvamento, na ficha da cliente e no detalhe do agendamento.
+- Tema claro na ficha da cliente, no detalhe do agendamento e nas janelas de confirmação.
