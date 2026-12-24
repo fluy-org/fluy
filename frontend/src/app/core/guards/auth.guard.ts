@@ -7,8 +7,7 @@ export const authGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
 
   // Lê o valor do signal de autenticação.
-  // O APP_INITIALIZER garante que este valor já foi verificado
-  // antes da primeira navegação.
+  // O sessaoVerificadaGuard garante que este valor já foi verificado.
   if (authService.isAuthenticated()) {
     return true;
   }

@@ -18,9 +18,16 @@ export class AuthService {
   private emailConvitePreparado: string | null = null;
   private unsubscribeFromClerk: (() => void) | null = null;
 
+  private inicializacao: Promise<void> | null = null;
+
   readonly isAuthenticated = signal(false);
 
-  async initialize(): Promise<void> {
+  initialize(): Promise<void> {
+    this.inicializacao ??= this.carregarClerk();
+    return this.inicializacao;
+  }
+
+  private async carregarClerk(): Promise<void> {
     this.unsubscribeFromClerk?.();
     this.unsubscribeFromClerk = null;
 
