@@ -68,6 +68,19 @@ O `localhost` aceita notificação sem HTTPS. A API precisa das chaves descritas
 `backend/.env.example`; em produção, ver
 [docs/operations/notificacoes-celular.md](docs/operations/notificacoes-celular.md).
 
+Se o seu `environment.local.ts` é anterior a esta configuração, acrescente
+`serviceWorker: false` nele. Sem o campo, o frontend local não compila.
+
+### Testar a regra do próximo atendimento no Postgres
+
+`npm test` pula este teste, porque ele grava e apaga dados. Ele só aceita banco em
+`localhost`:
+
+```bash
+cd backend
+TESTE_DATABASE_URL="postgres://usuario:senha@localhost:5432/banco" npx jest proximo-atendimento.integracao
+```
+
 ## Comandos úteis (rodar na raiz)
 
 - `npm install` — instala tudo (nunca rodar dentro de backend/ ou shared/).
