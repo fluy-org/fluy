@@ -77,10 +77,11 @@ function criarConsulta(obterLinhas: () => unknown[]): Consulta {
 describe('LembreteRepository', () => {
   let linhas: unknown[] = [];
   const consulta = () => criarConsulta(() => linhas);
+  const apagar = jest.fn(consulta);
   const database = {
     select: jest.fn(consulta),
     update: jest.fn(consulta),
-    delete: jest.fn(consulta),
+    delete: apagar,
     transaction: jest.fn((executar: (tx: unknown) => unknown) =>
       executar(database),
     ),
@@ -112,7 +113,7 @@ describe('LembreteRepository', () => {
 
       await adiar();
 
-      expect(database.delete).toHaveBeenCalledWith(aviso);
+      expect(apagar).toHaveBeenCalledWith(aviso);
       expect(eq).toHaveBeenCalledWith(aviso.lembrete_id, 'lembrete-ana');
       expect(eq).toHaveBeenCalledWith(aviso.salao_id, 'salao-ana');
     });
@@ -120,7 +121,7 @@ describe('LembreteRepository', () => {
     it('não apaga aviso se o lembrete não é do salão', async () => {
       await adiar();
 
-      expect(database.delete).not.toHaveBeenCalled();
+      expect(apagar).not.toHaveBeenCalled();
     });
   });
 

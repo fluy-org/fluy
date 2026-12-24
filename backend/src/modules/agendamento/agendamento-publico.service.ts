@@ -38,7 +38,9 @@ export class AgendamentoPublicoService {
       salaoId,
       credencial: dados.credencial,
     });
-    const clienteId = sessaoPublica.cliente?.id ?? (sessaoPublica as any).id;
+    const clienteId =
+      sessaoPublica.cliente?.id ??
+      (sessaoPublica as unknown as { id: string }).id;
     const sessaoId = sessaoPublica.sessao?.id;
     const verificada = sessaoPublica.verificada !== false;
 
@@ -63,7 +65,9 @@ export class AgendamentoPublicoService {
       salaoId,
       credencial: dados.credencial,
     });
-    const clienteId = sessaoPublica.cliente?.id ?? (sessaoPublica as any).id;
+    const clienteId =
+      sessaoPublica.cliente?.id ??
+      (sessaoPublica as unknown as { id: string }).id;
     const sessaoId = sessaoPublica.sessao?.id;
     const verificada = sessaoPublica.verificada !== false;
 
@@ -108,7 +112,10 @@ export class AgendamentoPublicoService {
   }) {
     const agendamento = await this.buscarDetalhe({ id, salaoId, dados });
 
-    if (agendamento.estado !== 'agendado' && agendamento.estado !== 'reservado') {
+    if (
+      agendamento.estado !== 'agendado' &&
+      agendamento.estado !== 'reservado'
+    ) {
       throw new ConflictException('Este agendamento não pode ser cancelado.');
     }
 
@@ -203,7 +210,9 @@ export class AgendamentoPublicoService {
       salaoId,
       credencial: dados.credencial,
     });
-    const clienteId = sessaoPublica.cliente?.id ?? (sessaoPublica as any).id;
+    const clienteId =
+      sessaoPublica.cliente?.id ??
+      (sessaoPublica as unknown as { id: string }).id;
     const sessaoId = sessaoPublica.sessao?.id;
     const pagamentoNoSalao = dados.opcao_pagamento === 'no_salao';
 
@@ -245,7 +254,9 @@ export class AgendamentoPublicoService {
       salaoId,
       credencial: dados.credencial,
     });
-    const clienteId = sessaoPublica.cliente?.id ?? (sessaoPublica as any).id;
+    const clienteId =
+      sessaoPublica.cliente?.id ??
+      (sessaoPublica as unknown as { id: string }).id;
     const sessaoId = sessaoPublica.sessao?.id;
 
     return this.agendamentoService.criar({

@@ -56,9 +56,7 @@ export class ProcedimentoPublicoController {
   }
 
   private async mapearCatalogo(salaoId: string) {
-    const procedimentos = await this.procedimentoService.listarAtivos(
-      salaoId,
-    );
+    const procedimentos = await this.procedimentoService.listarAtivos(salaoId);
 
     const apiPublicUrl = this.config.get('API_PUBLIC_URL', { infer: true });
 

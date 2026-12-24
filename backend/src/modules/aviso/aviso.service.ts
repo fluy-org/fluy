@@ -68,9 +68,8 @@ export class AvisoService {
     const sessao = await this.resolverSessao({ salaoId, credencial });
 
     if (sessao.verificada === false) {
-      const fusoHorario = await this.salaoConsultaService.obterFusoHorario(
-        salaoId,
-      );
+      const fusoHorario =
+        await this.salaoConsultaService.obterFusoHorario(salaoId);
       return {
         fusoHorario,
         itens: [],
@@ -78,7 +77,8 @@ export class AvisoService {
       };
     }
 
-    const clienteId = sessao.cliente?.id ?? (sessao as any).id;
+    const clienteId =
+      sessao.cliente?.id ?? (sessao as unknown as { id: string }).id;
 
     return this.listarCliente({
       salaoId,
@@ -146,7 +146,8 @@ export class AvisoService {
       throw new NotFoundException('Aviso não encontrado.');
     }
 
-    const clienteId = sessao.cliente?.id ?? (sessao as any).id;
+    const clienteId =
+      sessao.cliente?.id ?? (sessao as unknown as { id: string }).id;
 
     return this.reconhecerCliente({
       id,
@@ -175,9 +176,7 @@ export class AvisoService {
     );
   }
 
-  reconhecerTodosUsuarioSalao(
-    input: EscopoAvisoUsuarioSalao,
-  ): Promise<number> {
+  reconhecerTodosUsuarioSalao(input: EscopoAvisoUsuarioSalao): Promise<number> {
     return this.avisoRepository.reconhecerTodosUsuarioSalao(input);
   }
 

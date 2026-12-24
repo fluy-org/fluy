@@ -2,7 +2,6 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  Optional,
 } from '@nestjs/common';
 import type {
   AvaliarHorarioAgendamentoQueryDto,
@@ -164,10 +163,12 @@ export class AgendamentoService {
           }
 
           const profissionaisDoDia =
-            await this.disponibilidadeService.listarProfissionaisComJanelasNoDia({
-              salaoId,
-              data: dataStr,
-            });
+            await this.disponibilidadeService.listarProfissionaisComJanelasNoDia(
+              {
+                salaoId,
+                data: dataStr,
+              },
+            );
           const profissionais = remarcacao
             ? profissionaisDoDia.filter(
                 ({ id }) => id === remarcacao.profissionalId,
@@ -181,12 +182,13 @@ export class AgendamentoService {
             return { dataStr, disponivel: false, bloqueado };
           }
 
-          const ocupacoes = await this.agendamentoRepository.listarOcupacoesDoDia({
-            salaoId,
-            data: dataStr,
-            fusoHorario,
-            ignorarAgendamentoId: remarcacao?.agendamentoId,
-          });
+          const ocupacoes =
+            await this.agendamentoRepository.listarOcupacoesDoDia({
+              salaoId,
+              data: dataStr,
+              fusoHorario,
+              ignorarAgendamentoId: remarcacao?.agendamentoId,
+            });
           const horarios =
             this.agendamentoDisponibilidadeService.listarHorariosLivres({
               ...this.montarDadosParaAvaliarDisponibilidade({

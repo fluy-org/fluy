@@ -7,9 +7,10 @@ describe('TenantContextResolver', () => {
   const config = {
     get: jest.fn(),
   } as unknown as ConfigService<Env, true>;
+  const buscarPorSubdominio = jest.fn();
   const repository = {
     buscarPorDono: jest.fn(),
-    buscarPorSubdominio: jest.fn(),
+    buscarPorSubdominio,
   } as unknown as TenantContextRepository;
   const resolver = new TenantContextResolver(config, repository);
 
@@ -27,22 +28,22 @@ describe('TenantContextResolver', () => {
       salaoId: 'salao-ana',
       usuarioSalaoId: null,
     });
-    expect(repository.buscarPorSubdominio).toHaveBeenCalledWith('ana');
+    expect(buscarPorSubdominio).toHaveBeenCalledWith('ana');
   });
 
   it('aceita o subdomínio do link com maiúsculas', async () => {
     await resolver.resolverPorSubdominio('Studio-Ana');
 
-    expect(repository.buscarPorSubdominio).toHaveBeenCalledWith('studio-ana');
+    expect(buscarPorSubdominio).toHaveBeenCalledWith('studio-ana');
   });
 
   it('rejeita host fora do domínio-base configurado', async () => {
     expect(await resolver.resolverPorHost('ana.fluy.app')).toBeUndefined();
-    expect(repository.buscarPorSubdominio).not.toHaveBeenCalled();
+    expect(buscarPorSubdominio).not.toHaveBeenCalled();
   });
 
   it('rejeita host sem subdomínio', async () => {
     expect(await resolver.resolverPorHost('localhost:3000')).toBeUndefined();
-    expect(repository.buscarPorSubdominio).not.toHaveBeenCalled();
+    expect(buscarPorSubdominio).not.toHaveBeenCalled();
   });
 });
