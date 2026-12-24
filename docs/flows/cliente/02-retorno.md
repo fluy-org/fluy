@@ -45,4 +45,4 @@ Reconhecer automaticamente a cliente em acessos posteriores pelo mesmo dispositi
 ## Dúvidas em aberto
 
 - **Múltiplas identidades salvas por dispositivo:** vale permitir "trocar entre identidades salvas" (ex.: uma mãe agenda pra si e pra 2 filhas)? MVP escolhe "não" — quem quiser troca via "agendar como outra pessoa" e re-informa dados. Se virar caso comum, evoluir.
-- **Tempo de expiração da sessão:** A sessão no servidor (`sessao_cliente`) tem validade deslizante de 90 dias a cada requisição (`expira_em`). Sessões com prazo vencido ou revogadas são rejeitadas pelo backend e tratadas pelo frontend como primeiro acesso.
+- **Tempo de expiração da sessão:** A sessão no servidor (`sessao_cliente`) tem validade deslizante de 90 dias a cada requisição (`expira_em`). Sessões com prazo vencido ou revogadas são rejeitadas pelo backend, inclusive em uma nova identificação, e tratadas pelo frontend como primeiro acesso, com credencial nova.

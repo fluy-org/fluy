@@ -418,7 +418,7 @@ export class ClienteRepository {
         .limit(1);
 
       let clienteIdentificado = existentes[0];
-      const clienteJaCadastrado = Boolean(clienteIdentificado);
+      let clienteCriadaAgora = false;
 
       if (clienteIdentificado?.removido_em) {
         const reativados = await tx
@@ -443,6 +443,9 @@ export class ClienteRepository {
           .returning();
 
         clienteIdentificado = criados[0];
+        // Se outra requisição cadastrou o mesmo WhatsApp antes, esta não provou
+        // ser a dona dele.
+        clienteCriadaAgora = Boolean(clienteIdentificado);
 
         if (!clienteIdentificado) {
           const concorrente = await tx
@@ -468,6 +471,8 @@ export class ClienteRepository {
           salaoId: cliente.salao_id,
           clienteId: sessaoCliente.cliente_id,
           verificadaEm: sessaoCliente.verificada_em,
+          revogadaEm: sessaoCliente.revogada_em,
+          expiraEm: sessaoCliente.expira_em,
         })
         .from(sessaoCliente)
         .innerJoin(cliente, eq(cliente.id, sessaoCliente.cliente_id))
@@ -481,14 +486,19 @@ export class ClienteRepository {
 
       const sessaoExistente = sessoesExistentes[0];
 
+      const agora = new Date();
+
+      // Reativar uma sessão encerrada devolveria a verificação e os
+      // agendamentos dela a quem ainda tivesse a credencial antiga.
       if (
         sessaoExistente &&
-        sessaoExistente.salaoId !== input.salaoId
+        (sessaoExistente.salaoId !== input.salaoId ||
+          sessaoExistente.revogadaEm ||
+          sessaoExistente.expiraEm <= agora)
       ) {
         return { conflitoCredencial: true };
       }
 
-      const agora = new Date();
       const expiraEm = new Date(agora.getTime() + 90 * 24 * 60 * 60 * 1000);
       const mantemVerificacao = Boolean(
         sessaoExistente &&
@@ -497,9 +507,9 @@ export class ClienteRepository {
       );
       const verificadaEm = mantemVerificacao
         ? sessaoExistente!.verificadaEm
-        : clienteJaCadastrado
-          ? null
-          : agora;
+        : clienteCriadaAgora
+          ? agora
+          : null;
 
       const sessoesUpsert = await tx
         .insert(sessaoCliente)
