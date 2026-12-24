@@ -204,6 +204,13 @@ export class MeusAgendamentosComponent implements OnDestroy {
     return ESTILO_ESTADO_AGENDAMENTO[estado].cor;
   }
 
+  podeCancelar(item: AgendamentoPublicoDetalheResponseDto): boolean {
+    const terminaEm =
+      new Date(item.inicio_em).getTime() + item.duracao_min * 60_000;
+
+    return terminaEm > Date.now();
+  }
+
   ehReservaExpirada(item: { estado: string; motivo_cancelamento?: string | null }): boolean {
     return item.estado === 'cancelado' && item.motivo_cancelamento === 'Reserva expirada.';
   }

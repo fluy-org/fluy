@@ -27,6 +27,7 @@ Permitir que a cliente cancele um agendamento futuro pelo próprio app, com clar
 ## Regras de negócio
 
 - **Sinal não é devolvido em nenhuma hipótese de cancelamento pela cliente** (regra decidida no MVP).
+- **Atendimento que já terminou não pode ser cancelado pela cliente** (`inicio_em + duracao_min` no passado): o botão some e a API recusa, mesmo que o salão ainda não tenha concluído.
 - **Não há prazo mínimo de antecedência para cancelar pelo app** — cliente pode cancelar até segundos antes do horário; consequência (perder o sinal) já é conhecida.
 - **Cliente NÃO pode remarcar sozinha pelo app.** Para trocar data/hora, cliente precisa contatar o salão via WhatsApp, e o salão faz a remarcação no painel (ver [remarcação pelo salão](../salao/09-remarcacao.md)).
 - **Slot é liberado imediatamente** após confirmação do cancelamento.

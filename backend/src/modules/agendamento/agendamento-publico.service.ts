@@ -112,6 +112,15 @@ export class AgendamentoPublicoService {
       throw new ConflictException('Este agendamento não pode ser cancelado.');
     }
 
+    const terminaEm =
+      agendamento.inicio_em.getTime() + agendamento.duracao_min * 60_000;
+
+    if (terminaEm <= Date.now()) {
+      throw new ConflictException(
+        'Este horário já passou e não pode mais ser cancelado.',
+      );
+    }
+
     const ehReserva = agendamento.estado === 'reservado';
 
     const cancelado = await this.agendamentoCancelamentoService.cancelar({
