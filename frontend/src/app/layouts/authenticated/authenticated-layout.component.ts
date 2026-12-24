@@ -19,6 +19,7 @@ import {
   NavController,
 } from '@ionic/angular/standalone';
 import { AuthService } from '@app/core/services/auth/auth.service';
+import { AgendaService } from '@app/features/salao/agenda/services/agenda.service';
 import { CentralAvisosComponent } from '@app/features/avisos/components/central-avisos/central-avisos.component';
 import { addIcons } from 'ionicons';
 import {
@@ -68,6 +69,7 @@ import {
 export class AuthenticatedLayoutComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly agendaService = inject(AgendaService);
   private readonly navController = inject(NavController);
   readonly menuPainel = inject(MenuPainelService);
 
@@ -97,6 +99,11 @@ export class AuthenticatedLayoutComponent {
   }
 
   abrirAgendamento(agendamentoId: string): void {
+    // Se o detalhe já está aberto, navegar para a mesma rota não o atualiza.
+    if (this.agendaService.agendamento()?.id === agendamentoId) {
+      void this.agendaService.getEntidade(agendamentoId).catch(() => {});
+    }
+
     void this.router.navigate(['/painel/agenda', agendamentoId]);
   }
 

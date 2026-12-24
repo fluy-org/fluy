@@ -15,6 +15,7 @@ import type {
   ClienteResponseDto,
   CriarAgendamentoDto,
   CriarClienteDto,
+  FusoHorarioBrasil,
   HorariosLivresResponseDto,
 } from '@fluy/schema';
 import {
@@ -122,6 +123,10 @@ export class AgendamentoManualPage implements OnInit {
   readonly avaliandoHorario = signal(false);
   readonly salvando = signal(false);
   readonly erro = signal<string | null>(null);
+  readonly erroInicial = signal<string | null>(null);
+  readonly erroClientes = signal<string | null>(null);
+  readonly erroHorarios = signal<string | null>(null);
+  private readonly fusoHorario = signal<FusoHorarioBrasil | null>(null);
   readonly termoPesquisaCliente = signal('');
   readonly formularioClienteAberto = signal(false);
   readonly salvandoCliente = signal(false);
@@ -352,6 +357,7 @@ export class AgendamentoManualPage implements OnInit {
     }
 
     this.carregandoHorarios.set(true);
+    this.erroHorarios.set(null);
     this.erro.set(null);
 
     try {
@@ -365,7 +371,11 @@ export class AgendamentoManualPage implements OnInit {
       }
     } catch (error) {
       if (requisicaoId === this.requisicaoHorariosId) {
-        this.tratarErro(error);
+        if (!(error instanceof ApiError)) {
+          throw error;
+        }
+
+        this.erroHorarios.set(error.message);
       }
     } finally {
       if (requisicaoId === this.requisicaoHorariosId) {
@@ -500,13 +510,13 @@ export class AgendamentoManualPage implements OnInit {
     await alerta.present();
   }
 
-  private async carregarDadosIniciais(): Promise<void> {
+  async carregarDadosIniciais(): Promise<void> {
     this.carregandoInicial.set(true);
-    this.erro.set(null);
+    this.erroInicial.set(null);
 
     try {
       await Promise.all([
-        this.carregarClientes(),
+        this.buscarClientes(),
         this.procedimentosService.getLista(),
         this.preSelecionarCliente(),
       ]);
@@ -523,7 +533,11 @@ export class AgendamentoManualPage implements OnInit {
         ]);
       }
     } catch (error) {
-      this.tratarErro(error);
+      if (!(error instanceof ApiError)) {
+        throw error;
+      }
+
+      this.erroInicial.set(error.message);
     } finally {
       this.carregandoInicial.set(false);
     }
@@ -538,7 +552,7 @@ export class AgendamentoManualPage implements OnInit {
       return;
     }
 
-    const fusoHorario = this.clientesService.fusoHorario();
+    const fusoHorario = this.fusoHorario();
     if (fusoHorario) {
       this.mesCalendario.set(
         extrairMesDaData(
@@ -548,22 +562,33 @@ export class AgendamentoManualPage implements OnInit {
     }
   }
 
-  private async carregarClientes(): Promise<void> {
-    const busca = this.termoPesquisaCliente() || undefined;
+  async carregarClientes(): Promise<void> {
+    this.erroClientes.set(null);
 
     try {
-      const pagina = await this.clientesService.getPagina({
-        ...FILTROS_PADRAO_LISTA_CLIENTES,
-        busca,
-      });
-
-      // Digitação rápida dispara consultas em sequência; resposta atrasada de
-      // um termo antigo não sobrescreve a do termo atual.
-      if (busca === (this.termoPesquisaCliente() || undefined)) {
-        this.clientes.set(pagina.itens);
-      }
+      await this.buscarClientes();
     } catch (error) {
-      this.tratarErro(error);
+      if (!(error instanceof ApiError)) {
+        throw error;
+      }
+
+      this.erroClientes.set(error.message);
+    }
+  }
+
+  private async buscarClientes(): Promise<void> {
+    const busca = this.termoPesquisaCliente() || undefined;
+    const pagina = await this.clientesService.getPagina({
+      ...FILTROS_PADRAO_LISTA_CLIENTES,
+      busca,
+    });
+
+    this.fusoHorario.set(pagina.fuso_horario);
+
+    // Digitação rápida dispara consultas em sequência; resposta atrasada de
+    // um termo antigo não sobrescreve a do termo atual.
+    if (busca === (this.termoPesquisaCliente() || undefined)) {
+      this.clientes.set(pagina.itens);
     }
   }
 
@@ -630,7 +655,7 @@ export class AgendamentoManualPage implements OnInit {
     try {
       const agendamento = await this.agendamentosService.setEntidade(dados);
       const fusoHorario =
-        this.clientesService.fusoHorario() ?? 'America/Sao_Paulo';
+        this.fusoHorario() ?? 'America/Sao_Paulo';
       await this.toastService.sucesso(
         `Agendamento criado: ${formatarDataHoraCurta({
           instante: agendamento.inicio_em,
@@ -648,7 +673,16 @@ export class AgendamentoManualPage implements OnInit {
         });
       }
     } catch (error) {
-      this.tratarErro(error);
+      if (!(error instanceof ApiError)) {
+        throw error;
+      }
+
+      // Outra pessoa pode ter ocupado o horário enquanto a tela era preenchida.
+      if (error.status === 409) {
+        await this.carregarHorarios();
+      }
+
+      this.avisarErroNaEtapa({ etapa: 3, mensagem: error.message });
     } finally {
       this.salvando.set(false);
     }

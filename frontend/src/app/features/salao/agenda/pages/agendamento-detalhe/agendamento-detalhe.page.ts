@@ -139,6 +139,7 @@ export class AgendamentoDetalhePage implements OnInit {
   readonly diasBloqueadosRemarcacao = signal<string[]>([]);
   readonly carregandoDiasRemarcacao = signal(false);
   readonly erroDiasRemarcacao = signal<string | null>(null);
+  readonly erroHorariosRemarcacao = signal<string | null>(null);
   readonly gradeDaRemarcacao = computed(() => {
     const fusoHorario = this.agendamento()?.fuso_horario;
     const dataMinima = fusoHorario
@@ -239,9 +240,14 @@ export class AgendamentoDetalhePage implements OnInit {
     }
 
     const id = this.route.snapshot.paramMap.get('id');
-    if (this.agendamento()?.id !== id) {
+    if (!id || this.agendamento()?.id !== id) {
       void this.carregar();
+      return;
     }
+
+    // A cliente pode ter cancelado enquanto a tela estava na pilha. Se falhar,
+    // o que já está na tela continua.
+    void this.agendaService.getEntidade(id).catch(() => {});
   }
 
   trocarAba(valor: string | number | undefined): void {
@@ -300,11 +306,24 @@ export class AgendamentoDetalhePage implements OnInit {
 
   acionar(acao: AcaoAgendamento): void {
     if (acao === 'remarcar') {
-      const fusoHorario = this.agendamento()?.fuso_horario;
-      const hoje = fusoHorario
-        ? extrairDataCivil({ instante: new Date().toISOString(), fusoHorario })
-        : new Date().toISOString().slice(0, 10);
-      this.mesDaRemarcacao.set(extrairMesDaData(hoje));
+      const agendamento = this.agendamento();
+      const agora = new Date().toISOString();
+      // Abre no mês do atendimento; o que já passou não aceita remarcação.
+      const referencia =
+        agendamento && agendamento.inicio_em > agora
+          ? agendamento.inicio_em
+          : agora;
+      this.mesDaRemarcacao.set(
+        extrairMesDaData(
+          agendamento
+            ? extrairDataCivil({
+                instante: referencia,
+                fusoHorario: agendamento.fuso_horario,
+              })
+            : agora,
+        ),
+      );
+      this.erroHorariosRemarcacao.set(null);
       this.dataDaRemarcacao.set('');
       this.horariosDaRemarcacao.set([]);
       this.avaliacaoDaRemarcacao.set(null);
@@ -473,6 +492,7 @@ export class AgendamentoDetalhePage implements OnInit {
     }
 
     this.carregandoHorarios.set(true);
+    this.erroHorariosRemarcacao.set(null);
     this.erroAcao.set(null);
 
     try {
@@ -485,10 +505,11 @@ export class AgendamentoDetalhePage implements OnInit {
       }
     } catch (error) {
       if (requisicaoId === this.requisicaoHorariosRemarcacaoId) {
-        this.tratarErroDaAcao({
-          error,
-          mensagemOffline: 'Sem conexão. Os horários não foram carregados.',
-        });
+        if (!(error instanceof ApiError)) {
+          throw error;
+        }
+
+        this.erroHorariosRemarcacao.set(error.message);
       }
     } finally {
       if (requisicaoId === this.requisicaoHorariosRemarcacaoId) {

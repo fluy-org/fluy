@@ -31,6 +31,8 @@ export class AgendaService {
   );
 
   private requisicaoAgendaId = 0;
+  private requisicaoDetalheId = 0;
+  private detalheSolicitadoId: string | null = null;
   private diaSolicitado: string | null = null;
 
   readonly agendaDoDia = this._agendaDoDia.asReadonly();
@@ -108,11 +110,17 @@ export class AgendaService {
   }
 
   async getEntidade(id: string): Promise<AgendamentoDetalheResponseDto> {
+    const requisicaoId = ++this.requisicaoDetalheId;
+    this.detalheSolicitadoId = id;
     const agendamento = await firstValueFrom(
       this.http.get<AgendamentoDetalheResponseDto>(`/agendamentos/${id}`),
     );
 
-    this._agendamento.set(agendamento);
+    // As ações da tela usam o agendamento em memória: uma resposta atrasada
+    // faria concluir ou cancelar o agendamento errado.
+    if (requisicaoId === this.requisicaoDetalheId) {
+      this._agendamento.set(agendamento);
+    }
     return agendamento;
   }
 
@@ -130,7 +138,7 @@ export class AgendaService {
       ),
     );
 
-    this._agendamento.set(agendamento);
+    this.aplicarAlteracaoNoDetalhe(agendamento);
     this.substituirNaAgendaDoDia(agendamento);
 
     return agendamento;
@@ -144,7 +152,7 @@ export class AgendaService {
       ),
     );
 
-    this._agendamento.set(agendamento);
+    this.aplicarAlteracaoNoDetalhe(agendamento);
     this.substituirNaAgendaDoDia(agendamento);
 
     return agendamento;
@@ -164,7 +172,7 @@ export class AgendaService {
       ),
     );
 
-    this._agendamento.set(agendamento);
+    this.aplicarAlteracaoNoDetalhe(agendamento);
     this.substituirNaAgendaDoDia(agendamento);
 
     return agendamento;
@@ -229,7 +237,7 @@ export class AgendaService {
       ),
     );
 
-    this._agendamento.set(agendamento);
+    this.aplicarAlteracaoNoDetalhe(agendamento);
     this.moverNaAgendaDoDia({ agendamento, data: dados.data });
 
     return agendamento;
@@ -287,6 +295,18 @@ export class AgendaService {
           }
         : agenda,
     );
+  }
+
+  private aplicarAlteracaoNoDetalhe(
+    agendamento: AgendamentoDetalheResponseDto,
+  ): void {
+    if (this.detalheSolicitadoId !== agendamento.id) {
+      return;
+    }
+
+    // Descarta uma consulta em andamento, que traria o estado anterior.
+    ++this.requisicaoDetalheId;
+    this._agendamento.set(agendamento);
   }
 
   private substituirNaAgendaDoDia(

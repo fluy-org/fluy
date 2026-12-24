@@ -86,7 +86,10 @@ export class AgendamentoService {
         duracaoMin: dadosParaAvaliacao.procedimento.duracao_min,
       }),
       apenasDisponiveis,
-      bloquearInicioPassado,
+      // Horário de hoje que já passou só entra como encaixe, com confirmação.
+      bloquearInicioPassado:
+        bloquearInicioPassado ||
+        dados.data === this.resolverHoje(dadosParaAvaliacao.fusoHorario),
     };
 
     return {

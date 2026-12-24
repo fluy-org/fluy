@@ -91,6 +91,30 @@ describe('AgendamentoService: dias disponíveis com o motor real', () => {
     expect(dias).toHaveLength(21);
   });
 
+  it('na lista do salão, esconde só os horários de hoje que já passaram', async () => {
+    listarProfissionaisComJanelasNoDia.mockResolvedValue([
+      {
+        id: 'profissional-ana',
+        fechado: false,
+        janelas: [{ hora_inicio: '08:00', hora_fim: '12:00' }],
+      },
+    ]);
+    const listar = (data: string) =>
+      service.listarHorariosLivres({
+        salaoId: 'salao-ana',
+        dados: { procedimento_id: 'procedimento-corte', data },
+      });
+
+    const hoje = await listar('2026-11-10');
+    const ontem = await listar('2026-11-09');
+
+    expect(hoje.horarios.map(({ hora_inicio }) => hora_inicio)).not.toContain(
+      '08:00',
+    );
+    expect(hoje.horarios.at(-1)).toEqual({ hora_inicio: '11:00' });
+    expect(ontem.horarios[0]).toEqual({ hora_inicio: '08:00' });
+  });
+
   it('na remarcação, não conta o próprio agendamento como ocupado', async () => {
     const ocupacao = {
       id: 'agendamento-ana',

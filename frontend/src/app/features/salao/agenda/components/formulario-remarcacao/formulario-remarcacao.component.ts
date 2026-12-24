@@ -65,6 +65,7 @@ export class FormularioRemarcacaoComponent {
   readonly erroDias = input<string | null>(null);
   readonly horarios = input<HorariosLivresResponseDto['horarios']>([]);
   readonly carregandoHorarios = input(false);
+  readonly erroHorarios = input<string | null>(null);
   readonly avaliando = input(false);
   readonly avaliacao = input<AvaliacaoHorarioAgendamentoResponseDto | null>(
     null,

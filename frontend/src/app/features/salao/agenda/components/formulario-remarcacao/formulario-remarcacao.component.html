@@ -22,12 +22,14 @@
       [carregandoHorarios]="carregandoHorarios()"
       [carregandoDias]="carregandoDias()"
       [erro]="erroDias()"
+      [erroHorarios]="erroHorarios()"
       [mostrarCabecalho]="false"
       [permitirEncaixe]="true"
       (mudarMes)="mudarMes.emit($event)"
       (selecionarData)="mudarData($event)"
       (selecionarHora)="mudarHorario($event)"
       (tentarNovamente)="tentarNovamenteDias.emit()"
+      (tentarNovamenteHorarios)="mudarData(formulario.controls.data.value)"
     ></app-escolha-horario>
 
     @if (formulario.controls.data.value && formulario.controls.hora_inicio.value) {

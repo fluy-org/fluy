@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   input,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -37,6 +38,7 @@ export class EscolhaHorarioComponent {
   readonly carregandoHorarios = input(false);
   readonly carregandoDias = input(false);
   readonly erro = input<string | null>(null);
+  readonly erroHorarios = input<string | null>(null);
   readonly mostrarCabecalho = input(true);
   readonly permitirEncaixe = input(false);
   readonly desabilitado = input(false);
@@ -49,9 +51,19 @@ export class EscolhaHorarioComponent {
   readonly selecionarData = output<string>();
   readonly selecionarHora = output<string>();
   readonly tentarNovamente = output<void>();
+  readonly tentarNovamenteHorarios = output<void>();
 
   readonly encaixeAberto = signal(false);
-  readonly valorEncaixe = signal('');
+  // Trocar o dia ou escolher um horário da lista descarta o encaixe; sem isso o
+  // campo mostraria uma hora que não vale mais.
+  readonly valorEncaixe = linkedSignal<
+    { data: string; hora: string | null },
+    string
+  >({
+    source: () => ({ data: this.data(), hora: this.horaSelecionada() }),
+    computation: ({ hora }, anterior) =>
+      hora !== null && hora === anterior?.value ? hora : '',
+  });
   readonly formatarMes = formatarMesPorExtenso;
 
   constructor() {
