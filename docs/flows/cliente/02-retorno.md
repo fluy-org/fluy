@@ -14,7 +14,7 @@ Reconhecer automaticamente a cliente em acessos posteriores pelo mesmo dispositi
    - Se sessão **não-verificada**: exibe "Olá, [Nome Informado]!" (ou genérico), sem expor o histórico prévio da cliente. Vê só os agendamentos feitos nesta sessão e os avisos deles.
    - Opções na interface:
      - **Continuar como [Nome]** — segue para o fluxo de agendamento.
-     - **Sair ou trocar de pessoa** — revoga a sessão no servidor (`DELETE /publico/s/:subdominio/cliente/sessao`), limpa a credencial local e abre o formulário de identificação. É um botão só, porque sair e "agendar como outra pessoa" têm o mesmo efeito.
+     - **Sair ou trocar de pessoa** — pede confirmação, revoga a sessão no servidor (`DELETE /publico/s/:subdominio/cliente/sessao`), limpa a credencial local e abre o formulário de identificação. É um botão só, porque sair e "agendar como outra pessoa" têm o mesmo efeito.
 
 ## Variações
 

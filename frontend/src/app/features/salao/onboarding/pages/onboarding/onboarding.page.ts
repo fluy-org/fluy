@@ -14,6 +14,7 @@ import {
   type FusoHorarioBrasil,
 } from '@fluy/schema';
 import {
+  AlertController,
   IonButton,
   IonButtons,
   IonContent,
@@ -60,6 +61,7 @@ import { zodValidator } from '@app/shared/utils/zod-validator';
 export class OnboardingPage {
   private onboardingService = inject(OnboardingService);
   private authService = inject(AuthService);
+  private readonly alertController = inject(AlertController);
   private contaService = inject(ContaService);
   private cepService = inject(CepService);
   private router = inject(Router);
@@ -204,7 +206,7 @@ export class OnboardingPage {
   }
 
   async sair(): Promise<void> {
-    if (this.saindo()) {
+    if (this.saindo() || !(await this.confirmarSaida())) {
       return;
     }
 
@@ -214,6 +216,22 @@ export class OnboardingPage {
     } finally {
       this.saindo.set(false);
     }
+  }
+
+  private async confirmarSaida(): Promise<boolean> {
+    const alerta = await this.alertController.create({
+      header: 'Sair da conta',
+      message: 'Para continuar o cadastro, você vai precisar entrar de novo.',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Sair', role: 'confirm' },
+      ],
+    });
+
+    await alerta.present();
+    const { role } = await alerta.onDidDismiss();
+
+    return role === 'confirm';
   }
 
   async buscarCep(cep: string): Promise<void> {

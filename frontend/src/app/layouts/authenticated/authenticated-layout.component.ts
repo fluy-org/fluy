@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
+  AlertController,
   IonContent,
   IonHeader,
   IonItem,
@@ -71,6 +72,7 @@ export class AuthenticatedLayoutComponent {
   private readonly router = inject(Router);
   private readonly agendaService = inject(AgendaService);
   private readonly navController = inject(NavController);
+  private readonly alertController = inject(AlertController);
   readonly menuPainel = inject(MenuPainelService);
 
   readonly destinosMenu = DESTINOS_MENU_PAINEL;
@@ -108,7 +110,7 @@ export class AuthenticatedLayoutComponent {
   }
 
   async sair(): Promise<void> {
-    if (this.saindo()) {
+    if (this.saindo() || !(await this.confirmarSaida())) {
       return;
     }
 
@@ -120,5 +122,21 @@ export class AuthenticatedLayoutComponent {
       this.menuPainel.fechar();
       this.saindo.set(false);
     }
+  }
+
+  private async confirmarSaida(): Promise<boolean> {
+    const alerta = await this.alertController.create({
+      header: 'Sair da conta',
+      message: 'Para voltar ao painel, você vai precisar entrar de novo.',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Sair', role: 'confirm' },
+      ],
+    });
+
+    await alerta.present();
+    const { role } = await alerta.onDidDismiss();
+
+    return role === 'confirm';
   }
 }

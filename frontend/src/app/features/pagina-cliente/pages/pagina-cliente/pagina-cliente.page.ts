@@ -24,6 +24,7 @@ import {
 } from '@fluy/schema';
 import type { InfiniteScrollCustomEvent } from '@ionic/angular';
 import {
+  AlertController,
   IonButton,
   IonCheckbox,
   IonContent,
@@ -112,6 +113,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   private readonly checkout = inject(CheckoutService);
   private readonly route = inject(ActivatedRoute);
   private readonly paginaClienteService = inject(PaginaClienteService);
+  private readonly alertController = inject(AlertController);
   private readonly calendarioService = inject(CalendarioAgendamentoService);
   private readonly feedbackFormulario = inject(FeedbackFormularioService);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -402,6 +404,8 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   }
 
   async sair(): Promise<void> {
+    if (!(await this.confirmarSaida())) return;
+
     const subdominio = this.obterSubdominio();
     await this.paginaClienteService.revogarSessao(subdominio);
     this.checkout.removerContextosDoSalao(subdominio);
@@ -410,6 +414,23 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     this.cliente.set(null);
     this.formulario.reset();
     this.exibirFormulario.set(true);
+  }
+
+  private async confirmarSaida(): Promise<boolean> {
+    const alerta = await this.alertController.create({
+      header: 'Sair ou trocar de pessoa',
+      message:
+        'Seus agendamentos continuam marcados, mas você não vai mais conseguir vê-los por aqui.',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Sair', role: 'confirm' },
+      ],
+    });
+
+    await alerta.present();
+    const { role } = await alerta.onDidDismiss();
+
+    return role === 'confirm';
   }
 
   async abrirMeusAgendamentos(): Promise<void> {
