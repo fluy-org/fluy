@@ -5,6 +5,7 @@ import type { ProcedimentoPublicoResponseDto } from '@fluy/schema';
 import { ApiError } from '@app/core/errors/api-error';
 import { CalendarioAgendamentoService } from '@app/features/avisos/services/calendario-agendamento.service';
 import { CheckoutService } from '@app/features/pagina-cliente/services/checkout.service';
+import { HistoricoEtapasService } from '@app/features/pagina-cliente/services/historico-etapas.service';
 import { PaginaClienteService } from '@app/features/pagina-cliente/services/pagina-cliente.service';
 import { PaginaClientePage } from './pagina-cliente.page';
 
@@ -29,6 +30,7 @@ describe('Calendário público: respostas concorrentes', () => {
           useValue: { snapshot: { paramMap: new Map([['subdominio', 'salao']]) } },
         },
         { provide: CheckoutService, useValue: {} },
+        HistoricoEtapasService,
         {
           provide: ElementRef,
           useValue: new ElementRef(document.createElement('div')),
@@ -131,5 +133,40 @@ describe('Calendário público: respostas concorrentes', () => {
     expect(pagina.erroAgendamento()).toBe(mensagem);
     expect(pagina.revisandoAgendamento()).toBeTrue();
     expect(pagina.erroHorarios()).toBeNull();
+  });
+
+  it('voltar do celular desfaz uma etapa e mantém as escolhas', async () => {
+    const historico = TestBed.inject(HistoricoEtapasService);
+    const voltar = async () => {
+      const navegou = new Promise((resolver) =>
+        window.addEventListener('popstate', resolver, { once: true }),
+      );
+      window.history.back();
+      await navegou;
+      pagina.aoNavegarNoHistorico();
+      TestBed.tick();
+    };
+    pagina.estado.set('pronto');
+    pagina.ionViewDidEnter();
+    pagina.catalogoAberto.set(true);
+    pagina.escolhendoHorario.set(true);
+    pagina.dataSelecionada.set('2030-01-01');
+    pagina.selecionarHora('10:00');
+    pagina.revisarAgendamento();
+    TestBed.tick();
+
+    await voltar();
+    expect(pagina.revisandoAgendamento()).toBeFalse();
+    expect(pagina.escolhendoHorario()).toBeTrue();
+    expect(pagina.horaSelecionada()).toBe('10:00');
+
+    await voltar();
+    expect(pagina.escolhendoHorario()).toBeFalse();
+    expect(pagina.catalogoAberto()).toBeTrue();
+    expect(pagina.procedimentoSelecionado()).toEqual(procedimento);
+
+    await voltar();
+    expect(pagina.catalogoAberto()).toBeFalse();
+    expect(historico.voltarPara()).toEqual({ profundidade: 0 });
   });
 });
