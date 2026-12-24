@@ -1,6 +1,9 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { SwPush } from '@angular/service-worker';
-import { LIMITE_PREPARO_APARELHO_MS } from '@app/features/salao/notificacoes-celular/notificacoes-celular-data';
+import {
+  INTERVALO_PERMISSAO_MS,
+  LIMITE_PREPARO_APARELHO_MS,
+} from '@app/features/salao/notificacoes-celular/notificacoes-celular-data';
 import { NavegadorNotificacoesService } from './navegador-notificacoes.service';
 
 describe('NavegadorNotificacoesService', () => {
@@ -41,6 +44,33 @@ describe('NavegadorNotificacoesService', () => {
     simularNavegador('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0);
     expect(criar().ehIphoneOuIpad()).toBeFalse();
   });
+
+  it('segue quando a permissao e liberada fora da pergunta', fakeAsync(() => {
+    const service = criar(true);
+    const permissao = spyOn(service, 'permissao').and.returnValue('default');
+    spyOn(Notification, 'requestPermission').and.returnValue(
+      new Promise(() => undefined),
+    );
+    let resposta: NotificationPermission | undefined;
+    void service.pedirPermissao().then((valor) => (resposta = valor));
+
+    tick(INTERVALO_PERMISSAO_MS);
+    expect(resposta).toBeUndefined();
+    permissao.and.returnValue('granted');
+    tick(INTERVALO_PERMISSAO_MS);
+    expect(resposta).toBe('granted');
+  }));
+
+  it('devolve a resposta da pergunta', fakeAsync(() => {
+    const service = criar(true);
+    spyOn(service, 'permissao').and.returnValue('default');
+    spyOn(Notification, 'requestPermission').and.resolveTo('default');
+    let resposta: NotificationPermission | undefined;
+    void service.pedirPermissao().then((valor) => (resposta = valor));
+
+    tick();
+    expect(resposta).toBe('default');
+  }));
 
   it('desiste quando o registro nao fica pronto', fakeAsync(() => {
     const service = criar(true);

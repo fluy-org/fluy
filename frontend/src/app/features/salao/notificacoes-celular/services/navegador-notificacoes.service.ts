@@ -1,6 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { SwPush } from '@angular/service-worker';
-import { LIMITE_PREPARO_APARELHO_MS } from '@app/features/salao/notificacoes-celular/notificacoes-celular-data';
+import {
+  INTERVALO_PERMISSAO_MS,
+  LIMITE_PREPARO_APARELHO_MS,
+} from '@app/features/salao/notificacoes-celular/notificacoes-celular-data';
 import { comLimite } from '@app/features/salao/notificacoes-celular/utils/notificacoes-celular-utils';
 
 // Usa o registro direto do navegador, e não o SwPush: ele só responde quando a
@@ -42,8 +45,21 @@ export class NavegadorNotificacoesService {
     return Notification.permission;
   }
 
+  // Quem libera pelas configurações do site, com a pergunta ainda aberta, deixa
+  // o pedido do Chrome sem resposta para sempre.
   pedirPermissao(): Promise<NotificationPermission> {
-    return Notification.requestPermission();
+    const pedido = Notification.requestPermission();
+
+    return new Promise((resolve, reject) => {
+      const relogio = setInterval(() => {
+        if (this.permissao() !== 'default') {
+          clearInterval(relogio);
+          resolve(this.permissao());
+        }
+      }, INTERVALO_PERMISSAO_MS);
+
+      pedido.then(resolve, reject).finally(() => clearInterval(relogio));
+    });
   }
 
   async obterRegistro(): Promise<ServiceWorkerRegistration | null> {

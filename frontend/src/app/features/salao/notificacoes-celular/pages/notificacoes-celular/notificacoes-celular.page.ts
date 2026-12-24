@@ -178,7 +178,7 @@ export class NotificacoesCelularPage implements ViewWillEnter {
       void this.toastService.erro(
         erro instanceof ApiError
           ? erro.message
-          : 'Não foi possível ativar as notificações. Tente novamente.',
+          : 'Não foi possível ativar. Tente de novo ou use outro navegador.',
       );
     } finally {
       this.processando.set(false);

@@ -3,6 +3,7 @@ import type { ConteudoPorSituacao } from './contracts';
 
 export const ROTA_NOTIFICACOES_CELULAR = '/painel/notificacoes';
 
+export const INTERVALO_PERMISSAO_MS = 500;
 export const LIMITE_PREPARO_APARELHO_MS = 10_000;
 export const LIMITE_INSCRICAO_MS = 30_000;
 export const LIMITE_AVISO_SAIDA_MS = 2_500;

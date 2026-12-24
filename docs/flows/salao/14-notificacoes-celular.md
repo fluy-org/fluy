@@ -57,6 +57,7 @@ O iPhone só permite notificação com iOS 16.4 ou mais novo e com o Fluy na tel
 
 - **Permissão negada:** o Fluy não consegue perguntar de novo. A tela explica como liberar nas configurações do aparelho.
 - **Navegador sem suporte:** a tela informa e não oferece o botão.
+- **Navegador que aceita a permissão, mas não tem o serviço de notificação** (ex.: Helium): a ativação falha em até 30 segundos e a tela sugere outro navegador.
 - **Fluy sem a configuração do servidor:** a tela informa que a função ainda não está disponível.
 - **Serviço de notificação fora do ar:** o agendamento, o cancelamento e o pagamento seguem normalmente; o aviso fica no sino.
 - **Fluy desinstalado ou dados do navegador apagados:** o aparelho é removido na próxima tentativa de envio.
