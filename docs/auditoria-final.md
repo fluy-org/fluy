@@ -2,7 +2,9 @@
 
 Branch `fix/rudney/auditoria-final`, a partir da `main` em `641a181`. Início em 24/12/2026, 02:28.
 
-**Situação:** fase 1 (código) concluída. Fase 2 (testes completos, build e navegador) pendente: nada abaixo foi visto em tela ainda.
+**Situação:** as duas fases estão concluídas. A coluna "Prova" diz como cada achado foi confirmado; o que foi visto em tela está em "Conferido no navegador".
+
+**Dá para demonstrar?** Sim, com os cuidados da seção "Antes de demonstrar".
 
 O pull não trouxe mudança em `package-lock.json` nem em `backend/drizzle/`: não há instalação nem migration nova.
 
@@ -41,6 +43,10 @@ O pull não trouxe mudança em `package-lock.json` nem em `backend/drizzle/`: n�
 | 29 | Meus agendamentos | "Retomar pagamento" continuava depois de desistir da reserva | Média | Leitura | `617f622` |
 | 30 | Busca de CEP | O indicador podia girar sem parar | Baixa | Leitura | `1161113`, `46fdc51` |
 | 31 | Agenda | Depois de erro, "Tentar novamente" voltava ao dia anterior; aberta de um dia para o outro, ficava em ontem | Baixa | Leitura | `a4e1e82` |
+| 32 | Confirmar agendamento (cliente) | Quando a reserva era recusada, a mensagem ficava escondida atrás dos botões: parecia que o toque não funcionava | Alta | Navegador | `389b2f9` |
+| 33 | Página da cliente | Ficava em branco até o serviço de login responder, sem usar esse serviço. Com o login atrasado 6 s, o conteúdo agora aparece em 0,3 s | Alta | Navegador | `a363500` |
+| 34 | Detalhe do agendamento | Depois de "Este agendamento já foi encerrado", continuava mostrando "Agendado" e as ações | Média | Navegador | `389b2f9` |
+| 35 | Página da cliente | Oferecia retomar o pagamento de reserva encerrada pelo banco antes do prazo | Baixa | Navegador e teste | `389b2f9` |
 
 ## Mudanças de uso e aparência
 
@@ -50,6 +56,8 @@ O pull não trouxe mudança em `package-lock.json` nem em `backend/drizzle/`: n�
 | Pagamento da reserva | "Escolher outro horário" pede confirmação, porque libera a vaga | Apple HIG, Alerts |
 | Novo agendamento, Remarcar, Anexos, Login, Configurações | Falha de carga com o próximo passo ("Tentar novamente") | Atlassian, Empty state |
 | Remarcar | Abre no mês do atendimento, não no atual | Decisão própria |
+| Confirmar agendamento (cliente) | A mensagem de erro fica junto do botão tocado | Decisão própria |
+| Caixas de confirmação | Sem o contorno branco que o navegador desenhava ao abrir | Decisão própria |
 
 ## Telas
 
@@ -62,6 +70,41 @@ O pull não trouxe mudança em `package-lock.json` nem em `backend/drizzle/`: n�
 | Primeiros passos, criar salão, horários, dias especiais, procedimentos | Certas após as correções |
 | Clientes, ficha, notas, lembretes, anexos, avisos | Certas após as correções |
 | Login, cadastro, convite, configurações | Certas após as correções |
+
+## Conferido no navegador
+
+Chrome, 390 × 844, com o visual de iPhone do Ionic, API local e provedor de pagamento falso, no salão "Studio Bela Flor".
+
+| Fluxo | Resultado |
+| --- | --- |
+| Cliente agenda → aparece na agenda e no sino do salão → a vaga some → cliente cancela → a vaga volta | Certo |
+| Foto de 6,8 MB na confirmação | Enviada com 1,7 MB e visível nos dois lados |
+| Remarcar meia hora depois, no mesmo dia | Certo; a cliente recebe o aviso |
+| Novo agendamento com cliente nova, e encaixe em horário passado | Certo; o encaixe pede confirmação |
+| Concluir recebendo em Pix | Faturamento foi de R$ 330 para R$ 395 |
+| Sinal aprovado | Confirmado na tela da cliente em 5 s; o salão vê R$ 50 pagos e R$ 200 a receber |
+| Cliente cancela com sinal pago | Avisa que o sinal não volta; faturamento soma R$ 50 (R$ 445) |
+| Sinal expirado | Explica e oferece novo horário |
+| Duas pessoas no mesmo horário, e toque duplo em confirmar | A segunda é avisada e a lista se refaz; nada duplicou |
+| Procedimentos, clientes, ficha, lembretes, horários, revisão, primeiros passos, configurações | Abrem sem erro e sem conteúdo cortado |
+| Tema claro (agenda, detalhe, faturamento, página da cliente) e largura de 1280 px (agenda e página da cliente) | Sem quebra |
+| Voltar do celular com janela aberta no painel | Fecha a janela, mas também sai da tela |
+
+Verificações finais: tipos, lint, build, 795 testes do backend e 123 do frontend, todos passando. O lint do backend foi rodado só nos arquivos alterados.
+
+Só foram vistas no código, sem repetir no navegador: a falta de internet (17), a foto trocada (8), os lembretes adiados (6), a resposta atrasada (14 e 15) e as telas de login, convite e criação do salão, porque a conta já estava logada e com salão pronto.
+
+## Antes de demonstrar
+
+- **Publicar:** as correções só existem nesta branch. Falta push, PR e deploy. Não há migration nem variável de ambiente nova.
+- **Salão com cara de real:** as fotos dos procedimentos estão vazias no salão de teste.
+- **Sinal por Pix:** não demonstrar com dinheiro real sem antes testar um pagamento de valor baixo em produção (ver Efí em "Não confirmado").
+- **Página da cliente:** usar o "Voltar" da tela, não o do celular.
+- **Mesmo Wi-Fi:** evitar mais de 5 pessoas se identificando no mesmo minuto.
+
+### Dados de teste que ficaram no banco local
+
+Clientes "Marina Teste" e "Paula Demonstração". Agendamentos ativos: 28/12 às 14:00 e às 15:30, e 30/12 às 09:00. Atendimento concluído de R$ 65 em 24/12 e sinal retido de R$ 50. Uma imagem gerada (listras) no armazenamento. A chave Pix fictícia usada no teste foi apagada e o recebimento voltou a "no salão".
 
 ## Regras conferidas no backend
 
@@ -85,9 +128,7 @@ O pull não trouxe mudança em `package-lock.json` nem em `backend/drizzle/`: n�
 
 ## Não confirmado
 
-- **Página da cliente com o login lento:** o app espera o Clerk carregar mesmo em `/s/...`. Ver na fase 2.
 - **iPhone real:** "Adicionar ao calendário", envio de fotos e teclado sobre os campos.
-
 - **IP em produção:** `trust proxy = 1` atrás do Render pode fazer todas as clientes dividirem o mesmo limite de identificação (5 por minuto). Só dá para conferir em produção.
 - **Efí:** o status `ACSC` é tratado como pendente e `ACSP` como confirmado. No padrão bancário, `ACSC` costuma ser o liquidado. Precisa de confirmação na documentação da Efí ou em um pagamento real.
 - **Horário semanal salvo ao mesmo tempo em dois aparelhos:** pode duplicar janelas. Improvável na demonstração.
