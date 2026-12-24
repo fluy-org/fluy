@@ -55,7 +55,7 @@ import type {
 
 @Injectable()
 export class ClienteRepository {
-  constructor(@InjectDatabase() private readonly database: Database) { }
+  constructor(@InjectDatabase() private readonly database: Database) {}
 
   async listar(
     input: ListarClientePersistenciaInput,
@@ -350,9 +350,7 @@ export class ClienteRepository {
         return undefined;
       }
 
-      const novoExpiraEm = new Date(
-        agora.getTime() + 90 * 24 * 60 * 60 * 1000,
-      );
+      const novoExpiraEm = new Date(agora.getTime() + 90 * 24 * 60 * 60 * 1000);
 
       await tx
         .update(sessaoCliente)
@@ -365,7 +363,7 @@ export class ClienteRepository {
       const verificada = Boolean(linha.sessao.verificada_em);
       const nomeExibicao = verificada
         ? linha.cliente.nome
-        : (linha.sessao.nome_informado || 'Olá');
+        : linha.sessao.nome_informado || 'Olá';
 
       return {
         cliente: linha.cliente,
@@ -506,7 +504,7 @@ export class ClienteRepository {
         sessaoExistente.verificadaEm,
       );
       const verificadaEm = mantemVerificacao
-        ? sessaoExistente!.verificadaEm
+        ? sessaoExistente.verificadaEm
         : clienteCriadaAgora
           ? agora
           : null;
