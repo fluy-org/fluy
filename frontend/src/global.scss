@@ -412,6 +412,13 @@ ion-segment-button {
   letter-spacing: 0;
 }
 
+// O foco vai para a caixa ao abrir; o contorno do navegador vira uma borda
+// branca em volta dela. Os botões mantêm o foco visível.
+ion-alert .alert-wrapper:focus,
+ion-action-sheet .action-sheet-wrapper:focus {
+  outline: none;
+}
+
 ion-alert .alert-button-group .alert-button.alert-button {
   text-transform: none;
 }

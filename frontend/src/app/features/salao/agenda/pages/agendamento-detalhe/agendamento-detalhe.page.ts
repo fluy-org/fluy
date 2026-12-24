@@ -638,9 +638,26 @@ export class AgendamentoDetalhePage implements OnInit {
         : (mensagemSucesso ?? 'Ação concluída');
       await this.toastService.sucesso(toast);
     } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        void this.atualizarAposConflito(id);
+      }
       this.tratarErroDaAcao({ error, mensagemOffline });
     } finally {
       this.executando.set(false);
+    }
+  }
+
+  // O conflito indica que a cliente mudou o agendamento com esta tela aberta:
+  // sem recarregar, ela seguiria mostrando "Agendado" e as mesmas ações.
+  private async atualizarAposConflito(id: string): Promise<void> {
+    try {
+      const agendamento = await this.agendaService.getEntidade(id);
+
+      if (agendamento.estado !== 'agendado') {
+        this.alteracaoRecente.set(null);
+      }
+    } catch {
+      // A mensagem do conflito já está na tela.
     }
   }
 

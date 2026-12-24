@@ -408,7 +408,9 @@ export class CheckoutService {
       if (pagamento.status === 'falhou' || pagamento.status === 'expirada') {
         const atualizado = { ...contexto };
         delete atualizado.tentativa;
-        this.salvarContexto(atualizado);
+        // A reserva expirada acabou de sair do aparelho; salvar de novo faria
+        // a página oferecer a retomada de um pagamento encerrado.
+        if (pagamento.status === 'falhou') this.salvarContexto(atualizado);
         this._contexto.set(atualizado);
       }
     } catch (erro) {

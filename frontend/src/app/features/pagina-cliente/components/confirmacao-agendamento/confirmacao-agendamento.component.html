@@ -217,11 +217,10 @@
     }
   </section>
 
-  @if (erro()) {
-    <ion-text class="erro" role="alert">{{ erro() }}</ion-text>
-  }
-
   <div class="acoes">
+    @if (erro()) {
+      <ion-text class="erro" role="alert">{{ erro() }}</ion-text>
+    }
     <ion-button type="button" class="fluy-botao-suave" [disabled]="salvando()" (click)="voltar.emit()">
       Voltar
     </ion-button>

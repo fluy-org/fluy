@@ -376,6 +376,17 @@ describe('Checkout: reserva', () => {
         ?.referenciasPendentes,
     ).toBeTrue();
   });
+  it('não oferece retomar uma reserva que expirou', async () => {
+    await reservar();
+    http.get.and.returnValue(
+      of({ ...pagamento, status: 'expirada' as const }),
+    );
+
+    await service.consultar();
+
+    expect(service.pagamento()?.status).toBe('expirada');
+    expect(service.listarContextos()).toEqual([]);
+  });
   it('libera nova tentativa depois de um pagamento recusado', async () => {
     await reservar();
     http.post.and.returnValue(of({ ...pagamento, status: 'falhou' as const }));
