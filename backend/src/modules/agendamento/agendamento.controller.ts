@@ -35,6 +35,7 @@ import {
   HorariosLivresResponseDto,
   ListarAgendaDiaQueryDto,
   ListarDiasDisponiveisQueryDto,
+  ListarDiasDisponiveisRemarcacaoQueryDto,
   ListarHorariosLivresQueryDto,
   ListarHorariosLivresRemarcacaoQueryDto,
   ListarResumoAgendaQueryDto,
@@ -142,7 +143,7 @@ export class AgendamentoController {
     return this.agendamentoService.listarDiasDisponiveis({
       salaoId: tenant.salaoId,
       dados,
-      respeitarAntecedenciaMax: false,
+      respeitarAntecedencia: false,
     });
   }
 
@@ -195,6 +196,34 @@ export class AgendamentoController {
         dados,
       }),
     );
+  }
+
+  @Get(':id/dias-disponiveis')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Lista os dias do mês com vaga para remarcar um agendamento',
+  })
+  @ApiOkResponse({
+    description:
+      'Dias disponíveis e dias fechados no mês, sem contar a ocupação do próprio agendamento.',
+    type: DiasDisponiveisResponseDto.Output,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Bearer token ausente ou inválido.',
+  })
+  @ApiNotFoundResponse({
+    description: 'Agendamento, salão ou configuração não encontrados.',
+  })
+  async listarDiasDisponiveisParaRemarcacao(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @TenantFromOwner() tenant: TenantContext,
+    @Query() dados: ListarDiasDisponiveisRemarcacaoQueryDto,
+  ) {
+    return this.agendamentoRemarcacaoService.listarDiasDisponiveis({
+      id,
+      salaoId: tenant.salaoId,
+      dados,
+    });
   }
 
   @Get(':id/horarios-livres')

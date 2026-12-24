@@ -51,7 +51,7 @@ Permitir que a cliente reserve e pague por um horário para realizar um procedim
 - **Cliente abandona após reservar temporariamente:** reserva expira em X minutos e slot libera automaticamente.
 - **Pagamento recusado/falho:** slot permanece reservado dentro do prazo de X minutos; cliente pode tentar outro método sem escolher horário de novo.
 - **Pagamento expirou dentro do prazo:** slot libera, cliente precisa recomeçar (escolher horário de novo).
-- **Cliente escolhe procedimento que fica inativo entre a seleção e o pagamento:** validar no momento de reservar; se inativo, informar e voltar à lista.
+- **Cliente escolhe procedimento que fica inativo entre a seleção e o pagamento:** validado no servidor ao reservar ou agendar; se inativo, a cliente é avisada para escolher outro. O encaixe manual do salão continua aceitando inativos.
 - **Slot escolhido é tomado por outra cliente que pagou primeiro:** raro (garantido pelo bloqueio na reserva), mas se acontecer por race condition, informar e pedir para escolher outro.
 
 ## Regras de negócio

@@ -503,11 +503,11 @@ export class AgendamentoDetalhePage implements OnInit {
   }
 
   async carregarDiasDaRemarcacao(): Promise<void> {
-    const procedimentoId = this.agendamento()?.procedimento.id;
+    const id = this.agendamento()?.id;
     const mes = this.mesDaRemarcacao();
     const requisicaoId = ++this.requisicaoDiasRemarcacaoId;
 
-    if (!procedimentoId) {
+    if (!id) {
       this.carregandoDiasRemarcacao.set(false);
       return;
     }
@@ -516,9 +516,9 @@ export class AgendamentoDetalhePage implements OnInit {
     this.erroDiasRemarcacao.set(null);
 
     try {
-      const resposta = await this.agendaService.getDiasDisponiveis({
-        procedimento_id: procedimentoId,
-        mes,
+      const resposta = await this.agendaService.getDiasDisponiveisParaRemarcacao({
+        id,
+        dados: { mes },
       });
 
       if (requisicaoId === this.requisicaoDiasRemarcacaoId) {

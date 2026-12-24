@@ -9,7 +9,7 @@ import type {
   ConcluirAgendamentoDto,
   DiasDisponiveisResponseDto,
   HorariosLivresResponseDto,
-  ListarDiasDisponiveisQueryDto,
+  ListarDiasDisponiveisRemarcacaoQueryDto,
   ListarHorariosLivresRemarcacaoQueryDto,
   RemarcarAgendamentoDto,
   ResumoAgendaResponseDto,
@@ -170,13 +170,17 @@ export class AgendaService {
     return agendamento;
   }
 
-  getDiasDisponiveis(
-    dados: ListarDiasDisponiveisQueryDto,
-  ): Promise<DiasDisponiveisResponseDto> {
+  getDiasDisponiveisParaRemarcacao({
+    id,
+    dados,
+  }: {
+    id: string;
+    dados: ListarDiasDisponiveisRemarcacaoQueryDto;
+  }): Promise<DiasDisponiveisResponseDto> {
     return firstValueFrom(
       this.http.get<DiasDisponiveisResponseDto>(
-        '/agendamentos/dias-disponiveis',
-        { params: dados },
+        `/agendamentos/${id}/dias-disponiveis`,
+        { params: { ...dados } },
       ),
     );
   }

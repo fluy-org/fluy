@@ -19,6 +19,7 @@ export * from '@/modules/agendamento/contracts/lista-agendamentos-publicos-respo
 export * from '@/modules/agendamento/contracts/listar-agendamentos-publicos-query.dto';
 export * from '@/modules/agendamento/contracts/listar-dias-disponiveis-query.dto';
 export * from '@/modules/agendamento/contracts/listar-dias-disponiveis-publicos-query.dto';
+export * from '@/modules/agendamento/contracts/listar-dias-disponiveis-remarcacao-query.dto';
 export * from '@/modules/agendamento/contracts/listar-horarios-livres-query.dto';
 export * from '@/modules/agendamento/contracts/listar-horarios-livres-publicos-query.dto';
 export * from '@/modules/agendamento/contracts/listar-horarios-livres-remarcacao-query.dto';

@@ -60,6 +60,12 @@ export type ListarHorariosLivresInput = Omit<
   apenasDisponiveis?: boolean;
 };
 
+export type RemarcacaoEmConsulta = {
+  agendamentoId: string;
+  profissionalId: string;
+  duracaoMin: number;
+};
+
 export type DadosParaAvaliacaoHorario = {
   configuracao: {
     granularidade_min: number;
@@ -70,6 +76,7 @@ export type DadosParaAvaliacaoHorario = {
   ocupacoes: OcupacaoProfissional[];
   procedimento: {
     id: string;
+    ativo: boolean;
     duracao_min: number;
     preco: string;
     tipo_sinal: 'percentual' | 'fixo';

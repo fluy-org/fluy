@@ -153,6 +153,11 @@ export const listarDiasDisponiveisQuerySchema = z
   .strict()
   .meta({ id: 'ListarDiasDisponiveisQuery' });
 
+export const listarDiasDisponiveisRemarcacaoQuerySchema =
+  listarDiasDisponiveisQuerySchema
+    .omit({ procedimento_id: true })
+    .meta({ id: 'ListarDiasDisponiveisRemarcacaoQuery' });
+
 export const listarDiasDisponiveisPublicosQuerySchema =
   listarDiasDisponiveisQuerySchema
     .extend({

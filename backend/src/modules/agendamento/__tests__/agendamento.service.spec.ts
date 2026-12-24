@@ -89,6 +89,7 @@ describe('AgendamentoService: dispensa de antecipação pública', () => {
       profissionais: [],
       ocupacoes: [],
       procedimento: {
+        ativo: true,
         preco,
         tipo_sinal: 'fixo',
         valor_sinal: valor,
@@ -169,6 +170,28 @@ describe('AgendamentoService: dispensa de antecipação pública', () => {
     expect(repository.criar).toHaveBeenCalledWith(
       expect.objectContaining({ salaoId: 'salao-a', valorSinal: '0.00' }),
     );
+  });
+
+  it('impede a cliente de agendar um procedimento desativado e mantém o encaixe do salão', async () => {
+    configurarSinal('0.00');
+    const dadosParaAvaliacao = await service.buscarDadosParaAvaliacaoHorario(
+      {} as never,
+    );
+    jest.spyOn(service, 'buscarDadosParaAvaliacaoHorario').mockResolvedValue({
+      ...dadosParaAvaliacao,
+      procedimento: { ...dadosParaAvaliacao.procedimento, ativo: false },
+    });
+
+    await expect(service.criar({ ...input, publico: true })).rejects.toThrow(
+      new ConflictException(
+        'Este procedimento não está mais disponível. Escolha outro.',
+      ),
+    );
+    expect(repository.criar).not.toHaveBeenCalled();
+
+    await expect(
+      service.criar({ ...input, exigirSemSinal: false }),
+    ).resolves.toMatchObject({ estado: 'agendado' });
   });
 
   it('informa que a cliente já tem reserva aguardando pagamento quando procedimento duplicado for reservado', async () => {
@@ -293,7 +316,7 @@ describe('AgendamentoService: listarDiasDisponiveis', () => {
     const resultado = await service.listarDiasDisponiveis({
       salaoId: 'salao-1',
       dados: { procedimento_id: 'proc-1', mes: '2026-11' },
-      respeitarAntecedenciaMax: false,
+      respeitarAntecedencia: false,
     });
 
     expect(resultado).toEqual({
