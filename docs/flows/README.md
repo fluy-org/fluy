@@ -46,3 +46,4 @@ Cada fluxo está em um arquivo Markdown separado seguindo a estrutura:
 - [Gestão de clientes e histórico](./salao/11-clientes-historico.md)
 - [Lembretes internos](./salao/12-lembretes.md)
 - [Faturamento e fechamento de período](./salao/13-faturamento.md)
+- [Notificações no celular](./salao/14-notificacoes-celular.md)

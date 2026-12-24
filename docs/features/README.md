@@ -31,7 +31,7 @@ Cada feature segue a estrutura descrita em [../fluxos/README.md](../fluxos/READM
 ### Transversais
 
 - [Pagamentos](./pagamentos.md) — sinal via gateway + registros manuais + reembolso
-- [Notificações](./notificacoes.md) — push PWA, in-app, `.ics`
+- [Notificações](./notificacoes.md) — in-app, `.ics` e celular (salão)
 - [Anexos](./anexos.md) — imagens de referência e internas
 
 ### Operação e financeiro
@@ -80,4 +80,4 @@ Nenhuma decisão foi inventada. Os pontos abaixo emergiram da leitura dos fluxos
 ### Escopo transversal a definir
 
 13. **Estratégia de tempo real** (websocket vs. polling curto) para a [agenda do dia](./agenda-do-dia.md) e para receber pushes de novo agendamento / cancelamento. Escolha impacta várias features.
-14. **Schema do deep link** de push PWA (05-notificacao-alteracao.md): precisa ser definido para os pushes abrirem no lugar certo do app.
+14. **Link da notificação no celular**: definido para o salão (`/painel/agenda/:id` ou `/painel/lembretes`). Segue em aberto para a cliente, que ainda não recebe notificação no celular.

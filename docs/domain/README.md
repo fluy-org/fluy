@@ -31,6 +31,7 @@ O domínio está dividido em módulos por afinidade funcional. Cada arquivo deta
 - [pagamentos.md](./pagamentos.md) — `webhook_gateway_evento`, `cobranca_gateway`, `cobranca_manual`, `pagamento_agendamento`, `reembolso`
 - [anexos.md](./anexos.md) — `arquivo`, `imagem_procedimento`, `anexo_agendamento`
 - [notas-e-lembretes.md](./notas-e-lembretes.md) — `nota`, `lembrete`
+- [notificacoes-celular.md](./notificacoes-celular.md) — `aparelho_notificacao`, `preferencia_notificacao`, `envio_proximo_atendimento`
 - [faturamento.md](./faturamento.md) — observação: agregado calculado, sem entidade persistida
 
 ## Resumo dos relacionamentos
@@ -64,6 +65,9 @@ O domínio está dividido em módulos por afinidade funcional. Cada arquivo deta
 | `cliente` recebe `nota` (opcional) | 1 → N |
 | `agendamento` recebe `nota` (opcional) | 1 → N |
 | `cliente` recebe `lembrete` | 1 → N |
+| `usuario_salao` possui `aparelho_notificacao` | 1 → N |
+| `usuario_salao` possui `preferencia_notificacao` | 1 → 0..1 |
+| `agendamento` gera `envio_proximo_atendimento` | 1 → N |
 
 ## Diagrama ER completo
 
@@ -93,6 +97,9 @@ erDiagram
     agendamento ||--o{ nota : recebe
     cliente ||--o{ nota : recebe
     cliente ||--o{ lembrete : recebe
+    usuario_salao ||--o{ aparelho_notificacao : possui
+    usuario_salao ||--o| preferencia_notificacao : possui
+    agendamento ||--o{ envio_proximo_atendimento : gera
 
     procedimento ||--o| imagem_procedimento : possui
     arquivo ||--o| imagem_procedimento : referencia

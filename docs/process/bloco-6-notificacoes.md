@@ -2,7 +2,8 @@
 
 **Dono único: 🔵 Leandro.** Feature vertical completa: os canais do MVP para
 comunicação de evento — aviso in-app persistente, `.ics` e atualização em
-tempo real do painel. Push PWA fica como incremento futuro.
+tempo real do painel. O push ficou de fora deste bloco e foi entregue depois, só
+para o salão: ver [Notificações no celular](../flows/salao/14-notificacoes-celular.md).
 
 Roda **em paralelo** com o [Bloco 5](./bloco-5-ficha-cliente.md).
 

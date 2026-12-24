@@ -42,8 +42,7 @@ Permitir que a cliente reserve e pague por um horário para realizar um procedim
     - Mensagem personalizada do salão
     - Política de atraso (tolerância global do salão)
     - Botão "Adicionar ao calendário" (`.ics`)
-    - Opção de ativar notificações PWA push
-17. Salão recebe notificação in-app + push PWA sobre o novo agendamento.
+17. Salão recebe aviso no sino e, se ativada, [notificação no celular](../salao/14-notificacoes-celular.md) sobre o novo agendamento.
 
 ## Variações
 
@@ -88,7 +87,7 @@ Permitir que a cliente reserve e pague por um horário para realizar um procedim
 - **Catálogo de procedimentos** do salão com pelo menos 1 ativo.
 - **Integração com gateway de pagamento** (a ser definida — Woovi ou Asaas).
 - **Configuração do salão** (sinal, tolerância, granularidade, antecedências, informações pré-procedimento, mensagem personalizada).
-- **Sistema de notificação para o salão** (in-app + push PWA).
+- **Sistema de notificação para o salão** (sino e celular).
 
 ## Casos extremos (edge cases)
 

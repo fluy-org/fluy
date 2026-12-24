@@ -52,6 +52,22 @@ npm run dev:back
 npm run dev:front
 ```
 
+### Testar o app instalado e as notificações no celular
+
+O `ng serve` não serve o service worker, e o build de produção aponta para a API
+real. Para testar com a API local, use a configuração `pwa-local`, que lê o seu
+`environment.local.ts`:
+
+```bash
+cd frontend
+npx ng build --configuration pwa-local
+npx serve -s www-local -l 4200
+```
+
+O `localhost` aceita notificação sem HTTPS. A API precisa das chaves descritas em
+`backend/.env.example`; em produção, ver
+[docs/operations/notificacoes-celular.md](docs/operations/notificacoes-celular.md).
+
 ## Comandos úteis (rodar na raiz)
 
 - `npm install` — instala tudo (nunca rodar dentro de backend/ ou shared/).
