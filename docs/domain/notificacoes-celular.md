@@ -24,6 +24,7 @@ Representa um navegador (ou o Fluy instalado) em que a pessoa ativou as notifica
 ### Observações
 
 - **Um aparelho pertence a uma conta só.** Ativar em outra conta transfere o aparelho; a conta anterior para de receber nele.
+- **Até 10 aparelhos por pessoa em cada salão.** Ao ativar o 11º, sai o que foi ativado há mais tempo.
 - **O endereço vem do navegador e o servidor chama esse endereço.** Só são aceitos HTTPS e os serviços conhecidos de Google, Apple, Mozilla e Microsoft.
 - **Aparelho morto é apagado** quando o serviço responde que o endereço não existe mais (404 ou 410).
 

@@ -163,6 +163,9 @@ describe('configuração das notificações no celular', () => {
         VAPID_PRIVATE_KEY: '',
       }).VAPID_PRIVATE_KEY,
     ).toBeUndefined();
+    expect(
+      envSchema.parse({ ...ambiente, VAPID_SUBJECT: '' }).VAPID_SUBJECT,
+    ).toBe('https://fluy.pages.dev');
   });
 
   it('aceita o par completo', () => {

@@ -23,7 +23,7 @@ O iPhone só permite notificação com iOS 16.4 ou mais novo e com o Fluy na tel
 
 1. O evento acontece e a notificação chega.
 2. A pessoa toca nela.
-3. O Fluy abre no agendamento. Lembrete sem agendamento abre a tela de lembretes.
+3. O Fluy abre no agendamento, em uma aba nova quando está no navegador, para não tirar a pessoa do que já estava fazendo. Lembrete sem agendamento abre a tela de lembretes.
 
 ## Opções
 
@@ -44,10 +44,12 @@ O iPhone só permite notificação com iOS 16.4 ou mais novo e com o Fluy na tel
   - só para agendamento com status Agendado;
   - uma vez por horário marcado. Cancelado não avisa; remarcado avisa pelo horário novo, mesmo que tenha sido remarcado para dentro da antecedência;
   - agendamento criado, ou com o pagamento confirmado, depois que a antecedência já passou não avisa: a pessoa acabou de saber dele;
-  - trocar a antecedência vale para os próximos envios e não repete um horário já avisado;
+  - trocar a antecedência vale para os próximos envios e não repete um horário já avisado. Ao aumentar a antecedência, um agendamento criado depois do novo momento de aviso não avisa;
   - se o servidor atrasar, avisa apenas se o atendimento ainda não começou, com o tempo real que falta;
   - não cria item no sino.
-- **Um aparelho pertence a uma conta só.** Ativar em outra conta transfere o aparelho.
+- **Um aparelho pertence a uma conta só.** Ativar em outra conta transfere o aparelho. Se outra conta entrar no painel sem que a anterior tenha saído, o aparelho é desligado.
+- **Até 10 aparelhos por pessoa.** O 11º desliga o que foi ativado há mais tempo.
+- **O lembrete do dia chega quando o dia começa**, no fuso do salão, porque é quando ele vence.
 - **Sair da conta desliga aquele aparelho.** Para voltar a receber, é preciso ativar de novo.
 - **A ativação vale para o endereço do site em que foi feita.** Ativar em um endereço não vale em outro.
 

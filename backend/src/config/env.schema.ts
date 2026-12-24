@@ -15,9 +15,12 @@ const booleanEnvSchema = z
   .transform((value) => value === true || value === 'true');
 
 // O painel do Render guarda a variável vazia quando a pessoa apaga o valor.
+const vazioComoAusente = (valor: unknown) =>
+  typeof valor === 'string' && valor.trim() === '' ? undefined : valor;
+
 const chaveVapidSchema = ({ tamanho }: { tamanho: number }) =>
   z.preprocess(
-    (valor) => (valor === '' ? undefined : valor),
+    vazioComoAusente,
     z
       .string()
       .trim()
@@ -78,10 +81,14 @@ export const envSchema = z
 
     VAPID_PUBLIC_KEY: chaveVapidSchema({ tamanho: 87 }),
     VAPID_PRIVATE_KEY: chaveVapidSchema({ tamanho: 43 }),
-    VAPID_SUBJECT: z
-      .string()
-      .regex(/^(?:mailto:|https:\/\/)\S+$/)
-      .default('https://fluy.pages.dev'),
+    VAPID_SUBJECT: z.preprocess(
+      vazioComoAusente,
+      z
+        .string()
+        .trim()
+        .regex(/^(?:mailto:|https:\/\/)\S+$/)
+        .default('https://fluy.pages.dev'),
+    ),
 
     THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
     THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
@@ -110,9 +117,7 @@ export const envSchema = z
     if (Boolean(env.VAPID_PUBLIC_KEY) !== Boolean(env.VAPID_PRIVATE_KEY)) {
       context.addIssue({
         code: 'custom',
-        path: [
-          env.VAPID_PUBLIC_KEY ? 'VAPID_PRIVATE_KEY' : 'VAPID_PUBLIC_KEY',
-        ],
+        path: [env.VAPID_PUBLIC_KEY ? 'VAPID_PRIVATE_KEY' : 'VAPID_PUBLIC_KEY'],
         message:
           'Informe VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY juntas, ou nenhuma das duas.',
       });

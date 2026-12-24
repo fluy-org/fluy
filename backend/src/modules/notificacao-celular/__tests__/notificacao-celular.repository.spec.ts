@@ -36,6 +36,10 @@ describe('NotificacaoCelularRepository', () => {
       'removerAparelho',
       () => repository.removerAparelho({ ...escopo, endereco }),
     ],
+    [
+      'buscarAparelho',
+      () => repository.buscarAparelho({ ...escopo, endereco }),
+    ],
     ['buscarPreferencias', () => repository.buscarPreferencias(escopo)],
   ])('%s filtra pelo salão e pela conta', async (_nome, executar) => {
     await executar();
@@ -54,8 +58,10 @@ describe('NotificacaoCelularRepository', () => {
       chaves: { p256dh: 'p', auth: 'a' },
     });
 
-    expect(query).toHaveBeenCalledTimes(1);
-    const { text } = ultimaQuery();
+    const comandos = (query.mock.calls as [string | { text: string }][]).map(
+      ([comando]) => (typeof comando === 'string' ? comando : comando.text),
+    );
+    const text = comandos.find((comando) => comando.startsWith('insert'))!;
     const conflito = text.slice(text.indexOf('on conflict ("endereco")'));
     for (const coluna of [
       'salao_id',
@@ -65,6 +71,33 @@ describe('NotificacaoCelularRepository', () => {
     ]) {
       expect(conflito).toContain(`"${coluna}" = $`);
     }
+  });
+
+  it('descarta os mais antigos da conta na mesma transação, menos o recém-ativado', async () => {
+    await repository.substituirAparelho({
+      ...escopo,
+      endereco,
+      chaves: { p256dh: 'p', auth: 'a' },
+    });
+
+    const chamadas = query.mock.calls as [
+      string | { text: string },
+      unknown[]?,
+    ][];
+    const comandos = chamadas.map(([comando]) =>
+      typeof comando === 'string' ? comando : comando.text,
+    );
+    expect(comandos.map((comando) => comando.split(' ')[0])).toEqual([
+      'begin',
+      'select',
+      'insert',
+      'delete',
+      'commit',
+    ]);
+    expect(comandos[1]).toContain('for no key update');
+    expect(comandos[3]).toContain('"atualizado_em" desc');
+    const filtro = ['salao-1', 'usuario-1', endereco];
+    expect(chamadas[3][1]).toEqual([...filtro, ...filtro, 9]);
   });
 
   it('só remove o aparelho morto se dono e chaves forem os mesmos', async () => {

@@ -1,5 +1,9 @@
-import { and, eq } from 'drizzle-orm';
-import { aparelhoNotificacao, preferenciaNotificacao } from '@fluy/schema';
+import { and, desc, eq, inArray, ne } from 'drizzle-orm';
+import {
+  aparelhoNotificacao,
+  preferenciaNotificacao,
+  usuarioSalao,
+} from '@fluy/schema';
 import { Injectable } from '@nestjs/common';
 import { InjectDatabase } from '@/database/inject-database.decorator';
 import type { Database } from '@/database/database.provider';
@@ -11,6 +15,7 @@ import type {
   EscopoNotificacaoCelular,
   PreferenciaNotificacaoPersistida,
 } from '@/modules/notificacao-celular/contracts';
+import { LIMITE_APARELHOS_POR_USUARIO } from '@/modules/notificacao-celular/notificacao-celular-data';
 
 @Injectable()
 export class NotificacaoCelularRepository {
@@ -41,8 +46,21 @@ export class NotificacaoCelularRepository {
     return resultados.length > 0;
   }
 
+  async buscarAparelho(
+    input: AparelhoNotificacaoInput,
+  ): Promise<AparelhoNotificacaoPersistido | undefined> {
+    const resultados = await this.database
+      .select()
+      .from(aparelhoNotificacao)
+      .where(this.filtrarAparelho(input))
+      .limit(1);
+
+    return resultados[0];
+  }
+
   // O conflito atravessa salões de propósito: o aparelho que troca de conta
-  // deixa de pertencer à anterior no mesmo comando.
+  // deixa de pertencer à anterior no mesmo comando. Acima do teto, saem os
+  // ativados há mais tempo.
   async substituirAparelho({
     salaoId,
     usuarioSalaoId,
@@ -57,13 +75,52 @@ export class NotificacaoCelularRepository {
       atualizado_em: new Date(),
     };
 
-    await this.database
-      .insert(aparelhoNotificacao)
-      .values({ ...dados, endereco })
-      .onConflictDoUpdate({
-        target: aparelhoNotificacao.endereco,
-        set: dados,
-      });
+    const daConta = and(
+      eq(aparelhoNotificacao.salao_id, salaoId),
+      eq(aparelhoNotificacao.usuario_salao_id, usuarioSalaoId),
+      ne(aparelhoNotificacao.endereco, endereco),
+    );
+
+    await this.database.transaction(async (tx) => {
+      // Sem o bloqueio, duas ativações simultâneas não veem o aparelho uma da
+      // outra e passam do teto.
+      await tx
+        .select({ id: usuarioSalao.id })
+        .from(usuarioSalao)
+        .where(
+          and(
+            eq(usuarioSalao.id, usuarioSalaoId),
+            eq(usuarioSalao.salao_id, salaoId),
+          ),
+        )
+        .for('no key update');
+
+      await tx
+        .insert(aparelhoNotificacao)
+        .values({ ...dados, endereco })
+        .onConflictDoUpdate({
+          target: aparelhoNotificacao.endereco,
+          set: dados,
+        });
+
+      await tx.delete(aparelhoNotificacao).where(
+        and(
+          daConta,
+          inArray(
+            aparelhoNotificacao.id,
+            tx
+              .select({ id: aparelhoNotificacao.id })
+              .from(aparelhoNotificacao)
+              .where(daConta)
+              .orderBy(
+                desc(aparelhoNotificacao.atualizado_em),
+                desc(aparelhoNotificacao.id),
+              )
+              .offset(LIMITE_APARELHOS_POR_USUARIO - 1),
+          ),
+        ),
+      );
+    });
   }
 
   async removerAparelho(input: AparelhoNotificacaoInput): Promise<void> {

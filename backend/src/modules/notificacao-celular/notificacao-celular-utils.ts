@@ -31,7 +31,9 @@ export function montarCorpoNotificacao({
       ...(marcador ? { tag: marcador, renotify: true } : {}),
       data: {
         onActionClick: {
-          default: { operation: 'navigateLastFocusedOrOpen', url: rota },
+          // As operações que navegam reaproveitam qualquer aba do Fluy, até a
+          // da cliente no meio de uma reserva, e perdem o que foi digitado.
+          default: { operation: 'openWindow', url: rota },
         },
       },
     },

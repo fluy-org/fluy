@@ -12,12 +12,14 @@ jest.mock(
 describe('NotificacaoCelularEnvioService', () => {
   const listarAparelhos = jest.fn();
   const removerAparelhoMorto = jest.fn();
+  const buscarAparelho = jest.fn();
   const enviarPush = jest.fn<Promise<unknown>, [EnviarPushInput]>();
   const criarService = (chavePublica: string | null = 'publica') =>
     new NotificacaoCelularEnvioService(
       {
         listarAparelhos,
         removerAparelhoMorto,
+        buscarAparelho,
       } as unknown as NotificacaoCelularRepository,
       { chavePublica, enviar: enviarPush } as unknown as PushProvider,
     );
@@ -87,7 +89,7 @@ describe('NotificacaoCelularEnvioService', () => {
         data: {
           onActionClick: {
             default: {
-              operation: 'navigateLastFocusedOrOpen',
+              operation: 'openWindow',
               url: '/painel/agenda/agendamento-1',
             },
           },
@@ -133,6 +135,113 @@ describe('NotificacaoCelularEnvioService', () => {
 
     expect(removerAparelhoMorto).toHaveBeenCalledTimes(1);
     expect(removerAparelhoMorto).toHaveBeenCalledWith(morto);
+  });
+
+  describe('com mais envios do que o limite', () => {
+    const liberacoes: ((resultado: string) => void)[] = [];
+    const esvaziar = () => jest.advanceTimersByTimeAsync(0);
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      liberacoes.length = 0;
+      enviarPush.mockImplementation(
+        () => new Promise((resolve) => liberacoes.push(resolve)),
+      );
+      buscarAparelho.mockImplementation(({ endereco }: { endereco: string }) =>
+        Promise.resolve(criarAparelho(endereco.split('/').pop()!)),
+      );
+    });
+
+    afterEach(() => jest.useRealTimers());
+
+    it('divide as 20 vagas entre todas as notificações', async () => {
+      listarAparelhos.mockResolvedValue([
+        criarAparelho('a'),
+        criarAparelho('b'),
+        criarAparelho('c'),
+      ]);
+      const service = criarService();
+      const envios = Promise.all(
+        Array.from({ length: 10 }, () => service.enviar(input)),
+      );
+
+      await esvaziar();
+      expect(enviarPush).toHaveBeenCalledTimes(20);
+
+      liberacoes[0]('enviado');
+      liberacoes[1]('falha');
+      await esvaziar();
+      expect(enviarPush).toHaveBeenCalledTimes(22);
+
+      while (liberacoes.length) {
+        liberacoes.splice(0).forEach((liberar) => liberar('enviado'));
+        await esvaziar();
+      }
+      await envios;
+      expect(enviarPush).toHaveBeenCalledTimes(30);
+
+      const outro = service.enviar(input);
+      await esvaziar();
+      expect(enviarPush).toHaveBeenCalledTimes(33);
+      liberacoes.forEach((liberar) => liberar('enviado'));
+      await outro;
+    });
+
+    const ocuparVagas = async (service: NotificacaoCelularEnvioService) => {
+      listarAparelhos.mockResolvedValueOnce(
+        Array.from({ length: 20 }, (_, i) => criarAparelho(`ocupa-${i}`)),
+      );
+      void service.enviar(input);
+      await esvaziar();
+      listarAparelhos.mockResolvedValueOnce([criarAparelho('fila')]);
+      const naFila = service.enviar(input);
+      await esvaziar();
+      enviarPush.mockClear();
+
+      return { naFila };
+    };
+
+    it('descarta o que venceu na fila', async () => {
+      const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+      const { naFila } = await ocuparVagas(criarService());
+
+      await jest.advanceTimersByTimeAsync(60_000);
+      liberacoes[0]('enviado');
+      await naFila;
+
+      expect(enviarPush).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+
+    it('desconta da validade o tempo de fila', async () => {
+      const { naFila } = await ocuparVagas(criarService());
+
+      await jest.advanceTimersByTimeAsync(45_000);
+      liberacoes[0]('enviado');
+      await esvaziar();
+
+      expect(enviarPush).toHaveBeenCalledWith(
+        expect.objectContaining({ validadeSegundos: 15 }),
+      );
+      liberacoes.forEach((liberar) => liberar('enviado'));
+      await naFila;
+    });
+
+    it('não envia se o aparelho deixou a conta enquanto esperava', async () => {
+      buscarAparelho.mockResolvedValue(undefined);
+      const { naFila } = await ocuparVagas(criarService());
+
+      await esvaziar();
+      liberacoes[0]('enviado');
+      await naFila;
+
+      expect(buscarAparelho).toHaveBeenCalledWith({
+        salaoId: 'salao-1',
+        usuarioSalaoId: 'usuario-1',
+        endereco: 'https://fcm.googleapis.com/fila',
+      });
+      expect(enviarPush).not.toHaveBeenCalled();
+    });
   });
 
   it('nunca rejeita e não registra o endereço', async () => {

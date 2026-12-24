@@ -3,6 +3,8 @@ import type {
   AparelhoNotificacaoPersistido,
   EnviarNotificacaoCelularInput,
 } from '@/modules/notificacao-celular/contracts';
+import { LimitadorConcorrencia } from '@/modules/notificacao-celular/limitador-concorrencia';
+import { LIMITE_ENVIOS_SIMULTANEOS } from '@/modules/notificacao-celular/notificacao-celular-data';
 import { montarCorpoNotificacao } from '@/modules/notificacao-celular/notificacao-celular-utils';
 import { NotificacaoCelularRepository } from '@/modules/notificacao-celular/notificacao-celular.repository';
 import { PUSH_PROVIDER, type PushProvider } from '@/shared/push/contracts';
@@ -11,6 +13,9 @@ import { descreverErro } from '@/shared/push/descrever-erro.utils';
 @Injectable()
 export class NotificacaoCelularEnvioService {
   private readonly logger = new Logger(NotificacaoCelularEnvioService.name);
+  private readonly limitador = new LimitadorConcorrencia(
+    LIMITE_ENVIOS_SIMULTANEOS,
+  );
 
   constructor(
     private readonly repository: NotificacaoCelularRepository,
@@ -32,6 +37,8 @@ export class NotificacaoCelularEnvioService {
       return;
     }
 
+    const expiraEm = Date.now() + conteudo.validadeSegundos * 1000;
+
     try {
       const aparelhos = await this.repository.listarAparelhos({
         salaoId,
@@ -41,11 +48,9 @@ export class NotificacaoCelularEnvioService {
 
       await Promise.all(
         aparelhos.map((aparelho) =>
-          this.enviarParaAparelho({
-            aparelho,
-            corpo,
-            validadeSegundos: conteudo.validadeSegundos,
-          }),
+          this.limitador.executar(({ esperou }) =>
+            this.enviarParaAparelho({ aparelho, corpo, expiraEm, esperou }),
+          ),
         ),
       );
     } catch (erro) {
@@ -54,20 +59,44 @@ export class NotificacaoCelularEnvioService {
   }
 
   private async enviarParaAparelho({
-    aparelho,
+    aparelho: aparelhoListado,
     corpo,
-    validadeSegundos,
+    expiraEm,
+    esperou,
   }: {
     aparelho: AparelhoNotificacaoPersistido;
     corpo: string;
-    validadeSegundos: number;
+    expiraEm: number;
+    esperou: boolean;
   }): Promise<void> {
     try {
+      if (esperou && Date.now() >= expiraEm) {
+        this.logger.warn('Notificação no celular descartada: venceu na fila.');
+        return;
+      }
+
+      // Na fila, o aparelho pode ter sido desativado ou trocado de conta, e
+      // receberia dados de outro salão.
+      const aparelho = esperou
+        ? await this.repository.buscarAparelho({
+            salaoId: aparelhoListado.salao_id,
+            usuarioSalaoId: aparelhoListado.usuario_salao_id,
+            endereco: aparelhoListado.endereco,
+          })
+        : aparelhoListado;
+
+      if (!aparelho) {
+        return;
+      }
+
       const resultado = await this.pushProvider.enviar({
         endereco: aparelho.endereco,
         chaves: { p256dh: aparelho.chave_p256dh, auth: aparelho.chave_auth },
         corpo,
-        validadeSegundos,
+        validadeSegundos: Math.max(
+          0,
+          Math.ceil((expiraEm - Date.now()) / 1000),
+        ),
       });
 
       if (resultado === 'inscricao_morta') {
