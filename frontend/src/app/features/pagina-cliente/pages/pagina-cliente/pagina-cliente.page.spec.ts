@@ -2,6 +2,7 @@ import { signal, ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import type { ProcedimentoPublicoResponseDto } from '@fluy/schema';
+import { ApiError } from '@app/core/errors/api-error';
 import { CalendarioAgendamentoService } from '@app/features/avisos/services/calendario-agendamento.service';
 import { CheckoutService } from '@app/features/pagina-cliente/services/checkout.service';
 import { PaginaClienteService } from '@app/features/pagina-cliente/services/pagina-cliente.service';
@@ -11,6 +12,7 @@ describe('Calendário público: respostas concorrentes', () => {
   let pagina: PaginaClientePage;
   let listarDias: jasmine.Spy;
   let listarHorarios: jasmine.Spy;
+  let criarAgendamento: jasmine.Spy;
   const procedimento = {
     id: 'procedimento-a',
   } as ProcedimentoPublicoResponseDto;
@@ -18,10 +20,14 @@ describe('Calendário público: respostas concorrentes', () => {
   beforeEach(() => {
     listarDias = jasmine.createSpy();
     listarHorarios = jasmine.createSpy();
+    criarAgendamento = jasmine.createSpy();
     TestBed.configureTestingModule({
       providers: [
         { provide: Router, useValue: {} },
-        { provide: ActivatedRoute, useValue: {} },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: new Map([['subdominio', 'salao']]) } },
+        },
         { provide: CheckoutService, useValue: {} },
         {
           provide: ElementRef,
@@ -36,7 +42,8 @@ describe('Calendário público: respostas concorrentes', () => {
             agendamentos: signal([]),
             fusoHorarioAgendamentos: signal(null),
             proximoCursorAgendamentos: signal(null),
-            obterCredencial: () => null,
+            obterCredencial: () => 'credencial',
+            criarAgendamento,
             listarDiasDisponiveis: listarDias,
             listarHorariosLivres: listarHorarios,
           },
@@ -104,5 +111,25 @@ describe('Calendário público: respostas concorrentes', () => {
     await primeira;
     expect(pagina.horarios()).toEqual([{ hora_inicio: '10:00' }]);
     expect(pagina.dataSelecionada()).toBe('2030-01-02');
+  });
+
+  it('explica que o procedimento saiu do ar em vez de culpar o horário', async () => {
+    const mensagem =
+      'Este procedimento não está mais disponível. Escolha outro.';
+    criarAgendamento.and.rejectWith(
+      new ApiError(mensagem, 409, { messages: [mensagem] }),
+    );
+    pagina.dataSelecionada.set('2030-01-01');
+    pagina.selecionarHora('10:00');
+    pagina.revisarAgendamento();
+
+    await pagina.confirmarAgendamento({
+      referencias: [],
+      opcaoPagamento: 'no_salao',
+    });
+
+    expect(pagina.erroAgendamento()).toBe(mensagem);
+    expect(pagina.revisandoAgendamento()).toBeTrue();
+    expect(pagina.erroHorarios()).toBeNull();
   });
 });

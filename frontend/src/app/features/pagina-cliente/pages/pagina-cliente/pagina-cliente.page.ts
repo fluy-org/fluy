@@ -858,7 +858,8 @@ export class PaginaClientePage implements OnInit, OnDestroy {
       if (error instanceof ApiError && error.status === 409) {
         if (
           mensagemApi.includes('já possui este procedimento') ||
-          mensagemApi.includes('já tem uma reserva')
+          mensagemApi.includes('já tem uma reserva') ||
+          mensagemApi.includes('procedimento não está mais disponível')
         ) {
           this.erroAgendamento.set(mensagemApi);
           return;
