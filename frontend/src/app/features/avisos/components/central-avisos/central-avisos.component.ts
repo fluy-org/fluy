@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,19 +17,21 @@ import {
   IonButton,
   IonIcon,
   IonSpinner,
-  IonText,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
+  alarmOutline,
+  alertOutline,
   calendarOutline,
+  cashOutline,
   checkmarkOutline,
   closeOutline,
   notificationsOutline,
-  openOutline,
+  swapHorizontalOutline,
 } from 'ionicons/icons';
 import { AvisosService } from '@app/features/avisos/services/avisos.service';
 import { CalendarioAgendamentoService } from '@app/features/avisos/services/calendario-agendamento.service';
-import { HoraSalaoPipe } from '@app/shared/pipes/hora-salao.pipe';
+import { APARENCIA_AVISO } from './central-avisos-data';
 
 export type EscopoCentralAvisos = 'salao' | 'cliente';
 export type ModoCentralAvisos = 'flutuante' | 'cabecalho' | 'bloco';
@@ -36,7 +39,7 @@ export type ModoCentralAvisos = 'flutuante' | 'cabecalho' | 'bloco';
 @Component({
   selector: 'app-central-avisos',
   standalone: true,
-  imports: [HoraSalaoPipe, IonBadge, IonButton, IonIcon, IonSpinner, IonText],
+  imports: [NgTemplateOutlet, IonBadge, IonButton, IonIcon, IonSpinner],
   templateUrl: './central-avisos.component.html',
   styleUrls: ['./central-avisos.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +60,7 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
   readonly credencial = input<string | null>(null);
   readonly selecionarAgendamento = output<string>();
 
+  readonly aparencia = APARENCIA_AVISO;
   readonly aberto = signal(false);
   readonly carregando = signal(false);
   readonly carregandoMais = signal(false);
@@ -74,11 +78,14 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
 
   constructor() {
     addIcons({
+      alarmOutline,
+      alertOutline,
       calendarOutline,
+      cashOutline,
       checkmarkOutline,
       closeOutline,
       notificationsOutline,
-      openOutline,
+      swapHorizontalOutline,
     });
   }
 
@@ -113,12 +120,13 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
     this.aberto.set(false);
   }
 
-  @HostListener('document:click', ['$event.target'])
-  fecharAoClicarFora(alvo: EventTarget | null): void {
+  // O ícone tocado pode sair da tela antes de o clique chegar ao documento. O
+  // caminho do evento ainda mostra que ele estava dentro do painel.
+  @HostListener('document:click', ['$event'])
+  fecharAoClicarFora(evento: Event): void {
     if (
       this.aberto() &&
-      alvo instanceof Node &&
-      !this.elemento.nativeElement.contains(alvo)
+      !evento.composedPath().includes(this.elemento.nativeElement)
     ) {
       this.fechar();
     }
@@ -258,12 +266,21 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
     }
   }
 
-  formatarData(data: string): string {
+  formatarQuando(instante: string): string {
+    const data = new Date(instante);
+    const minutos = Math.floor((Date.now() - data.getTime()) / 60_000);
+
+    if (minutos < 1) return 'agora';
+    if (minutos < 60) return `há ${minutos} min`;
+    if (minutos < 24 * 60) return `há ${Math.floor(minutos / 60)} h`;
+
     return new Intl.DateTimeFormat('pt-BR', {
       timeZone: this.fusoHorario(),
-      dateStyle: 'short',
-      timeStyle: 'short',
-    }).format(new Date(data));
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(data);
   }
 
   private buscarAvisos(cursor?: string) {
