@@ -16,7 +16,7 @@ export type ProcedimentoComImagem = Pick<
 > & {
   imagem: Pick<
     typeof imagemProcedimento.$inferSelect,
-    'procedimento_id'
+    'procedimento_id' | 'arquivo_id'
   > | null;
 };
 

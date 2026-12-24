@@ -50,6 +50,7 @@ export class ProcedimentoRepository {
         valor_sinal: procedimento.valor_sinal,
         imagem: {
           procedimento_id: imagemProcedimento.procedimento_id,
+          arquivo_id: imagemProcedimento.arquivo_id,
         },
       })
       .from(procedimento)

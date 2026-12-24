@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Header,
   Param,
   ParseUUIDPipe,
   StreamableFile,
@@ -13,6 +14,7 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Env } from '@/config/env.schema';
 import { Public } from '@/modules/auth/decorators/public.decorator';
 import type { TenantContext } from '@/shared/tenant-context/contracts';
@@ -67,6 +69,10 @@ export class ProcedimentoPublicoController {
 
   @Get('saloes/:salaoId/procedimentos/:procedimentoId/imagem')
   @Public()
+  // O catálogo pede todas as fotos de uma vez, e celulares no Wi-Fi do salão
+  // dividem o mesmo IP. A URL muda quando a foto muda, então o cache é seguro.
+  @SkipThrottle()
+  @Header('Cache-Control', 'public, max-age=604800')
   @ApiOperation({ summary: 'Obtém a imagem pública de um procedimento' })
   @ApiProduces('image/jpeg', 'image/png', 'image/webp')
   @ApiOkResponse({ description: 'Imagem do procedimento.' })

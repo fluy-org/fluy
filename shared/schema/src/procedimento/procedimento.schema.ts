@@ -11,10 +11,14 @@ const textoObrigatorioSchema = z
   .string({ error: MENSAGEM_NOME_INVALIDO })
   .refine((valor) => valor.trim().length > 0, MENSAGEM_NOME_INVALIDO);
 
+// Teto de numeric(10,2), usado nas colunas de preço e sinal.
+const VALOR_MONETARIO_MAXIMO = 99_999_999.99;
+
 const criarValorMonetarioSchema = (mensagemObrigatorio: string) =>
   z
     .number({ error: mensagemObrigatorio })
     .nonnegative("Informe um valor maior ou igual a zero.")
+    .max(VALOR_MONETARIO_MAXIMO, "Informe um valor menor.")
     .refine(
       (valor) => valor === Number(valor.toFixed(2)),
       MENSAGEM_VALOR_INVALIDO,

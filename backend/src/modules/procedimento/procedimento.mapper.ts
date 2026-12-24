@@ -66,8 +66,10 @@ function criarUrlImagemProcedimento({
     ? apiPublicUrl
     : `${apiPublicUrl}/`;
 
+  // A versão muda com o arquivo: sem ela, trocar a foto manteria a antiga na
+  // tela e no cache.
   return new URL(
-    `publico/saloes/${procedimento.salao_id}/procedimentos/${procedimento.id}/imagem`,
+    `publico/saloes/${procedimento.salao_id}/procedimentos/${procedimento.id}/imagem?v=${procedimento.imagem.arquivo_id}`,
     baseUrl,
   ).toString();
 }
