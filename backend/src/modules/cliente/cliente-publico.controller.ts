@@ -84,8 +84,10 @@ export class ClientePublicoController {
   }
 
   @Post('identificacao')
+  // Clientes no Wi-Fi do salão dividem o mesmo IP; quem insiste em um número
+  // para antes, no limite por WhatsApp.
   @Throttle({
-    identificacao_ip: { limit: 5, ttl: 60000 },
+    identificacao_ip: { limit: 20, ttl: 60000 },
     identificacao_whatsapp: { limit: 3, ttl: 60000 },
   })
   @ApiOperation({ summary: 'Identifica ou cadastra a cliente' })
