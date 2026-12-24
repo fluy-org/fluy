@@ -11,7 +11,7 @@ Reconhecer automaticamente a cliente em acessos posteriores pelo mesmo dispositi
 3. Sistema consulta o cadastro associado ao UUID no salão daquele subdomínio.
 4. Sistema exibe mensagem de reconhecimento e oferece opções:
    - Se sessão **verificada**: exibe "Olá, [Nome Cadastrado]!" com acesso aos agendamentos e avisos.
-   - Se sessão **não-verificada**: exibe "Olá, [Nome Informado]!" (ou genérico), sem expor o histórico prévio da cliente.
+   - Se sessão **não-verificada**: exibe "Olá, [Nome Informado]!" (ou genérico), sem expor o histórico prévio da cliente. Vê só os agendamentos feitos nesta sessão e os avisos deles.
    - Opções na interface:
      - **Continuar como [Nome]** — segue para o fluxo de agendamento.
      - **Sair ou trocar de pessoa** — revoga a sessão no servidor (`DELETE /publico/s/:subdominio/cliente/sessao`), limpa a credencial local e abre o formulário de identificação. É um botão só, porque sair e "agendar como outra pessoa" têm o mesmo efeito.

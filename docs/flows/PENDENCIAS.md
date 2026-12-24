@@ -139,9 +139,9 @@ Este documento consolida as decisões que foram **explicitamente adiadas** duran
   - Sessão em novo dispositivo para WhatsApp já existente nasce **não-verificada** (`verificada_em = null`).
   - Nunca expõe o nome cadastrado da cliente (exibe o nome informado na identificação daquele dispositivo).
   - Histórico de agendamentos, imagens de referência e avisos anteriores ficam ocultos para a sessão não-verificada.
-  - Agendamentos criados durante uma sessão não-verificada ficam vinculados àquela sessão (`sessao_cliente_id`) e só podem ser visualizados ou cancelados por ela.
+  - Agendamentos criados durante uma sessão não-verificada ficam vinculados àquela sessão (`sessao_cliente_id`) e só podem ser visualizados ou cancelados por ela. Os avisos desses agendamentos também aparecem para ela.
   - Sessões possuem expiração deslizante (90 dias) e suporte a revogação explícita (`DELETE /publico/s/:subdominio/cliente/sessao`) via botão "Sair ou trocar de pessoa".
-  - Rate limiting dedicado no endpoint de identificação por IP (5/min) e por WhatsApp (3/min) com resposta amigável em português.
+  - Rate limiting dedicado no endpoint de identificação por IP (20/min) e por WhatsApp (3/min) com resposta amigável em português.
   - Credencial do cliente trafega em header `x-cliente-credencial`, saindo da query string.
 - **Recuperação de acesso completo:** Realizada via link mágico enviado pelo salão (conforme item 5).
 

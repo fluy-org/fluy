@@ -1,5 +1,5 @@
-import { and, desc, eq, isNull } from 'drizzle-orm';
-import { aviso, usuarioSalao } from '@fluy/schema';
+import { and, desc, eq, exists, isNull } from 'drizzle-orm';
+import { agendamento, aviso, usuarioSalao } from '@fluy/schema';
 import { Injectable } from '@nestjs/common';
 import { InjectDatabase } from '@/database/inject-database.decorator';
 import type { Database } from '@/database/database.provider';
@@ -10,6 +10,7 @@ import type {
   CriarAvisoClienteInput,
   CriarAvisoSalaoInput,
   CriarAvisoUsuarioSalaoInput,
+  EscopoAvisoCliente,
   EscopoAvisoUsuarioSalao,
   ListarAvisosClientePersistenciaInput,
   ListarAvisosUsuarioSalaoPersistenciaInput,
@@ -26,11 +27,7 @@ export class AvisoRepository {
       .select()
       .from(aviso)
       .where(
-        and(
-          eq(aviso.salao_id, input.salaoId),
-          eq(aviso.cliente_id, input.clienteId),
-          isNull(aviso.reconhecido_em),
-        ),
+        and(this.filtrarEscopoCliente(input), isNull(aviso.reconhecido_em)),
       )
       .orderBy(desc(aviso.criado_em), desc(aviso.id))
       .limit(input.limite)
@@ -59,11 +56,7 @@ export class AvisoRepository {
     input: BuscarAvisoClienteInput,
   ): Promise<AvisoPersistido | undefined> {
     return this.buscarPorEscopo(
-      and(
-        eq(aviso.id, input.id),
-        eq(aviso.salao_id, input.salaoId),
-        eq(aviso.cliente_id, input.clienteId),
-      ),
+      and(eq(aviso.id, input.id), this.filtrarEscopoCliente(input)),
     );
   }
 
@@ -79,16 +72,13 @@ export class AvisoRepository {
     );
   }
 
-  reconhecerCliente({
-    id,
-    salaoId,
-    clienteId,
-  }: BuscarAvisoClienteInput): Promise<AvisoPersistido | undefined> {
+  reconhecerCliente(
+    input: BuscarAvisoClienteInput,
+  ): Promise<AvisoPersistido | undefined> {
     return this.reconhecer(
       and(
-        eq(aviso.id, id),
-        eq(aviso.salao_id, salaoId),
-        eq(aviso.cliente_id, clienteId),
+        eq(aviso.id, input.id),
+        this.filtrarEscopoCliente(input),
         isNull(aviso.reconhecido_em),
       ),
     );
@@ -211,6 +201,31 @@ export class AvisoRepository {
       .limit(1);
 
     return resultados.length > 0;
+  }
+
+  private filtrarEscopoCliente({
+    salaoId,
+    clienteId,
+    sessaoClienteId,
+  }: EscopoAvisoCliente) {
+    return and(
+      eq(aviso.salao_id, salaoId),
+      eq(aviso.cliente_id, clienteId),
+      sessaoClienteId
+        ? exists(
+            this.database
+              .select({ id: agendamento.id })
+              .from(agendamento)
+              .where(
+                and(
+                  eq(agendamento.id, aviso.agendamento_id),
+                  eq(agendamento.salao_id, salaoId),
+                  eq(agendamento.sessao_cliente_id, sessaoClienteId),
+                ),
+              ),
+          )
+        : undefined,
+    );
   }
 
   private async buscarPorEscopo(

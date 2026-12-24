@@ -12,6 +12,7 @@ import type {
   CriarAvisoClienteInput,
   CriarAvisoSalaoInput,
   CriarAvisoUsuarioSalaoInput,
+  EscopoAvisoCliente,
   EscopoAvisoUsuarioSalao,
   ListaAvisosResultado,
   ListarAvisosClienteInput,
@@ -65,26 +66,9 @@ export class AvisoService {
     credencial: string;
     cursor?: string;
   }): Promise<ListaAvisosResultado> {
-    const sessao = await this.resolverSessao({ salaoId, credencial });
+    const escopo = await this.resolverEscopoPublico({ salaoId, credencial });
 
-    if (sessao.verificada === false) {
-      const fusoHorario =
-        await this.salaoConsultaService.obterFusoHorario(salaoId);
-      return {
-        fusoHorario,
-        itens: [],
-        proximoCursor: null,
-      };
-    }
-
-    const clienteId =
-      sessao.cliente?.id ?? (sessao as unknown as { id: string }).id;
-
-    return this.listarCliente({
-      salaoId,
-      clienteId,
-      cursor,
-    });
+    return this.listarCliente({ ...escopo, cursor });
   }
 
   async listarUsuarioSalao({
@@ -140,20 +124,9 @@ export class AvisoService {
     salaoId: string;
     credencial: string;
   }): Promise<AvisoPersistido> {
-    const sessao = await this.resolverSessao({ salaoId, credencial });
+    const escopo = await this.resolverEscopoPublico({ salaoId, credencial });
 
-    if (sessao.verificada === false) {
-      throw new NotFoundException('Aviso não encontrado.');
-    }
-
-    const clienteId =
-      sessao.cliente?.id ?? (sessao as unknown as { id: string }).id;
-
-    return this.reconhecerCliente({
-      id,
-      salaoId,
-      clienteId,
-    });
+    return this.reconhecerCliente({ ...escopo, id });
   }
 
   async reconhecerUsuarioSalao(
@@ -250,14 +223,24 @@ export class AvisoService {
     return sessao;
   }
 
-  private async resolverCliente({
+  // Quem digitou um WhatsApp já cadastrado pode não ser a dona dele: só vê os
+  // avisos dos agendamentos feitos por aquela sessão.
+  private async resolverEscopoPublico({
     salaoId,
     credencial,
   }: {
     salaoId: string;
     credencial: string;
-  }) {
-    const sessao = await this.resolverSessao({ salaoId, credencial });
-    return sessao.cliente;
+  }): Promise<EscopoAvisoCliente> {
+    const { cliente, sessao, verificada } = await this.resolverSessao({
+      salaoId,
+      credencial,
+    });
+
+    return {
+      salaoId,
+      clienteId: cliente.id,
+      ...(verificada ? {} : { sessaoClienteId: sessao.id }),
+    };
   }
 }
