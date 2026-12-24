@@ -4,6 +4,7 @@
 
 export const environment = {
   production: false,
+  serviceWorker: false,
   apiUrl: 'http://localhost:3001',
   clerkPublishableKey: '',
   clerkProxyUrl: '',

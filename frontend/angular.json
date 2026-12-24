@@ -76,6 +76,20 @@
                 }
               ]
             },
+            "pwa-local": {
+              "serviceWorker": "ngsw-config.json",
+              "outputPath": {
+                "base": "www-local",
+                "browser": ""
+              },
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.pwa-local.ts"
+                }
+              ]
+            },
             "ci": {
               "progress": false
             }

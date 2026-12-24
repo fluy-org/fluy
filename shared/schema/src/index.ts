@@ -33,6 +33,9 @@ import * as anexoAgendamentoSchema from './anexo_agendamento/index.js';
 import * as notaSchema from './nota/index.js';
 import * as lembreteSchema from './lembrete/index.js';
 import * as avisoSchema from './aviso/index.js';
+import * as aparelhoNotificacaoSchema from './aparelho_notificacao/index.js';
+import * as preferenciaNotificacaoSchema from './preferencia_notificacao/index.js';
+import * as envioProximoAtendimentoSchema from './envio_proximo_atendimento/index.js';
 
 export * from './zod-config.js';
 export * from './salao/index.js';
@@ -62,6 +65,9 @@ export * from './anexo_agendamento/index.js';
 export * from './nota/index.js';
 export * from './lembrete/index.js';
 export * from './aviso/index.js';
+export * from './aparelho_notificacao/index.js';
+export * from './preferencia_notificacao/index.js';
+export * from './envio_proximo_atendimento/index.js';
 export * from './faturamento/index.js';
 export * from './whatsapp/index.js';
 
@@ -93,6 +99,9 @@ export const schema = {
   ...notaSchema,
   ...lembreteSchema,
   ...avisoSchema,
+  ...aparelhoNotificacaoSchema,
+  ...preferenciaNotificacaoSchema,
+  ...envioProximoAtendimentoSchema,
 } as const;
 
 export type Schema = typeof schema;

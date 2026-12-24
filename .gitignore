@@ -13,6 +13,7 @@ bazel-out/
 # Ionic
 /.ionic
 www/
+www-local/
 /.sourcemaps
 /.versions
 

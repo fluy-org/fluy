@@ -41,7 +41,7 @@ bootstrapApplication(AppComponent, {
     provideIonicAngular(),
     provideRouter(routes, withPreloading(PreloadAllModules)),
     provideServiceWorker('ngsw-worker.js', {
-      enabled: environment.production,
+      enabled: environment.serviceWorker,
       registrationStrategy: 'registerWhenStable:30000',
     }),
     provideHttpClient(

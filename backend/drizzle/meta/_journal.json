@@ -134,6 +134,13 @@
       "when": 1797904871994,
       "tag": "0018_steady_puck",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798143519536,
+      "tag": "0019_notificacoes_celular",
+      "breakpoints": true
     }
   ]
 }
