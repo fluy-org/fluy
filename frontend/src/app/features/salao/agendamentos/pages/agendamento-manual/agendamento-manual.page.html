@@ -16,6 +16,17 @@
       <ion-spinner aria-label="Carregando dados do agendamento"></ion-spinner>
       <ion-text><p>Carregando clientes e procedimentos...</p></ion-text>
     </div>
+    } @else if (erroInicial(); as mensagem) {
+    <div class="estado-pagina" role="alert">
+      <ion-text><p>{{ mensagem }}</p></ion-text>
+      <ion-button
+        type="button"
+        class="fluy-botao-suave"
+        (click)="carregarDadosIniciais()"
+      >
+        Tentar novamente
+      </ion-button>
+    </div>
     } @else {
     <form
       id="agendamento-form"
@@ -95,9 +106,21 @@
                   <small>{{ formatarWhatsapp(cliente.whatsapp) }}</small>
                 </span>
               </button>
-              } @empty {
+              } @empty { @if (erroClientes(); as mensagem) {
+              <div class="cliente-sem-resultado" role="alert">
+                <p>{{ mensagem }}</p>
+                <ion-button
+                  type="button"
+                  class="fluy-botao-suave"
+                  size="small"
+                  (click)="carregarClientes()"
+                >
+                  Tentar novamente
+                </ion-button>
+              </div>
+              } @else {
               <p class="cliente-sem-resultado">Nenhuma cliente encontrada.</p>
-              }
+              } }
             </div>
 
             }
@@ -204,6 +227,7 @@
               [carregandoHorarios]="carregandoHorarios()"
               [carregandoDias]="carregandoDias()"
               [erro]="erroDias()"
+              [erroHorarios]="erroHorarios()"
               [mostrarCabecalho]="false"
               [permitirEncaixe]="true"
               [desabilitado]="!formulario.controls.procedimento_id.value"
@@ -211,6 +235,7 @@
               (selecionarData)="selecionarDataCalendario($event)"
               (selecionarHora)="selecionarHorario($event)"
               (tentarNovamente)="carregarDiasDisponiveis()"
+              (tentarNovamenteHorarios)="carregarHorarios()"
             ></app-escolha-horario>
 
             @if (avaliacao(); as resultado) {
@@ -253,7 +278,7 @@
   </main>
 </ion-content>
 
-@if (!carregandoInicial()) {
+@if (!carregandoInicial() && !erroInicial()) {
 <div class="agendamento-actions" role="group" aria-label="Ações do agendamento">
   <ion-button
     type="button"

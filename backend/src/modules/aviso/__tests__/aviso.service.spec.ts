@@ -32,7 +32,7 @@ describe('AvisoService', () => {
   } as unknown as AvisoRepository;
   const clienteService = {
     resolverSessaoPublica: jest.fn(),
-    buscarPorId: jest.fn(),
+    pertenceAoSalao: jest.fn(),
   } as unknown as ClienteService;
   const salaoConsultaService = {
     obterFusoHorario: jest.fn(),
@@ -66,7 +66,9 @@ describe('AvisoService', () => {
 
   it('resolve a sessão pública e lista somente no salão e cliente corretos', async () => {
     jest.spyOn(clienteService, 'resolverSessaoPublica').mockResolvedValue({
-      id: 'cliente-1',
+      cliente: { id: 'cliente-1' },
+      sessao: { id: 'sessao-1' },
+      verificada: true,
     } as never);
     jest.spyOn(repository, 'listarCliente').mockResolvedValue([]);
 
@@ -87,24 +89,51 @@ describe('AvisoService', () => {
     });
   });
 
-  it('retorna lista vazia e não consulta o banco quando a sessão pública não é verificada', async () => {
+  it('lista só os avisos dos agendamentos da sessão quando ela não é verificada', async () => {
     jest.spyOn(clienteService, 'resolverSessaoPublica').mockResolvedValue({
       cliente: { id: 'cliente-1' },
       sessao: { id: 'sessao-1' },
       verificada: false,
     } as never);
+    jest.spyOn(repository, 'listarCliente').mockResolvedValue([]);
 
-    const resultado = await service.listarPublicamente({
+    await service.listarPublicamente({
       salaoId: 'salao-1',
       credencial: 'credencial-1',
     });
 
-    expect(resultado).toEqual({
-      fusoHorario: 'America/Sao_Paulo',
-      itens: [],
-      proximoCursor: null,
+    expect(repository.listarCliente).toHaveBeenCalledWith({
+      salaoId: 'salao-1',
+      clienteId: 'cliente-1',
+      sessaoClienteId: 'sessao-1',
+      offset: 0,
+      limite: 21,
     });
-    expect(repository.listarCliente).not.toHaveBeenCalled();
+  });
+
+  it('não deixa a sessão não verificada reconhecer aviso de outro agendamento', async () => {
+    jest.spyOn(clienteService, 'resolverSessaoPublica').mockResolvedValue({
+      cliente: { id: 'cliente-1' },
+      sessao: { id: 'sessao-1' },
+      verificada: false,
+    } as never);
+    jest.spyOn(repository, 'buscarCliente').mockResolvedValue(undefined);
+
+    await expect(
+      service.reconhecerPublicamente({
+        id: 'aviso-1',
+        salaoId: 'salao-1',
+        credencial: 'credencial-1',
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    expect(repository.buscarCliente).toHaveBeenCalledWith({
+      id: 'aviso-1',
+      salaoId: 'salao-1',
+      clienteId: 'cliente-1',
+      sessaoClienteId: 'sessao-1',
+    });
+    expect(repository.reconhecerCliente).not.toHaveBeenCalled();
   });
 
   it('não consulta avisos quando a sessão pública não existe', async () => {
@@ -166,9 +195,7 @@ describe('AvisoService', () => {
   });
 
   it('valida o cliente no salão antes de criar o aviso', async () => {
-    jest.spyOn(clienteService, 'buscarPorId').mockResolvedValue({
-      id: 'cliente-1',
-    } as never);
+    jest.spyOn(clienteService, 'pertenceAoSalao').mockResolvedValue(true);
     jest.spyOn(repository, 'criarParaCliente').mockResolvedValue(avisoPendente);
 
     await service.criarParaCliente({
@@ -179,10 +206,25 @@ describe('AvisoService', () => {
       mensagem: avisoPendente.mensagem,
     });
 
-    expect(clienteService.buscarPorId).toHaveBeenCalledWith({
+    expect(clienteService.pertenceAoSalao).toHaveBeenCalledWith({
       id: 'cliente-1',
       salaoId: 'salao-1',
     });
+  });
+
+  it('não cria aviso para cliente de outro salão', async () => {
+    jest.spyOn(clienteService, 'pertenceAoSalao').mockResolvedValue(false);
+
+    await expect(
+      service.criarParaCliente({
+        salaoId: 'salao-1',
+        clienteId: 'cliente-de-outro-salao',
+        tipo: avisoPendente.tipo,
+        titulo: avisoPendente.titulo,
+        mensagem: avisoPendente.mensagem,
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(repository.criarParaCliente).not.toHaveBeenCalled();
   });
 
   it('delega a criação do aviso para todos os usuários do salão', async () => {

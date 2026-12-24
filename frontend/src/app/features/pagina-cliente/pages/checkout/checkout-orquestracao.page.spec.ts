@@ -6,6 +6,7 @@ import {
   ElementRef,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { AlertController } from '@ionic/angular/standalone';
 import { ApiError } from '@app/core/errors/api-error';
 import { CheckoutPage } from './checkout.page';
 import { CheckoutService } from '@app/features/pagina-cliente/services/checkout.service';
@@ -32,6 +33,7 @@ describe('Checkout: isolamento da orquestração da página', () => {
     removerContexto: jasmine.Spy;
   };
   let pagina: jasmine.SpyObj<PaginaClienteService>;
+  let alertas: jasmine.SpyObj<AlertController>;
   let page: CheckoutPage;
   beforeEach(() => {
     contexto.set({ subdominio: 'antigo', reserva: { id: 'reserva-antiga' } });
@@ -58,6 +60,7 @@ describe('Checkout: isolamento da orquestração da página', () => {
       'cancelarAgendamento',
     ]);
     pagina.getEntidade.and.resolveTo({ nome: 'Novo salão' } as never);
+    alertas = jasmine.createSpyObj('AlertController', ['create']);
     page = runInInjectionContext(
       Injector.create({
         providers: [
@@ -81,6 +84,7 @@ describe('Checkout: isolamento da orquestração da página', () => {
           },
           { provide: PaginaClienteService, useValue: pagina },
           { provide: CalendarioAgendamentoService, useValue: {} },
+          { provide: AlertController, useValue: alertas },
         ],
       }),
       () => new CheckoutPage(),
@@ -112,13 +116,33 @@ describe('Checkout: isolamento da orquestração da página', () => {
   it('rejeita CPF inválido sem chamar checkout.iniciar', async () => {
     checkout.instituicoes.set([{ id: 'banco-1', nome: 'Nubank' }] as never);
     page.instituicoesCarregadas.set(true);
-    page.formulario.controls.pagador.controls.instituicao_id.setValue('banco-1');
+    page.formulario.controls.pagador.controls.instituicao_id.setValue(
+      'banco-1',
+    );
     page.formulario.controls.pagador.controls.cpf.setValue('123.456.789-00'); // CPF matematicamente inválido
 
     await page.iniciar();
 
     expect(checkout.iniciar).not.toHaveBeenCalled();
     expect(page.erro()).toBe('Informe um CPF válido.');
+  });
+
+  it('só libera o horário depois da confirmação', async () => {
+    pagina.obterCredencial.and.returnValue('credencial');
+    pagina.cancelarAgendamento.and.resolveTo({} as never);
+    alertas.create.and.resolveTo({
+      present: () => Promise.resolve(),
+    } as HTMLIonAlertElement);
+
+    await page.confirmarDescarte();
+
+    expect(pagina.cancelarAgendamento).not.toHaveBeenCalled();
+
+    const botoes = alertas.create.calls.mostRecent().args[0]?.buttons ?? [];
+    const liberar = botoes[1] as unknown as { handler: () => void };
+    liberar.handler();
+
+    expect(pagina.cancelarAgendamento).toHaveBeenCalled();
   });
 
   it('mantém a reserva na tela quando a desistência falha', async () => {

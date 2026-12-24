@@ -51,6 +51,7 @@ import {
   IonSearchbar,
   IonSpinner,
   IonText,
+  AlertController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -169,6 +170,7 @@ export class CheckoutPage implements OnInit, OnDestroy {
   private readonly feedbackFormulario = inject(FeedbackFormularioService);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly checkout = inject(CheckoutService);
+  private readonly alertController = inject(AlertController);
   private readonly pagina = inject(PaginaClienteService);
   private readonly calendario = inject(CalendarioAgendamentoService);
   private readonly ngZone = inject(NgZone);
@@ -689,6 +691,26 @@ export class CheckoutPage implements OnInit, OnDestroy {
       clearInterval(this.intervaloContagem);
       this.intervaloContagem = undefined;
     }
+  }
+
+  async confirmarDescarte(): Promise<void> {
+    const alerta = await this.alertController.create({
+      header: 'Liberar este horário?',
+      message:
+        'Sua reserva será cancelada e o horário volta a ficar livre. Se você já autorizou o Pix no banco, aguarde a confirmação.',
+      buttons: [
+        { text: 'Voltar', role: 'cancel' },
+        {
+          text: 'Liberar horário',
+          role: 'destructive',
+          handler: () => {
+            void this.descartarReserva();
+          },
+        },
+      ],
+    });
+
+    await alerta.present();
   }
 
   async descartarReserva(): Promise<void> {

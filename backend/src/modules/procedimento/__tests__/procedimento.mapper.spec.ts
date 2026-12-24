@@ -49,7 +49,7 @@ describe('ProcedimentoMapper', () => {
       },
     });
     const imagemUrl =
-      'https://api.fluy.test/publico/saloes/0f2dbab7-9b47-4e99-95c9-04558d73eb57/procedimentos/c7d30e66-cf2a-4cdf-a6de-7a9a083e9a43/imagem';
+      'https://api.fluy.test/publico/saloes/0f2dbab7-9b47-4e99-95c9-04558d73eb57/procedimentos/c7d30e66-cf2a-4cdf-a6de-7a9a083e9a43/imagem?v=17ec75fb-8f19-457c-9913-c22d1ffecbdc';
 
     expect(
       toProcedimentoResponse({ procedimento, apiPublicUrl }).imagem_url,
@@ -73,7 +73,7 @@ describe('ProcedimentoMapper', () => {
         apiPublicUrl: `${apiPublicUrl}/`,
       }).imagem_url,
     ).toBe(
-      'https://api.fluy.test/publico/saloes/0f2dbab7-9b47-4e99-95c9-04558d73eb57/procedimentos/c7d30e66-cf2a-4cdf-a6de-7a9a083e9a43/imagem',
+      'https://api.fluy.test/publico/saloes/0f2dbab7-9b47-4e99-95c9-04558d73eb57/procedimentos/c7d30e66-cf2a-4cdf-a6de-7a9a083e9a43/imagem?v=17ec75fb-8f19-457c-9913-c22d1ffecbdc',
     );
   });
 });

@@ -40,6 +40,7 @@ header .passo { display: grid; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; 
 .erro { display: block; padding: var(--fluy-space-3); border-radius: var(--fluy-radius-md); color: var(--fluy-color-danger); background: var(--fluy-color-danger-bg); }
 .acoes { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1.5fr; gap: var(--fluy-space-2); padding-block: var(--fluy-space-3); background: var(--fluy-color-background); }
 .acoes ion-button { min-height: 48px; margin: 0; }
+.acoes .erro { grid-column: 1 / -1; }
 .referencias { display: grid; gap: var(--fluy-space-3); padding: var(--fluy-space-4); border: 1px solid var(--fluy-color-border-soft); border-radius: var(--fluy-radius-lg); background: var(--fluy-color-surface); }
 .referencias > div:first-child { display: grid; gap: var(--fluy-space-1); }
 .referencias ion-text { color: var(--fluy-color-muted); line-height: var(--fluy-line-height-body); }

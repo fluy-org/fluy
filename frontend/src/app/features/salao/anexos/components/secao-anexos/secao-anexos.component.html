@@ -59,6 +59,10 @@
         </article>
       }
     </div>
+  } @else if (falhouAoCarregar()) {
+    <ion-button size="small" class="fluy-botao-suave" (click)="recarregar()">
+      Tentar novamente
+    </ion-button>
   } @else {
     <ion-text color="medium">Nenhum anexo interno adicionado.</ion-text>
   }

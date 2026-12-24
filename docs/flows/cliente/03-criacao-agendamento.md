@@ -13,6 +13,8 @@ Consultas do calendário só atualizam a tela se ainda corresponderem ao mês, p
 Efí Open Finance em homologação prevalece sobre hipóteses históricas de gateway. Sinal zero confirma sem antecipação (inclusive gratuito); restante presencial. Sinal positivo exige reserva e confirmação financeira. Falha de provider não dispensa pagamento. Tarifa canônica discriminada antes da autorização externa; retorno do banco não confirma pagamento. Confirmação tardia orienta contato do salão para combinar remarcação/devolução. Histórico financeiro de reservas expiradas é preservado.
 
 
+O voltar do celular desfaz uma etapa por vez (revisão → horário → procedimento → início) e mantém as escolhas. Depois de confirmar ou de ir para o pagamento, voltar leva ao início da página do salão. Avançar não reabre etapa.
+
 ## Objetivo
 
 Permitir que a cliente reserve e pague por um horário para realizar um procedimento no salão, com feedback claro sobre disponibilidade, valores, informações pré-procedimento e política do estabelecimento.
@@ -51,7 +53,7 @@ Permitir que a cliente reserve e pague por um horário para realizar um procedim
 - **Cliente abandona após reservar temporariamente:** reserva expira em X minutos e slot libera automaticamente.
 - **Pagamento recusado/falho:** slot permanece reservado dentro do prazo de X minutos; cliente pode tentar outro método sem escolher horário de novo.
 - **Pagamento expirou dentro do prazo:** slot libera, cliente precisa recomeçar (escolher horário de novo).
-- **Cliente escolhe procedimento que fica inativo entre a seleção e o pagamento:** validar no momento de reservar; se inativo, informar e voltar à lista.
+- **Cliente escolhe procedimento que fica inativo entre a seleção e o pagamento:** validado no servidor ao reservar ou agendar; se inativo, a cliente é avisada para escolher outro. O encaixe manual do salão continua aceitando inativos.
 - **Slot escolhido é tomado por outra cliente que pagou primeiro:** raro (garantido pelo bloqueio na reserva), mas se acontecer por race condition, informar e pedir para escolher outro.
 
 ## Regras de negócio

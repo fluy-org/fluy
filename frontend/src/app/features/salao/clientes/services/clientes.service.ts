@@ -27,6 +27,8 @@ export class ClientesService {
   private readonly _proximoCursorAgendamentos = signal<string | null>(null);
   private filtrosConsulta: FiltrosListaClientes = FILTROS_PADRAO_LISTA_CLIENTES;
   private consultaAtual = 0;
+  private requisicaoFichaId = 0;
+  private requisicaoAgendamentosId = 0;
 
   readonly clientes = this._clientes.asReadonly();
   readonly proximoCursor = this._proximoCursor.asReadonly();
@@ -55,6 +57,29 @@ export class ClientesService {
     return pagina.itens;
   }
 
+  // Ao voltar para a lista, traz os dados novos sem encurtar o que já estava
+  // carregado, para a rolagem não pular.
+  async atualizarLista(): Promise<void> {
+    const consulta = ++this.consultaAtual;
+    const quantidade = this._clientes().length;
+    let itens: ClienteListaItemResponseDto[] = [];
+    let cursor: string | undefined;
+
+    do {
+      const pagina = await this.getPagina(this.filtrosConsulta, cursor);
+
+      if (consulta !== this.consultaAtual) {
+        return;
+      }
+
+      itens = acumularPagina({ itens, novos: pagina.itens });
+      cursor = pagina.proximo_cursor ?? undefined;
+    } while (cursor && itens.length < quantidade);
+
+    this._clientes.set(itens);
+    this._proximoCursor.set(cursor ?? null);
+  }
+
   async getProximaPagina(): Promise<void> {
     const cursor = this._proximoCursor();
 
@@ -80,9 +105,14 @@ export class ClientesService {
     // enquanto a nova carrega.
     this._ficha.set(null);
 
+    const requisicaoId = ++this.requisicaoFichaId;
     const ficha = await this.getFicha(id);
 
-    this._ficha.set(ficha);
+    // Editar e inativar usam a ficha em memória: resposta atrasada de outra
+    // cliente não pode ocupar o lugar da atual.
+    if (requisicaoId === this.requisicaoFichaId) {
+      this._ficha.set(ficha);
+    }
     return ficha;
   }
 
@@ -113,9 +143,12 @@ export class ClientesService {
 
   async getAgendamentos(id: string, cursor?: string): Promise<void> {
     if (!cursor) {
+      ++this.requisicaoAgendamentosId;
       this._agendamentos.set([]);
       this._proximoCursorAgendamentos.set(null);
     }
+
+    const requisicaoId = this.requisicaoAgendamentosId;
 
     const pagina = await firstValueFrom(
       this.http.get<ListaAgendamentosClienteResponseDto>(
@@ -123,6 +156,10 @@ export class ClientesService {
         { params: cursor ? { cursor } : {} },
       ),
     );
+
+    if (requisicaoId !== this.requisicaoAgendamentosId) {
+      return;
+    }
 
     this._agendamentos.update((agendamentos) =>
       acumularPagina({ itens: agendamentos, novos: pagina.itens }),

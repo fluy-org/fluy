@@ -14,6 +14,7 @@ import {
   type FusoHorarioBrasil,
 } from '@fluy/schema';
 import {
+  AlertController,
   IonButton,
   IonButtons,
   IonContent,
@@ -60,6 +61,7 @@ import { zodValidator } from '@app/shared/utils/zod-validator';
 export class OnboardingPage {
   private onboardingService = inject(OnboardingService);
   private authService = inject(AuthService);
+  private readonly alertController = inject(AlertController);
   private contaService = inject(ContaService);
   private cepService = inject(CepService);
   private router = inject(Router);
@@ -127,9 +129,10 @@ export class OnboardingPage {
     },
     {
       validators: zodValidator(criarSalaoSchema),
-      updateOn: 'blur',
     },
   );
+
+  private consultaCep = 0;
 
   constructor() {
     this.formulario.controls.nome.valueChanges
@@ -171,6 +174,8 @@ export class OnboardingPage {
     try {
       await this.onboardingService.criar(resultado.data);
     } catch (error) {
+      this.enviando.set(false);
+
       if (!(error instanceof ApiError)) {
         throw error;
       }
@@ -189,8 +194,6 @@ export class OnboardingPage {
       this.erroGeral.set(error.message);
       void this.toastService.erro(error.message).catch(() => {});
       return;
-    } finally {
-      this.enviando.set(false);
     }
 
     this.contaService.limparCache();
@@ -199,10 +202,11 @@ export class OnboardingPage {
       queryParams: { sucesso: 'true' },
       replaceUrl: true,
     });
+    this.enviando.set(false);
   }
 
   async sair(): Promise<void> {
-    if (this.saindo()) {
+    if (this.saindo() || !(await this.confirmarSaida())) {
       return;
     }
 
@@ -214,7 +218,24 @@ export class OnboardingPage {
     }
   }
 
+  private async confirmarSaida(): Promise<boolean> {
+    const alerta = await this.alertController.create({
+      header: 'Sair da conta',
+      message: 'Para continuar o cadastro, você vai precisar entrar de novo.',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Sair', role: 'confirm' },
+      ],
+    });
+
+    await alerta.present();
+    const { role } = await alerta.onDidDismiss();
+
+    return role === 'confirm';
+  }
+
   async buscarCep(cep: string): Promise<void> {
+    const consulta = ++this.consultaCep;
     this.buscandoCep.set(true);
     this.erroCep.set(null);
 
@@ -246,7 +267,7 @@ export class OnboardingPage {
         uf: resultado.endereco.uf,
       });
     } finally {
-      if (this.formulario.controls.cep.value === cep) {
+      if (consulta === this.consultaCep) {
         this.buscandoCep.set(false);
       }
     }

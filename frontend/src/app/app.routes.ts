@@ -3,6 +3,7 @@ import { CanActivateFn, Router, Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { comSalaoGuard } from './core/guards/com-salao.guard';
 import { semSalaoGuard } from './core/guards/sem-salao.guard';
+import { sessaoVerificadaGuard } from './core/guards/sessao-verificada.guard';
 import { AUTH_ROUTES } from './features/auth/auth.routes';
 import { AuthenticatedLayoutComponent } from './layouts/authenticated/authenticated-layout.component';
 import { PublicLayoutComponent } from './layouts/public/public-layout.component';
@@ -26,6 +27,7 @@ const redirecionarPwaClienteGuard: CanActivateFn = () => {
 export const routes: Routes = [
   {
     path: 'painel',
+    canMatch: [sessaoVerificadaGuard],
     component: AuthenticatedLayoutComponent,
     canActivate: [authGuard, comSalaoGuard],
     loadChildren: () =>
@@ -45,9 +47,15 @@ export const routes: Routes = [
             (m) => m.RetornoPagamentoPage,
           ),
       },
-      ...AUTH_ROUTES,
+      // O Angular recusa guard em rota que só redireciona.
+      ...AUTH_ROUTES.map((rota) =>
+        rota.redirectTo === undefined
+          ? { ...rota, canMatch: [sessaoVerificadaGuard] }
+          : rota,
+      ),
       {
         path: 'onboarding',
+        canMatch: [sessaoVerificadaGuard],
         canActivate: [authGuard, semSalaoGuard],
         loadChildren: () =>
           import('./features/salao/onboarding/onboarding.routes').then(

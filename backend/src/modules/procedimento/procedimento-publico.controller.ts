@@ -3,6 +3,7 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Res,
   StreamableFile,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -13,6 +14,8 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
+import type { Response } from 'express';
 import type { Env } from '@/config/env.schema';
 import { Public } from '@/modules/auth/decorators/public.decorator';
 import type { TenantContext } from '@/shared/tenant-context/contracts';
@@ -54,9 +57,7 @@ export class ProcedimentoPublicoController {
   }
 
   private async mapearCatalogo(salaoId: string) {
-    const procedimentos = await this.procedimentoService.listarAtivos(
-      salaoId,
-    );
+    const procedimentos = await this.procedimentoService.listarAtivos(salaoId);
 
     const apiPublicUrl = this.config.get('API_PUBLIC_URL', { infer: true });
 
@@ -67,6 +68,9 @@ export class ProcedimentoPublicoController {
 
   @Get('saloes/:salaoId/procedimentos/:procedimentoId/imagem')
   @Public()
+  // O catálogo pede todas as fotos de uma vez, e celulares no Wi-Fi do salão
+  // dividem o mesmo IP.
+  @SkipThrottle()
   @ApiOperation({ summary: 'Obtém a imagem pública de um procedimento' })
   @ApiProduces('image/jpeg', 'image/png', 'image/webp')
   @ApiOkResponse({ description: 'Imagem do procedimento.' })
@@ -76,12 +80,17 @@ export class ProcedimentoPublicoController {
   async obterImagem(
     @Param('salaoId', new ParseUUIDPipe()) salaoId: string,
     @Param('procedimentoId', new ParseUUIDPipe()) procedimentoId: string,
+    @Res({ passthrough: true }) resposta: Response,
   ): Promise<StreamableFile> {
     const { arquivo, objeto } =
       await this.procedimentoService.obterImagemPublica({
         id: procedimentoId,
         salaoId,
       });
+
+    // A URL muda quando a foto muda, então o cache é seguro. Só depois de achar
+    // a foto: antes disso, uma falha ficaria guardada no celular por dias.
+    resposta.setHeader('Cache-Control', 'public, max-age=604800');
 
     return new StreamableFile(objeto.body, {
       length: objeto.contentLength,

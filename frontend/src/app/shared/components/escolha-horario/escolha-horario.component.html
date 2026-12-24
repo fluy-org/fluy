@@ -27,6 +27,20 @@
       <ion-spinner name="crescent"></ion-spinner>
       <ion-text>Buscando horários disponíveis...</ion-text>
     </div>
+  } @else if (erroHorarios(); as mensagem) {
+    <div class="mes-sem-vagas" role="alert">
+      <ion-text class="vazio">{{ mensagem }}</ion-text>
+      <ion-button
+        type="button"
+        class="fluy-botao-suave"
+        size="small"
+        (click)="tentarNovamenteHorarios.emit()"
+      >
+        Tentar novamente
+      </ion-button>
+    </div>
+  } @else if (desabilitado()) {
+    <ion-text class="vazio">Escolha o procedimento para ver os horários.</ion-text>
   } @else if (data() && horarios().length === 0 && !erro()) {
     <ion-text class="vazio">Não há horários livres nesta data. Escolha outro dia.</ion-text>
   } @else if (horarios().length > 0) {

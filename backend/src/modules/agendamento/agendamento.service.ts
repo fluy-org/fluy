@@ -2,7 +2,6 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  Optional,
 } from '@nestjs/common';
 import type {
   AvaliarHorarioAgendamentoQueryDto,
@@ -22,6 +21,7 @@ import type {
   AgendamentoDetalheResultado,
   AvaliarHorarioAgendamentoInput,
   DadosParaAvaliacaoHorario,
+  RemarcacaoEmConsulta,
   ResumoDaAgendaResultado,
 } from '@/modules/agendamento/contracts';
 import {
@@ -85,7 +85,10 @@ export class AgendamentoService {
         duracaoMin: dadosParaAvaliacao.procedimento.duracao_min,
       }),
       apenasDisponiveis,
-      bloquearInicioPassado,
+      // Horário de hoje que já passou só entra como encaixe, com confirmação.
+      bloquearInicioPassado:
+        bloquearInicioPassado ||
+        dados.data === this.resolverHoje(dadosParaAvaliacao.fusoHorario),
     };
 
     return {
@@ -99,11 +102,13 @@ export class AgendamentoService {
   async listarDiasDisponiveis({
     salaoId,
     dados,
-    respeitarAntecedenciaMax = true,
+    respeitarAntecedencia = true,
+    remarcacao,
   }: {
     salaoId: string;
     dados: { procedimento_id: string; mes: string };
-    respeitarAntecedenciaMax?: boolean;
+    respeitarAntecedencia?: boolean;
+    remarcacao?: RemarcacaoEmConsulta;
   }): Promise<{ mes: string; dias: string[]; dias_bloqueados: string[] }> {
     const [fusoHorario, configuracao, procedimento] = await Promise.all([
       this.salaoConsultaService.obterFusoHorario(salaoId),
@@ -149,19 +154,26 @@ export class AgendamentoService {
         lote.map(async (dataStr) => {
           const foraDoIntervalo =
             dataStr < hojeStr ||
-            (respeitarAntecedenciaMax && dataStr > dataMaximaStr);
+            (respeitarAntecedencia && dataStr > dataMaximaStr);
 
-          // Para o salão (respeitarAntecedenciaMax = false), ainda precisamos saber
+          // Para o salão (respeitarAntecedencia = false), ainda precisamos saber
           // quais dias do mês inteiro estão fechados por override "sem atendimento".
-          if (foraDoIntervalo && respeitarAntecedenciaMax) {
+          if (foraDoIntervalo && respeitarAntecedencia) {
             return { dataStr, disponivel: false, bloqueado: false };
           }
 
-          const profissionais =
-            await this.disponibilidadeService.listarProfissionaisComJanelasNoDia({
-              salaoId,
-              data: dataStr,
-            });
+          const profissionaisDoDia =
+            await this.disponibilidadeService.listarProfissionaisComJanelasNoDia(
+              {
+                salaoId,
+                data: dataStr,
+              },
+            );
+          const profissionais = remarcacao
+            ? profissionaisDoDia.filter(
+                ({ id }) => id === remarcacao.profissionalId,
+              )
+            : profissionaisDoDia;
           const bloqueado =
             profissionais.length > 0 &&
             profissionais.every((profissional) => profissional.fechado);
@@ -170,11 +182,13 @@ export class AgendamentoService {
             return { dataStr, disponivel: false, bloqueado };
           }
 
-          const ocupacoes = await this.agendamentoRepository.listarOcupacoesDoDia({
-            salaoId,
-            data: dataStr,
-            fusoHorario,
-          });
+          const ocupacoes =
+            await this.agendamentoRepository.listarOcupacoesDoDia({
+              salaoId,
+              data: dataStr,
+              fusoHorario,
+              ignorarAgendamentoId: remarcacao?.agendamentoId,
+            });
           const horarios =
             this.agendamentoDisponibilidadeService.listarHorariosLivres({
               ...this.montarDadosParaAvaliarDisponibilidade({
@@ -187,9 +201,10 @@ export class AgendamentoService {
                 },
                 data: dataStr,
                 horaInicio: '00:00',
-                duracaoMin: procedimento.duracao_min,
+                duracaoMin: remarcacao?.duracaoMin ?? procedimento.duracao_min,
               }),
-              apenasDisponiveis: true,
+              // As antecedências limitam a cliente; para o salão são só aviso.
+              apenasDisponiveis: respeitarAntecedencia,
               bloquearInicioPassado: true,
             });
 
@@ -349,6 +364,14 @@ export class AgendamentoService {
       procedimentoId: dados.procedimento_id,
       data: dados.data,
     });
+
+    // Só o salão pode encaixar um procedimento desativado. A cliente pode ter
+    // a página aberta desde antes da desativação.
+    if (publico && !dadosParaAvaliacao.procedimento.ativo) {
+      throw new ConflictException(
+        'Este procedimento não está mais disponível. Escolha outro.',
+      );
+    }
 
     const escopoDuplicidade = {
       salaoId,

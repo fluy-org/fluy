@@ -16,6 +16,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CampoMoedaComponent } from '@app/shared/components/campo-moeda/campo-moeda.component';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
 import { formatarValor } from '@app/shared/utils/formatacao';
+import { reduzirImagemGrande } from '@app/shared/utils/imagem';
 import type {
   CriarProcedimentoDto,
   ProcedimentoResponseDto,
@@ -299,21 +300,26 @@ export class FormularioProcedimentoComponent implements OnDestroy {
     }
   }
 
-  selecionarImagem(evento: Event): void {
+  async selecionarImagem(evento: Event): Promise<void> {
     const inputArquivo = evento.target as HTMLInputElement;
-    const arquivo = inputArquivo.files?.[0];
+    const original = inputArquivo.files?.[0];
 
     this.erroImagem.set(null);
 
-    if (!arquivo) {
+    if (!original) {
       return;
     }
 
-    if (!TIPOS_IMAGEM_PERMITIDOS.includes(arquivo.type)) {
+    if (!TIPOS_IMAGEM_PERMITIDOS.includes(original.type)) {
       this.erroImagem.set('Selecione uma imagem JPEG, PNG ou WebP.');
       inputArquivo.value = '';
       return;
     }
+
+    const arquivo =
+      original.size > TAMANHO_MAXIMO_IMAGEM_BYTES
+        ? await reduzirImagemGrande(original)
+        : original;
 
     if (arquivo.size > TAMANHO_MAXIMO_IMAGEM_BYTES) {
       this.erroImagem.set('A imagem deve ter no máximo 5 MB.');

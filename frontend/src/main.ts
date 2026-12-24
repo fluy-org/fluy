@@ -14,6 +14,7 @@ import { apiErrorInterceptor } from './app/core/interceptors/api-error.intercept
 import { authInterceptor } from './app/core/interceptors/auth.interceptor';
 import { baseUrlInterceptor } from './app/core/interceptors/base-url.interceptor';
 import { AuthService } from './app/core/services/auth/auth.service';
+import { ehRotaDaCliente } from './app/core/guards/sessao-verificada.guard';
 
 configurarZodPortugues();
 registerLocaleData(localePt, 'pt-BR');
@@ -24,7 +25,13 @@ if (environment.production) {
 
 // Factory function para o APP_INITIALIZER
 export function initializeAppFactory(authService: AuthService) {
-  return () => authService.initialize();
+  return () => {
+    const verificacao = authService.initialize();
+
+    // A cliente não usa login: a página do salão abre sem esperar por ele. As
+    // rotas que dependem da sessão esperam em sessaoVerificadaGuard.
+    return ehRotaDaCliente(window.location.pathname) ? undefined : verificacao;
+  };
 }
 
 bootstrapApplication(AppComponent, {
@@ -44,7 +51,7 @@ bootstrapApplication(AppComponent, {
         authInterceptor,
       ]),
     ),
-    { // Executa a verificação de auth ANTES do app iniciar
+    { // Executa a verificação de auth ANTES do app iniciar, menos na página da cliente
       provide: APP_INITIALIZER,
       useFactory: initializeAppFactory,
       deps: [AuthService],

@@ -8,6 +8,7 @@ import {
   inject,
   signal,
   effect,
+  untracked,
   viewChild,
   ElementRef,
 } from '@angular/core';
@@ -23,6 +24,7 @@ import {
 } from '@fluy/schema';
 import type { InfiniteScrollCustomEvent } from '@ionic/angular';
 import {
+  AlertController,
   IonButton,
   IonCheckbox,
   IonContent,
@@ -46,6 +48,7 @@ import {
   type ConfirmacaoAgendamentoEvento,
 } from '@app/features/pagina-cliente/components/confirmacao-agendamento/confirmacao-agendamento.component';
 import { MeusAgendamentosComponent } from '@app/features/pagina-cliente/components/meus-agendamentos/meus-agendamentos.component';
+import { HistoricoEtapasService } from '@app/features/pagina-cliente/services/historico-etapas.service';
 import { PaginaClienteService } from '@app/features/pagina-cliente/services/pagina-cliente.service';
 import { gerarUrlMapaSalao, gerarUrlWhatsapp } from '@app/shared/utils/salao-utils';
 import {
@@ -101,6 +104,8 @@ import { aplicarErrosZodNoFormulario } from '@app/shared/utils/zod-form-errors';
   ],
   templateUrl: './pagina-cliente.page.html',
   styleUrls: ['./pagina-cliente.page.scss'],
+  providers: [HistoricoEtapasService],
+  host: { '(window:popstate)': 'aoNavegarNoHistorico()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaginaClientePage implements OnInit, OnDestroy {
@@ -108,11 +113,18 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   private readonly checkout = inject(CheckoutService);
   private readonly route = inject(ActivatedRoute);
   private readonly paginaClienteService = inject(PaginaClienteService);
+  private readonly alertController = inject(AlertController);
   private readonly calendarioService = inject(CalendarioAgendamentoService);
   private readonly feedbackFormulario = inject(FeedbackFormularioService);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  private readonly historicoEtapas = inject(HistoricoEtapasService);
+
   private readonly conteudo = viewChild(IonContent);
+
+  // Com o pagamento aberto por cima, esta página continua viva e não pode mexer
+  // no histórico.
+  private readonly visivel = signal(false);
 
   private versaoPagina = 0;
   private versaoDiasDisponiveis = 0;
@@ -155,7 +167,12 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     this.fecharAgendamentoConfirmado();
     void this.abrirMeusAgendamentos();
   }
+  ionViewDidEnter(): void {
+    this.visivel.set(true);
+  }
+
   ionViewWillLeave(): void {
+    this.visivel.set(false);
     this.versaoPagina++;
   }
 
@@ -243,6 +260,21 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   readonly proximoCursorAgendamentos =
     this.paginaClienteService.proximoCursorAgendamentos;
   readonly dataMinima = this.obterDataLocal(new Date());
+  // "Meus agendamentos" abre por cima do agendamento em andamento, pelo aviso.
+  readonly etapasAbertas = computed(() => {
+    const agendando = !this.catalogoAberto()
+      ? 0
+      : this.agendamentoCriado()
+        ? 1
+        : 1 +
+          Number(this.escolhendoHorario()) +
+          Number(this.revisandoAgendamento());
+    const consultando = this.meusAgendamentosAberto()
+      ? 1 + Number(this.detalheAgendamento() !== null)
+      : 0;
+
+    return agendando + consultando;
+  });
 
   readonly formulario = new FormGroup({
     nome: new FormControl('', { nonNullable: true }),
@@ -261,6 +293,15 @@ export class PaginaClientePage implements OnInit, OnDestroy {
       this.detalheAgendamento();
       void this.conteudo()?.scrollToTop(0);
     });
+    effect(() => {
+      const etapas = this.etapasAbertas();
+      if (!this.visivel() || this.estado() !== 'pronto') return;
+      untracked(() => this.historicoEtapas.sincronizar(etapas));
+    });
+    effect(() => {
+      const pedido = this.historicoEtapas.voltarPara();
+      if (pedido) untracked(() => this.voltarEtapas(pedido.profundidade));
+    });
     addIcons({
       alertCircleOutline,
       arrowBackOutline,
@@ -269,6 +310,31 @@ export class PaginaClientePage implements OnInit, OnDestroy {
       locationOutline,
       logoWhatsapp,
     });
+  }
+
+  aoNavegarNoHistorico(): void {
+    if (this.visivel()) this.historicoEtapas.aoNavegarNoHistorico();
+  }
+
+  private voltarEtapas(profundidade: number): void {
+    while (this.etapasAbertas() > profundidade && this.desfazerEtapa());
+    this.historicoEtapas.sincronizar(this.etapasAbertas());
+  }
+
+  private desfazerEtapa(): boolean {
+    if (this.salvandoAgendamento() || this.cancelandoAgendamento()) {
+      return false;
+    }
+
+    if (this.meusAgendamentosAberto()) {
+      if (this.detalheAgendamento()) this.fecharDetalheAgendamento();
+      else this.fecharMeusAgendamentos();
+    } else if (this.agendamentoCriado()) this.fecharAgendamentoConfirmado();
+    else if (this.revisandoAgendamento()) this.voltarAoHorario();
+    else if (this.escolhendoHorario()) this.voltarAoCatalogo();
+    else this.fecharCatalogo();
+
+    return true;
   }
 
   ngOnInit(): void {
@@ -338,6 +404,8 @@ export class PaginaClientePage implements OnInit, OnDestroy {
   }
 
   async sair(): Promise<void> {
+    if (!(await this.confirmarSaida())) return;
+
     const subdominio = this.obterSubdominio();
     await this.paginaClienteService.revogarSessao(subdominio);
     this.checkout.removerContextosDoSalao(subdominio);
@@ -346,6 +414,23 @@ export class PaginaClientePage implements OnInit, OnDestroy {
     this.cliente.set(null);
     this.formulario.reset();
     this.exibirFormulario.set(true);
+  }
+
+  private async confirmarSaida(): Promise<boolean> {
+    const alerta = await this.alertController.create({
+      header: 'Sair ou trocar de pessoa',
+      message:
+        'Seus agendamentos continuam marcados, mas você não vai mais conseguir vê-los por aqui.',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Sair', role: 'confirm' },
+      ],
+    });
+
+    await alerta.present();
+    const { role } = await alerta.onDidDismiss();
+
+    return role === 'confirm';
   }
 
   async abrirMeusAgendamentos(): Promise<void> {
@@ -457,11 +542,8 @@ export class PaginaClientePage implements OnInit, OnDestroy {
           }),
         ),
       );
-      if (resultados.some((r) => r.status === 'rejected')) {
-        this.erroReferenciasDetalhe.set(
-          'Algumas imagens não puderam ser enviadas. Tente novamente.',
-        );
-      } else {
+      const algumaFalhou = resultados.some((r) => r.status === 'rejected');
+      if (!algumaFalhou) {
         this.checkout.registrarReferenciasPendentes({
           subdominio,
           id: detalhe.id,
@@ -469,6 +551,11 @@ export class PaginaClientePage implements OnInit, OnDestroy {
         });
       }
       await this.carregarReferenciasDetalhe(detalhe.id, credencial);
+      if (algumaFalhou) {
+        this.erroReferenciasDetalhe.set(
+          'Algumas imagens não puderam ser enviadas. Tente novamente.',
+        );
+      }
     } catch {
       this.erroReferenciasDetalhe.set('Erro ao enviar imagens de referência.');
     } finally {
@@ -502,6 +589,12 @@ export class PaginaClientePage implements OnInit, OnDestroy {
           return { id, url: URL.createObjectURL(conteudo) };
         }),
       );
+
+      // A cliente pode ter aberto outro agendamento enquanto as fotos vinham.
+      if (this.detalheAgendamento()?.id !== agendamentoId) {
+        referencias.forEach(({ url }) => URL.revokeObjectURL(url));
+        return;
+      }
 
       this.limparReferenciasDetalhe();
       this.referenciasDetalhe.set(referencias);
@@ -572,15 +665,18 @@ export class PaginaClientePage implements OnInit, OnDestroy {
 
     this.catalogoAberto.set(true);
 
-    if (this.procedimentos().length > 0) return;
-
-    this.carregandoCatalogo.set(true);
+    // Com a página aberta, o salão pode ter mudado preço ou serviço: a lista
+    // atual fica na tela enquanto a nova chega.
+    const jaTemLista = this.procedimentos().length > 0;
+    this.carregandoCatalogo.set(!jaTemLista);
     this.erroCatalogo.set(null);
 
     try {
       await this.paginaClienteService.getProcedimentos(this.obterSubdominio());
     } catch {
-      this.erroCatalogo.set('Não foi possível carregar os procedimentos.');
+      if (!jaTemLista) {
+        this.erroCatalogo.set('Não foi possível carregar os procedimentos.');
+      }
     } finally {
       this.carregandoCatalogo.set(false);
     }
@@ -830,6 +926,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
 
       if (versao !== this.versaoPagina) return;
       if (exigePagamento) {
+        await this.historicoEtapas.recolher();
         await this.router.navigate([
           '/s',
           subdominio,
@@ -847,7 +944,8 @@ export class PaginaClientePage implements OnInit, OnDestroy {
       if (error instanceof ApiError && error.status === 409) {
         if (
           mensagemApi.includes('já possui este procedimento') ||
-          mensagemApi.includes('já tem uma reserva')
+          mensagemApi.includes('já tem uma reserva') ||
+          mensagemApi.includes('procedimento não está mais disponível')
         ) {
           this.erroAgendamento.set(mensagemApi);
           return;
@@ -867,7 +965,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
         }
 
         this.revisandoAgendamento.set(false);
-        this.horaSelecionada.set(null);
+        await this.alterarData(this.dataSelecionada());
         this.erroHorarios.set(
           'Este horário acabou de ser ocupado. Escolha outro horário.',
         );

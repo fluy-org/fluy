@@ -292,7 +292,10 @@
               Alterar o endereço do link
             </ion-button>
           } @else if (erroLinkPublico(); as erro) {
-            <ion-text color="danger">{{ erro }}</ion-text>
+            <div class="feedback" role="alert">
+              <ion-text color="danger">{{ erro }}</ion-text>
+              <ion-button class="fluy-botao-suave" (click)="carregarLinkPublico()">Tentar novamente</ion-button>
+            </div>
           }
         </ion-card-content>
       </ion-card>
@@ -327,7 +330,10 @@
               <button type="submit" class="fluy-submit-oculto" tabindex="-1" aria-hidden="true"></button>
             </form>
           } @else if (erroLinkPublico(); as erro) {
-            <ion-text color="danger">{{ erro }}</ion-text>
+            <div class="feedback" role="alert">
+              <ion-text color="danger">{{ erro }}</ion-text>
+              <ion-button class="fluy-botao-suave" (click)="carregarLinkPublico()">Tentar novamente</ion-button>
+            </div>
           }
         </ion-card-content>
       </ion-card>
@@ -343,6 +349,7 @@
     } @else if (erroCarregamento(); as erro) {
     <div class="feedback" role="alert">
       <ion-text color="danger"><p>{{ erro }}</p></ion-text>
+      <ion-button class="fluy-botao-suave" (click)="carregarConfiguracao()">Tentar novamente</ion-button>
     </div>
     } @else {
     <div class="page-introduction">

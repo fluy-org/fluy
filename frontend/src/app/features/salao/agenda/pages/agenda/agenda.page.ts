@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import type { AgendaDiaResponseDto } from '@fluy/schema';
 import { addIcons } from 'ionicons';
 import {
   calendarOutline,
@@ -154,6 +155,9 @@ export class AgendaPage implements OnInit, OnDestroy {
       : 'lista';
   });
 
+  private diaPedido: string | null = null;
+  private hojeAoCarregar: string | null = null;
+
   ngOnInit(): void {
     this.carregadoNaCriacao = true;
     const dataInicial =
@@ -212,9 +216,9 @@ export class AgendaPage implements OnInit, OnDestroy {
 
     const dataAlvo =
       this.agendaService.consumirDiaSolicitado() ??
-      this.agendaDoDia()?.data ??
-      this.route.snapshot.queryParamMap.get('data') ??
-      undefined;
+      (this.agendaDoDia()
+        ? this.diaAtual()
+        : (this.route.snapshot.queryParamMap.get('data') ?? undefined));
     const silencioso = Boolean(this.agendaDoDia());
     void this.carregar(dataAlvo, silencioso);
   }
@@ -241,7 +245,7 @@ export class AgendaPage implements OnInit, OnDestroy {
   }
 
   recarregar(): void {
-    void this.carregar(this.agendaDoDia()?.data);
+    void this.carregar(this.diaAtual());
   }
 
   abrirCalendario(): void {
@@ -316,7 +320,35 @@ export class AgendaPage implements OnInit, OnDestroy {
     void this.router.navigate(['/painel/agenda', id]);
   }
 
+  // Quem deixou a agenda aberta em "hoje" espera ver o dia novo depois da
+  // meia-noite; sem data, o servidor responde com o hoje do salão.
+  private diaAtual(): string | undefined {
+    const agenda = this.agendaDoDia();
+    const dia = this.diaPedido ?? agenda?.data;
+
+    if (!dia || !agenda) {
+      return dia;
+    }
+
+    const hoje = this.calcularHoje(agenda);
+    return dia === this.hojeAoCarregar && dia !== hoje ? undefined : dia;
+  }
+
+  private registrarDiaCarregado(agenda: AgendaDiaResponseDto): void {
+    this.diaPedido = agenda.data;
+    this.hojeAoCarregar = this.calcularHoje(agenda);
+  }
+
+  private calcularHoje({ fuso_horario }: AgendaDiaResponseDto): string {
+    return extrairDataCivil({
+      instante: new Date().toISOString(),
+      fusoHorario: fuso_horario,
+    });
+  }
+
   async carregar(data?: string, silencioso = false): Promise<void> {
+    this.diaPedido = data ?? null;
+
     if (!silencioso) {
       this.carregando.set(true);
       this.erro.set(null);
@@ -325,6 +357,7 @@ export class AgendaPage implements OnInit, OnDestroy {
 
     try {
       const agenda = await this.agendaService.getLista(data);
+      this.registrarDiaCarregado(agenda);
       this.erro.set(null);
       this.offline.set(false);
       void this.carregarResumoDaFaixa(agenda.data);
@@ -379,9 +412,10 @@ export class AgendaPage implements OnInit, OnDestroy {
     if (document.hidden || this.carregando()) return;
 
     try {
-      const agenda = await this.agendaService.getLista(
-        this.agendaDoDia()?.data,
-      );
+      const agenda = await this.agendaService.getLista(this.diaAtual());
+      this.registrarDiaCarregado(agenda);
+      this.erro.set(null);
+      this.offline.set(false);
       void this.carregarResumoDaFaixa(agenda.data);
     } catch {
       // A agenda atual permanece visível; a próxima rodada tenta convergir.

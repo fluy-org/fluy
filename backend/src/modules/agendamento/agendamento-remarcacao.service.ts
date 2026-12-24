@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import type {
   AvaliarHorarioRemarcacaoQueryDto,
+  ListarDiasDisponiveisRemarcacaoQueryDto,
   ListarHorariosLivresRemarcacaoQueryDto,
 } from '@fluy/schema';
 import { dataHoraCivilParaUtc } from '@/shared/horario-salao/horario-salao.utils';
@@ -33,6 +34,32 @@ export class AgendamentoRemarcacaoService {
     private readonly agendamentoValidator: AgendamentoValidator,
     private readonly agendamentoAvisoService: AgendamentoAvisoService,
   ) {}
+
+  async listarDiasDisponiveis({
+    id,
+    salaoId,
+    dados,
+  }: {
+    id: string;
+    salaoId: string;
+    dados: ListarDiasDisponiveisRemarcacaoQueryDto;
+  }) {
+    const agendamento = await this.buscarAgendamento({ id, salaoId });
+
+    return this.agendamentoService.listarDiasDisponiveis({
+      salaoId,
+      dados: {
+        procedimento_id: agendamento.procedimento_id,
+        mes: dados.mes,
+      },
+      respeitarAntecedencia: false,
+      remarcacao: {
+        agendamentoId: agendamento.id,
+        profissionalId: agendamento.profissional_id,
+        duracaoMin: agendamento.duracao_min,
+      },
+    });
+  }
 
   async listarHorariosLivres({
     id,

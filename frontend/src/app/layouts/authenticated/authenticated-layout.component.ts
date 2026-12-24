@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
+  AlertController,
   IonContent,
   IonHeader,
   IonItem,
@@ -19,6 +20,7 @@ import {
   NavController,
 } from '@ionic/angular/standalone';
 import { AuthService } from '@app/core/services/auth/auth.service';
+import { AgendaService } from '@app/features/salao/agenda/services/agenda.service';
 import { CentralAvisosComponent } from '@app/features/avisos/components/central-avisos/central-avisos.component';
 import { addIcons } from 'ionicons';
 import {
@@ -68,7 +70,9 @@ import {
 export class AuthenticatedLayoutComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly agendaService = inject(AgendaService);
   private readonly navController = inject(NavController);
+  private readonly alertController = inject(AlertController);
   readonly menuPainel = inject(MenuPainelService);
 
   readonly destinosMenu = DESTINOS_MENU_PAINEL;
@@ -97,11 +101,16 @@ export class AuthenticatedLayoutComponent {
   }
 
   abrirAgendamento(agendamentoId: string): void {
+    // Se o detalhe já está aberto, navegar para a mesma rota não o atualiza.
+    if (this.agendaService.agendamento()?.id === agendamentoId) {
+      void this.agendaService.getEntidade(agendamentoId).catch(() => {});
+    }
+
     void this.router.navigate(['/painel/agenda', agendamentoId]);
   }
 
   async sair(): Promise<void> {
-    if (this.saindo()) {
+    if (this.saindo() || !(await this.confirmarSaida())) {
       return;
     }
 
@@ -113,5 +122,21 @@ export class AuthenticatedLayoutComponent {
       this.menuPainel.fechar();
       this.saindo.set(false);
     }
+  }
+
+  private async confirmarSaida(): Promise<boolean> {
+    const alerta = await this.alertController.create({
+      header: 'Sair da conta',
+      message: 'Para voltar ao painel, você vai precisar entrar de novo.',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Sair', role: 'confirm' },
+      ],
+    });
+
+    await alerta.present();
+    const { role } = await alerta.onDidDismiss();
+
+    return role === 'confirm';
   }
 }

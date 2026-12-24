@@ -18,31 +18,36 @@
 
 @if (aberto()) {
   <section class="painel-avisos" aria-label="Central de avisos">
-    <div class="cabecalho-avisos">
-      <div>
-        <ion-text class="titulo">Avisos</ion-text>
-        <ion-text class="subtitulo"
-          >Atualizações que precisam da sua atenção.</ion-text
+    <header class="cabecalho-avisos">
+      <h2>Avisos</h2>
+      @if (escopo() === "salao" && avisos().length > 0 && !erro()) {
+        <button
+          type="button"
+          class="acao-texto"
+          [disabled]="reconhecendoTodos() || reconhecendoId() !== null"
+          (click)="reconhecerTodos()"
         >
-      </div>
-      <ion-button
+          {{ reconhecendoTodos() ? "Marcando..." : "Marcar todos como vistos" }}
+        </button>
+      }
+      <button
         type="button"
-        fill="clear"
+        class="acao-icone"
         aria-label="Fechar central de avisos"
         (click)="fechar()"
       >
         <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
-      </ion-button>
-    </div>
+      </button>
+    </header>
 
     @if (carregando()) {
       <div class="estado-avisos" role="status">
         <ion-spinner name="crescent"></ion-spinner>
-        <ion-text>Carregando avisos...</ion-text>
+        <span>Carregando avisos...</span>
       </div>
     } @else if (erro()) {
       <div class="estado-avisos estado-erro" role="alert">
-        <ion-text>{{ erro() }}</ion-text>
+        <span>{{ erro() }}</span>
         <ion-button
           type="button"
           fill="outline"
@@ -55,115 +60,102 @@
     } @else if (avisos().length === 0) {
       <div class="estado-avisos">
         <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
-        <ion-text>Nenhum aviso pendente.</ion-text>
+        <span>Nenhum aviso pendente.</span>
       </div>
     } @else {
-      @if (escopo() === "salao") {
-        <div class="barra-acoes-avisos">
-          <ion-button
-            type="button"
-            fill="clear"
-            size="small"
-            [disabled]="reconhecendoTodos() || reconhecendoId() !== null"
-            (click)="reconhecerTodos()"
-          >
-            @if (reconhecendoTodos()) {
-              <ion-spinner name="crescent"></ion-spinner>
-            } @else {
-              <ion-icon
-                slot="start"
-                name="checkmark-outline"
-                aria-hidden="true"
-              ></ion-icon>
-              Marcar todos como vistos
-            }
-          </ion-button>
-        </div>
+      @if (erroCalendario()) {
+        <p class="erro-calendario" role="alert">{{ erroCalendario() }}</p>
       }
-      <div class="lista-avisos">
+
+      <ul class="lista-avisos">
         @for (aviso of avisos(); track aviso.id) {
-          <article class="aviso">
-            <ion-text class="titulo-aviso">{{ aviso.titulo }}</ion-text>
-            <ion-text class="mensagem-aviso">{{ aviso.mensagem }}</ion-text>
-            <ion-text class="data-aviso">{{
-              aviso.criado_em | horaSalao: fusoHorario() : "data-hora"
-            }}</ion-text>
-            @if (aviso.agendamento_id) {
-              <div class="acoes-aviso">
-                @if (escopo() === "cliente" && textoAcaoCalendario(aviso); as textoCalendario) {
-                  <ion-button
-                    type="button"
-                    fill="outline"
-                    size="small"
-                    [disabled]="baixandoCalendarioId() !== null"
-                    (click)="baixarCalendario(aviso)"
-                  >
-                    @if (baixandoCalendarioId() === aviso.id) {
-                      <ion-spinner name="crescent"></ion-spinner>
-                    } @else {
-                      <ion-icon
-                        slot="start"
-                        name="calendar-outline"
-                        aria-hidden="true"
-                      ></ion-icon>
-                      {{ textoCalendario }}
-                    }
-                  </ion-button>
-                }
-                <ion-button
+          <li class="aviso">
+            <span
+              class="icone-aviso"
+              [attr.data-tom]="aparencia[aviso.tipo].tom"
+              aria-hidden="true"
+            >
+              <ion-icon [name]="aparencia[aviso.tipo].icone"></ion-icon>
+            </span>
+
+            <div class="conteudo-aviso">
+              @if (aviso.agendamento_id; as agendamentoId) {
+                <button
                   type="button"
-                  fill="clear"
-                  size="small"
-                  (click)="abrirAgendamento(aviso.agendamento_id)"
+                  class="abrir-aviso"
+                  (click)="abrirAgendamento(agendamentoId)"
                 >
-                  <ion-icon
-                    slot="start"
-                    name="open-outline"
-                    aria-hidden="true"
-                  ></ion-icon>
-                  Ver agendamento
-                </ion-button>
-              </div>
-            }
-            <ion-button
+                  <ng-container
+                    [ngTemplateOutlet]="textoAviso"
+                    [ngTemplateOutletContext]="{ $implicit: aviso }"
+                  ></ng-container>
+                </button>
+              } @else {
+                <ng-container
+                  [ngTemplateOutlet]="textoAviso"
+                  [ngTemplateOutletContext]="{ $implicit: aviso }"
+                ></ng-container>
+              }
+
+              @if (
+                escopo() === "cliente" &&
+                  aviso.agendamento_id &&
+                  textoAcaoCalendario(aviso);
+                as textoCalendario
+              ) {
+                <button
+                  type="button"
+                  class="acao-texto acao-calendario"
+                  [disabled]="baixandoCalendarioId() !== null"
+                  (click)="baixarCalendario(aviso)"
+                >
+                  {{
+                    baixandoCalendarioId() === aviso.id
+                      ? "Baixando..."
+                      : textoCalendario
+                  }}
+                </button>
+              }
+            </div>
+
+            <button
               type="button"
-              fill="clear"
-              size="small"
+              class="acao-icone"
+              title="Marcar como visto"
+              [attr.aria-label]="'Marcar como visto: ' + aviso.titulo"
               [disabled]="reconhecendoId() !== null || reconhecendoTodos()"
               (click)="reconhecer(aviso)"
             >
               @if (reconhecendoId() === aviso.id) {
                 <ion-spinner name="crescent"></ion-spinner>
               } @else {
-                <ion-icon
-                  slot="start"
-                  name="checkmark-outline"
-                  aria-hidden="true"
-                ></ion-icon>
-                Marcar como visto
+                <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
               }
-            </ion-button>
-          </article>
+            </button>
+          </li>
         }
-      </div>
 
-      @if (proximoCursor()) {
-        <ion-button
-          type="button"
-          expand="block"
-          fill="outline"
-          [disabled]="carregandoMais()"
-          (click)="carregar(proximoCursor()!)"
-        >
-          {{ carregandoMais() ? "Carregando..." : "Carregar mais" }}
-        </ion-button>
-      }
-
-      @if (erroCalendario()) {
-        <ion-text class="erro-calendario" role="alert">
-          {{ erroCalendario() }}
-        </ion-text>
-      }
+        @if (proximoCursor()) {
+          <li class="mais-avisos">
+            <button
+              type="button"
+              class="acao-texto"
+              [disabled]="carregandoMais()"
+              (click)="carregar(proximoCursor()!)"
+            >
+              {{ carregandoMais() ? "Carregando..." : "Carregar mais" }}
+            </button>
+          </li>
+        }
+      </ul>
     }
   </section>
 }
+
+<ng-template #textoAviso let-aviso>
+  <span class="titulo-aviso">{{ aviso.titulo }}</span>
+  <span class="mensagem-aviso">{{ aviso.mensagem }}</span>
+  <time class="data-aviso" [attr.datetime]="aviso.criado_em">{{
+    formatarQuando(aviso.criado_em)
+  }}</time>
+</ng-template>

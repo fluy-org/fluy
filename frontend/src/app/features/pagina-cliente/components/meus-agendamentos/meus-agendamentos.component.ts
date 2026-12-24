@@ -53,6 +53,7 @@ import {
   TAMANHO_MAXIMO_REFERENCIA_BYTES,
   TIPOS_REFERENCIA_ACEITOS,
 } from '@app/features/pagina-cliente/pagina-cliente-data';
+import { reduzirImagemGrande } from '@app/shared/utils/imagem';
 
 @Component({
   selector: 'app-meus-agendamentos',
@@ -146,7 +147,7 @@ export class MeusAgendamentosComponent implements OnDestroy {
     this.seletorArquivo()?.nativeElement.click();
   }
 
-  selecionarNovasReferencias(evento: Event): void {
+  async selecionarNovasReferencias(evento: Event): Promise<void> {
     const seletor = evento.target as HTMLInputElement;
     const arquivos = Array.from(seletor.files ?? []);
     seletor.value = '';
@@ -156,17 +157,21 @@ export class MeusAgendamentosComponent implements OnDestroy {
       this.referencias().length + this.novasReferencias().length;
     let adicionadas = 0;
 
-    for (const arquivo of arquivos) {
+    for (const original of arquivos) {
       if (totalAtual + adicionadas >= LIMITE_REFERENCIAS_POR_AGENDAMENTO) {
         this.erroNovaReferencia.set(
           `Você pode adicionar até ${LIMITE_REFERENCIAS_POR_AGENDAMENTO} imagens de referência no total.`,
         );
         break;
       }
-      if (!TIPOS_REFERENCIA_ACEITOS.includes(arquivo.type)) {
+      if (!TIPOS_REFERENCIA_ACEITOS.includes(original.type)) {
         this.erroNovaReferencia.set('Selecione imagens JPEG, PNG ou WebP.');
         continue;
       }
+      const arquivo =
+        original.size > TAMANHO_MAXIMO_REFERENCIA_BYTES
+          ? await reduzirImagemGrande(original)
+          : original;
       if (arquivo.size > TAMANHO_MAXIMO_REFERENCIA_BYTES) {
         this.erroNovaReferencia.set('Cada imagem deve ter no máximo 5 MB.');
         continue;
@@ -202,6 +207,13 @@ export class MeusAgendamentosComponent implements OnDestroy {
 
   obterCorEstado(estado: EstadoAgendamento): string {
     return ESTILO_ESTADO_AGENDAMENTO[estado].cor;
+  }
+
+  podeCancelar(item: AgendamentoPublicoDetalheResponseDto): boolean {
+    const terminaEm =
+      new Date(item.inicio_em).getTime() + item.duracao_min * 60_000;
+
+    return terminaEm > Date.now();
   }
 
   ehReservaExpirada(item: { estado: string; motivo_cancelamento?: string | null }): boolean {

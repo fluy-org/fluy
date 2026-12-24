@@ -10,7 +10,9 @@ Permitir que o salão mova um agendamento existente para outra data/horário (a 
 2. Clica em **Remarcar**.
 3. Sistema exibe o calendário mensal compartilhado para escolha da nova data/hora:
    - Mostra disponibilidade real (dias com vaga destacados, dias no passado e dias com override "sem atendimento" bloqueados, e área recolhível "Outro horário (encaixe)").
-   - Considera a mesma duração do procedimento original.
+   - Considera a mesma duração do procedimento original e só a profissional do agendamento.
+   - O próprio agendamento não conta como ocupado, nem nos dias nem nos horários.
+   - As antecedências mínima e máxima não escondem dias do salão: elas limitam só a cliente.
 4. Salão escolhe novo horário.
 5. Sistema valida:
    - Slot livre no novo horário.

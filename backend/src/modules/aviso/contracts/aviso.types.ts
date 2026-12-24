@@ -6,6 +6,8 @@ export type AvisoPersistido = typeof aviso.$inferSelect;
 export type EscopoAvisoCliente = {
   salaoId: string;
   clienteId: string;
+  // Restringe aos agendamentos feitos por esta sessão, quando não verificada.
+  sessaoClienteId?: string;
 };
 
 export type EscopoAvisoUsuarioSalao = {

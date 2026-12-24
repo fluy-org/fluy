@@ -166,6 +166,7 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   readonly erroLinkPublico = signal<string | null>(null);
   readonly salvandoDadosSalao = signal(false);
   readonly buscandoCep = signal(false);
+  private consultaCep = 0;
   readonly erroCep = signal<string | null>(null);
   readonly erroDadosSalao = signal<string | null>(null);
 
@@ -841,7 +842,7 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     return erro ? validationError(erro) : null;
   }
 
-  private async carregarConfiguracao(): Promise<void> {
+  async carregarConfiguracao(): Promise<void> {
     this.carregando.set(true);
     this.erroCarregamento.set(null);
 
@@ -859,7 +860,7 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
     }
   }
 
-  private async carregarLinkPublico(): Promise<void> {
+  async carregarLinkPublico(): Promise<void> {
     this.carregandoLinkPublico.set(true);
     this.erroLinkPublico.set(null);
 
@@ -879,6 +880,7 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
   }
 
   async buscarCep(cep: string): Promise<void> {
+    const consulta = ++this.consultaCep;
     this.buscandoCep.set(true);
     this.erroCep.set(null);
 
@@ -914,7 +916,7 @@ export class ConfiguracaoPage implements OnInit, PodeDesativarPagina {
         'Não foi possível consultar o CEP agora. Preencha os campos manualmente.',
       );
     } finally {
-      if (this.formularioDadosSalao.controls.cep.value === cep) {
+      if (consulta === this.consultaCep) {
         this.buscandoCep.set(false);
       }
     }

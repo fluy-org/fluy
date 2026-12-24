@@ -11,6 +11,7 @@ jest.mock('node:crypto', () => ({ randomUUID: () => 'chave-storage' }));
 import sharp from 'sharp';
 import type {
   ArquivoOrfaoExpirado,
+  RemoverArquivoOrfaoInput,
   ArquivoPersistido,
   ArquivoRecebido,
   ArquivoValidado,
@@ -189,7 +190,12 @@ describe('ArquivoService', () => {
       .mockResolvedValueOnce(primeiroLote)
       .mockResolvedValueOnce([ultimoArquivo]);
     deleteObject.mockResolvedValue(undefined);
-    removerSeOrfao.mockResolvedValue(true);
+    removerSeOrfao.mockImplementation(
+      async ({ apagarDoStorage }: RemoverArquivoOrfaoInput) => {
+        await apagarDoStorage();
+        return true;
+      },
+    );
 
     await service.limparOrfaosExpirados();
 
@@ -204,7 +210,21 @@ describe('ArquivoService', () => {
     expect(removerSeOrfao).toHaveBeenCalledTimes(
       TAMANHO_LOTE_LIMPEZA_ORFAOS + 1,
     );
-    expect(removerSeOrfao).toHaveBeenCalledWith(ultimoArquivo.id);
+    expect(removerSeOrfao).toHaveBeenCalledWith(
+      expect.objectContaining({ id: ultimoArquivo.id }),
+    );
+  });
+
+  it('não apaga do storage a imagem vinculada durante a limpeza', async () => {
+    listarOrfaosExpirados.mockResolvedValueOnce([
+      { id: 'arquivo-vinculado', url_storage: 'em-uso' },
+    ]);
+    removerSeOrfao.mockResolvedValue(false);
+
+    await service.limparOrfaosExpirados();
+
+    expect(removerSeOrfao).toHaveBeenCalledTimes(1);
+    expect(deleteObject).not.toHaveBeenCalled();
   });
 });
 

@@ -55,6 +55,7 @@ export class LoginPage implements AfterViewInit, OnDestroy {
   readonly erroConsultaConta = signal(false);
   readonly saindo = signal(false);
   readonly errorMessage = signal('');
+  readonly falhaAoMontar = signal(false);
 
   constructor() {
     effect(() => {
@@ -114,6 +115,12 @@ export class LoginPage implements AfterViewInit, OnDestroy {
     }
   }
 
+  // O Clerk só é carregado na abertura do app, e o app instalado não tem
+  // botão de recarregar.
+  recarregarPagina(): void {
+    window.location.reload();
+  }
+
   private montarFormularioLogin(): void {
     const host = this.clerkSignInHost?.nativeElement;
     if (!host) {
@@ -125,7 +132,10 @@ export class LoginPage implements AfterViewInit, OnDestroy {
       returnUrl: this.returnUrl,
     });
     if (!montado) {
-      this.errorMessage.set('Não foi possível carregar o formulário de login.');
+      this.errorMessage.set(
+        'Não foi possível carregar o login. Verifique sua conexão.',
+      );
+      this.falhaAoMontar.set(true);
       return;
     }
 

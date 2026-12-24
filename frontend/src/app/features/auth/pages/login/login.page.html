@@ -53,6 +53,11 @@
       <ion-text color="danger">
         <p>{{ errorMessage() }}</p>
       </ion-text>
+      @if (falhaAoMontar()) {
+        <ion-button expand="block" (click)="recarregarPagina()">
+          Tentar novamente
+        </ion-button>
+      }
     }
   </main>
 </ion-content>

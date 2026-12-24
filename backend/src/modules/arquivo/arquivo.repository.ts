@@ -8,6 +8,7 @@ import type {
   ArquivoOrfaoExpirado,
   BuscarArquivoDoSalaoInput,
   CriarArquivoInput,
+  RemoverArquivoOrfaoInput,
 } from '@/modules/arquivo/contracts';
 
 @Injectable()
@@ -68,7 +69,13 @@ export class ArquivoRepository {
       .limit(tamanhoLote);
   }
 
-  async removerSeOrfao(id: string): Promise<boolean> {
+  // O registro sai antes do arquivo: a chave estrangeira barra um vínculo feito
+  // no mesmo instante. Se apagar do armazenamento falhar, o registro volta e a
+  // próxima limpeza tenta de novo.
+  async removerSeOrfao({
+    id,
+    apagarDoStorage,
+  }: RemoverArquivoOrfaoInput): Promise<boolean> {
     const imagemVinculada = this.database
       .select({ id: imagemProcedimento.procedimento_id })
       .from(imagemProcedimento)
@@ -77,17 +84,25 @@ export class ArquivoRepository {
       .select({ id: anexoAgendamento.id })
       .from(anexoAgendamento)
       .where(eq(anexoAgendamento.arquivo_id, arquivo.id));
-    const arquivosRemovidos = await this.database
-      .delete(arquivo)
-      .where(
-        and(
-          eq(arquivo.id, id),
-          notExists(imagemVinculada),
-          notExists(anexoVinculado),
-        ),
-      )
-      .returning({ id: arquivo.id });
 
-    return arquivosRemovidos.length > 0;
+    return this.database.transaction(async (tx) => {
+      const arquivosRemovidos = await tx
+        .delete(arquivo)
+        .where(
+          and(
+            eq(arquivo.id, id),
+            notExists(imagemVinculada),
+            notExists(anexoVinculado),
+          ),
+        )
+        .returning({ id: arquivo.id });
+
+      if (arquivosRemovidos.length === 0) {
+        return false;
+      }
+
+      await apagarDoStorage();
+      return true;
+    });
   }
 }

@@ -62,6 +62,7 @@ describe('AgendamentoPublicoService', () => {
   };
 
   beforeEach(() => jest.clearAllMocks());
+  afterEach(() => jest.useRealTimers());
 
   it('valida a sessão no salão do path antes de consultar o motor', async () => {
     resolverSessaoPublica.mockResolvedValue({ id: 'cliente-1' });
@@ -304,6 +305,8 @@ describe('AgendamentoPublicoService', () => {
   it('cancela o proprio agendamento confirmado pelo servico compartilhado', async () => {
     resolverSessaoPublica.mockResolvedValue({ id: 'cliente-da-sessao' });
     buscarDetalhe.mockResolvedValue({
+      inicio_em: new Date('2099-01-01T12:00:00.000Z'),
+      duracao_min: 60,
       estado: 'agendado',
       cliente: { id: 'cliente-da-sessao' },
     });
@@ -330,9 +333,40 @@ describe('AgendamentoPublicoService', () => {
     );
   });
 
+  it('impede a cliente de cancelar um atendimento que já terminou', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-11-10T15:00:00.000Z'));
+    resolverSessaoPublica.mockResolvedValue({ id: 'cliente-da-sessao' });
+    const agendamento = {
+      id: 'agendamento-1',
+      estado: 'agendado',
+      cliente: { id: 'cliente-da-sessao' },
+      inicio_em: new Date('2026-11-10T14:00:00.000Z'),
+    };
+    const pedido = {
+      id: 'agendamento-1',
+      salaoId: 'salao-do-path',
+      dados: { credencial: dados.credencial },
+    };
+
+    buscarDetalhe.mockResolvedValue({ ...agendamento, duracao_min: 60 });
+    await expect(service.cancelar(pedido)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(cancelar).not.toHaveBeenCalled();
+
+    // Durante o atendimento o cancelamento segue aceito, como na regra.
+    buscarDetalhe.mockResolvedValue({ ...agendamento, duracao_min: 90 });
+    cancelar.mockResolvedValue({ id: 'agendamento-1', estado: 'cancelado' });
+    await expect(service.cancelar(pedido)).resolves.toMatchObject({
+      estado: 'cancelado',
+    });
+  });
+
   it('permite a cliente cancelar reserva pendente (reservado) sem notificar atendimento cancelado', async () => {
     resolverSessaoPublica.mockResolvedValue({ id: 'cliente-da-sessao' });
     buscarDetalhe.mockResolvedValue({
+      inicio_em: new Date('2099-01-01T12:00:00.000Z'),
+      duracao_min: 60,
       id: 'reserva-1',
       estado: 'reservado',
       cliente: { id: 'cliente-da-sessao' },
@@ -365,6 +399,8 @@ describe('AgendamentoPublicoService', () => {
       verificada: false,
     });
     buscarDetalhe.mockResolvedValue({
+      inicio_em: new Date('2099-01-01T12:00:00.000Z'),
+      duracao_min: 60,
       id: 'agendamento-1',
       cliente: { id: 'cliente-da-sessao' },
       sessao_cliente_id: 'sessao-antiga',
@@ -388,6 +424,8 @@ describe('AgendamentoPublicoService', () => {
       verificada: false,
     });
     buscarDetalhe.mockResolvedValue({
+      inicio_em: new Date('2099-01-01T12:00:00.000Z'),
+      duracao_min: 60,
       id: 'agendamento-1',
       cliente: { id: 'cliente-da-sessao' },
       sessao_cliente_id: 'sessao-nova',

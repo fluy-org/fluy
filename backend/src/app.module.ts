@@ -102,7 +102,7 @@ import { TenantContextGuard } from '@/shared/tenant-context/guards/tenant-contex
           {
             name: 'identificacao_ip',
             ttl: 60000,
-            limit: 5,
+            limit: 20,
           },
           {
             name: 'identificacao_whatsapp',

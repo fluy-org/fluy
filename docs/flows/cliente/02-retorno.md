@@ -11,10 +11,10 @@ Reconhecer automaticamente a cliente em acessos posteriores pelo mesmo dispositi
 3. Sistema consulta o cadastro associado ao UUID no salão daquele subdomínio.
 4. Sistema exibe mensagem de reconhecimento e oferece opções:
    - Se sessão **verificada**: exibe "Olá, [Nome Cadastrado]!" com acesso aos agendamentos e avisos.
-   - Se sessão **não-verificada**: exibe "Olá, [Nome Informado]!" (ou genérico), sem expor o histórico prévio da cliente.
+   - Se sessão **não-verificada**: exibe "Olá, [Nome Informado]!" (ou genérico), sem expor o histórico prévio da cliente. Vê só os agendamentos feitos nesta sessão e os avisos deles.
    - Opções na interface:
      - **Continuar como [Nome]** — segue para o fluxo de agendamento.
-     - **Sair ou trocar de pessoa** — revoga a sessão no servidor (`DELETE /publico/s/:subdominio/cliente/sessao`), limpa a credencial local e abre o formulário de identificação. É um botão só, porque sair e "agendar como outra pessoa" têm o mesmo efeito.
+     - **Sair ou trocar de pessoa** — pede confirmação, revoga a sessão no servidor (`DELETE /publico/s/:subdominio/cliente/sessao`), limpa a credencial local e abre o formulário de identificação. É um botão só, porque sair e "agendar como outra pessoa" têm o mesmo efeito.
 
 ## Variações
 
@@ -45,4 +45,4 @@ Reconhecer automaticamente a cliente em acessos posteriores pelo mesmo dispositi
 ## Dúvidas em aberto
 
 - **Múltiplas identidades salvas por dispositivo:** vale permitir "trocar entre identidades salvas" (ex.: uma mãe agenda pra si e pra 2 filhas)? MVP escolhe "não" — quem quiser troca via "agendar como outra pessoa" e re-informa dados. Se virar caso comum, evoluir.
-- **Tempo de expiração da sessão:** A sessão no servidor (`sessao_cliente`) tem validade deslizante de 90 dias a cada requisição (`expira_em`). Sessões com prazo vencido ou revogadas são rejeitadas pelo backend e tratadas pelo frontend como primeiro acesso.
+- **Tempo de expiração da sessão:** A sessão no servidor (`sessao_cliente`) tem validade deslizante de 90 dias a cada requisição (`expira_em`). Sessões com prazo vencido ou revogadas são rejeitadas pelo backend, inclusive em uma nova identificação, e tratadas pelo frontend como primeiro acesso, com credencial nova.

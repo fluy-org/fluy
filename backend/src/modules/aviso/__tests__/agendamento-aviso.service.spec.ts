@@ -20,6 +20,14 @@ describe('AgendamentoAvisoService', () => {
 
   beforeEach(() => jest.clearAllMocks());
 
+  it('não derruba a operação já gravada quando o aviso falha', async () => {
+    criarParaCliente.mockRejectedValueOnce(new Error('banco fora'));
+
+    await expect(
+      service.notificarCancelamento(agendamento),
+    ).resolves.toBeUndefined();
+  });
+
   it('cria aviso para o agendamento manual', async () => {
     await service.notificarCriacaoManual(agendamento);
 
@@ -60,12 +68,12 @@ describe('AgendamentoAvisoService', () => {
     expect(criarParaCliente).toHaveBeenCalledWith(
       expect.objectContaining({
         tipo: 'agendamento_remarcado',
-        mensagem: expect.stringContaining('10/10/2026, 10:00'),
+        mensagem: expect.stringContaining('10/10/2026, 10:00') as string,
       }),
     );
     expect(criarParaCliente).toHaveBeenCalledWith(
       expect.objectContaining({
-        mensagem: expect.stringContaining('11/10/2026, 13:00'),
+        mensagem: expect.stringContaining('11/10/2026, 13:00') as string,
       }),
     );
   });

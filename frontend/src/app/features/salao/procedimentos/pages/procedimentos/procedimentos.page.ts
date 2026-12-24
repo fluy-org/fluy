@@ -275,7 +275,12 @@ export class ProcedimentosPage implements OnInit {
       if (procedimento) {
         await this.procedimentosService.updateEntidade(
           procedimento.id,
-          dadosComImagem,
+          {
+            ...dadosComImagem,
+            // Sem a chave, a API entende "não alterar" e o período apagado volta.
+            periodo_manutencao_dias:
+              dadosComImagem.periodo_manutencao_dias ?? null,
+          },
         );
         if (this.removerImagemAoSalvar()) {
           await this.procedimentosService.removerImagem(procedimento.id);
