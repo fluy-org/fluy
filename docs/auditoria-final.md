@@ -97,7 +97,7 @@ Chrome, 390 × 844, com o visual de iPhone do Ionic, API local e provedor de pag
 | Tema claro (agenda, detalhe, faturamento, página da cliente) e largura de 1280 px (agenda e página da cliente) | Sem quebra |
 | Voltar do celular com janela aberta no painel | Fecha a janela, mas também sai da tela |
 
-Verificações finais: tipos, lint, build, 797 testes do backend e 124 do frontend, todos passando. O lint do backend foi rodado só nos arquivos alterados.
+Verificações finais: tipos, lint, build, 798 testes do backend e 130 do frontend, todos passando. O lint do backend foi rodado só nos arquivos alterados.
 
 Só foram vistas no código, sem repetir no navegador: a falta de internet (17), a foto trocada (8), os lembretes adiados (6), a resposta atrasada (14 e 15) e as telas de login, convite e criação do salão, porque a conta já estava logada e com salão pronto.
 
@@ -106,8 +106,7 @@ Só foram vistas no código, sem repetir no navegador: a falta de internet (17),
 - **Publicar:** as correções só existem nesta branch. Falta push, PR e deploy. Não há migration nem variável de ambiente nova.
 - **Salão com cara de real:** as fotos dos procedimentos estão vazias no salão de teste.
 - **Sinal por Pix:** não demonstrar com dinheiro real sem antes testar um pagamento de valor baixo em produção (ver Efí em "Não confirmado").
-- **Página da cliente:** usar o "Voltar" da tela, não o do celular.
-- **Mesmo Wi-Fi:** evitar mais de 5 pessoas se identificando no mesmo minuto.
+- **Mesmo Wi-Fi:** evitar mais de 20 pessoas se identificando no mesmo minuto.
 
 ### Dados de teste que ficaram no banco local
 
@@ -127,15 +126,15 @@ Clientes "Marina Teste" e "Paula Demonstração". Agendamentos ativos: 28/12 às
 | Faturamento soma só o recebido | `recebimento.utils.ts`; período convertido no fuso do salão; resumo e listas usam o mesmo filtro |
 | Estados finais | O estado de origem está no `where` de cada mudança |
 
-## Decisões para o usuário
+## Decisões tomadas
 
-1. **Limite de identificação:** 5 por minuto por rede. Em um Wi-Fi de salão cheio pode barrar clientes. Recomendação: subir para 20 por rede e manter 3 por WhatsApp.
-2. **Avisos da cliente não verificada:** ela não vê os avisos nem do agendamento que acabou de fazer no aparelho. Recomendação: mostrar só os desses agendamentos.
-3. **Botão voltar do celular na página da cliente:** as etapas são uma tela só, então voltar sai da página e perde as escolhas. Recomendação: tratar cada etapa como um passo do histórico, em uma tarefa própria.
+1. **Limite de identificação:** 20 por minuto por rede, e 3 por WhatsApp.
+2. **Avisos da cliente não verificada:** ela vê os avisos dos agendamentos feitos naquela sessão, e só eles.
+3. **Voltar do celular na página da cliente:** desfaz uma etapa por vez e mantém as escolhas.
 
 ## Não confirmado
 
 - **iPhone real:** "Adicionar ao calendário", envio de fotos e teclado sobre os campos.
-- **IP em produção:** `trust proxy = 1` atrás do Render pode fazer todas as clientes dividirem o mesmo limite de identificação (5 por minuto). Só dá para conferir em produção.
+- **IP em produção:** `trust proxy = 1` atrás do Render pode fazer todas as clientes dividirem o mesmo limite de identificação (20 por minuto). Só dá para conferir em produção.
 - **Efí:** o status `ACSC` é tratado como pendente e `ACSP` como confirmado. No padrão bancário, `ACSC` costuma ser o liquidado. Precisa de confirmação na documentação da Efí ou em um pagamento real.
 - **Horário semanal salvo ao mesmo tempo em dois aparelhos:** pode duplicar janelas. Improvável na demonstração.
