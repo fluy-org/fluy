@@ -81,6 +81,7 @@ export class ClientesPage implements OnInit {
   private readonly toastService = inject(ToastService);
   private requisicaoAtual = 0;
   private carregouUmaVez = false;
+  private primeiraEntrada = true;
 
   readonly statusFiltro = STATUS_FILTRO_CLIENTE;
   readonly segmentos = SEGMENTO_CLIENTE;
@@ -121,6 +122,22 @@ export class ClientesPage implements OnInit {
 
   ngOnInit(): void {
     void this.carregar();
+  }
+
+  // A tela fica viva na pilha: ao voltar da ficha, a lista pode ter mudado.
+  ionViewWillEnter(): void {
+    if (this.primeiraEntrada) {
+      this.primeiraEntrada = false;
+      return;
+    }
+
+    if (this.erro()) {
+      void this.carregar();
+      return;
+    }
+
+    // Se falhar, a lista atual continua na tela.
+    void this.clientesService.atualizarLista().catch(() => {});
   }
 
   async atualizarPesquisa(valor: string | null | undefined): Promise<void> {

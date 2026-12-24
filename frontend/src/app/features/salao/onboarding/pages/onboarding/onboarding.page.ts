@@ -127,9 +127,10 @@ export class OnboardingPage {
     },
     {
       validators: zodValidator(criarSalaoSchema),
-      updateOn: 'blur',
     },
   );
+
+  private consultaCep = 0;
 
   constructor() {
     this.formulario.controls.nome.valueChanges
@@ -171,6 +172,8 @@ export class OnboardingPage {
     try {
       await this.onboardingService.criar(resultado.data);
     } catch (error) {
+      this.enviando.set(false);
+
       if (!(error instanceof ApiError)) {
         throw error;
       }
@@ -189,8 +192,6 @@ export class OnboardingPage {
       this.erroGeral.set(error.message);
       void this.toastService.erro(error.message).catch(() => {});
       return;
-    } finally {
-      this.enviando.set(false);
     }
 
     this.contaService.limparCache();
@@ -199,6 +200,7 @@ export class OnboardingPage {
       queryParams: { sucesso: 'true' },
       replaceUrl: true,
     });
+    this.enviando.set(false);
   }
 
   async sair(): Promise<void> {
@@ -215,6 +217,7 @@ export class OnboardingPage {
   }
 
   async buscarCep(cep: string): Promise<void> {
+    const consulta = ++this.consultaCep;
     this.buscandoCep.set(true);
     this.erroCep.set(null);
 
@@ -246,7 +249,7 @@ export class OnboardingPage {
         uf: resultado.endereco.uf,
       });
     } finally {
-      if (this.formulario.controls.cep.value === cep) {
+      if (consulta === this.consultaCep) {
         this.buscandoCep.set(false);
       }
     }

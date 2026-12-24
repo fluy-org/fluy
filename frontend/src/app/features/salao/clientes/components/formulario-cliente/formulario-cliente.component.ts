@@ -77,7 +77,6 @@ export class FormularioClienteComponent {
       observacoes: new FormControl('', { nonNullable: true }),
     },
     {
-      updateOn: 'blur',
       validators: [zodValidator(criarClienteSchema)],
     },
   );
