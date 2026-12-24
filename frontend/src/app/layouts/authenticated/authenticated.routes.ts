@@ -56,6 +56,14 @@ export const AUTHENTICATED_ROUTES: Routes = [
       ),
   },
   {
+    // Separada da configuracao: aqui cada escolha salva na hora.
+    path: 'notificacoes',
+    loadComponent: () =>
+      import(
+        '@app/features/salao/notificacoes-celular/pages/notificacoes-celular/notificacoes-celular.page'
+      ).then((m) => m.NotificacoesCelularPage),
+  },
+  {
     // A configuracao pertence ao painel e reutiliza o layout autenticado.
     path: 'configuracao',
     canDeactivate: [alteracoesNaoSalvasGuard],

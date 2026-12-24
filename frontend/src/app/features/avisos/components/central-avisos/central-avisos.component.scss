@@ -212,6 +212,19 @@
   text-align: center;
 }
 
+.painel-avisos .receber-celular {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fluy-space-2);
+  border-top: 1px solid var(--fluy-color-border-soft);
+}
+
+.receber-celular ion-icon {
+  font-size: 1rem;
+}
+
 .erro-calendario {
   margin: 0;
   padding: var(--fluy-space-2) var(--fluy-space-3);

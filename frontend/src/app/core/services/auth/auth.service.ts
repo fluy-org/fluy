@@ -7,6 +7,7 @@ import type {
   ConcluirCadastroPorConviteInput,
 } from '@app/features/auth/contracts';
 import { ContaService } from '@app/features/auth/services/conta.service';
+import { NotificacoesCelularService } from '@app/features/salao/notificacoes-celular/services/notificacoes-celular.service';
 import { environment } from '../../../../environments/environment';
 import { loadClerkUi } from './clerk-ui.loader';
 
@@ -14,11 +15,13 @@ import { loadClerkUi } from './clerk-ui.loader';
 export class AuthService {
   private router = inject(Router);
   private contaService = inject(ContaService);
+  private notificacoesCelularService = inject(NotificacoesCelularService);
   private clerk: Clerk | null = null;
   private emailConvitePreparado: string | null = null;
   private unsubscribeFromClerk: (() => void) | null = null;
 
   private inicializacao: Promise<void> | null = null;
+  private saidaEmAndamento = false;
 
   readonly isAuthenticated = signal(false);
 
@@ -144,23 +147,52 @@ export class AuthService {
   }
 
   async logout(input?: { redirecionarParaLogin?: boolean }): Promise<void> {
-    await this.clerk?.signOut();
-    this.emailConvitePreparado = null;
-    this.contaService.limparCache();
-    this.isAuthenticated.set(false);
+    this.saidaEmAndamento = true;
 
-    if (input?.redirecionarParaLogin !== false) {
-      await this.router.navigate(['/login']);
+    try {
+      // Antes do signOut: o servidor só desliga o aparelho com a sessão válida.
+      await this.notificacoesCelularService.desligarAoSair();
+      await this.clerk?.signOut();
+      this.emailConvitePreparado = null;
+      this.contaService.limparCache();
+      this.notificacoesCelularService.limpar();
+      this.isAuthenticated.set(false);
+
+      if (input?.redirecionarParaLogin !== false) {
+        await this.router.navigate(['/login']);
+      }
+    } finally {
+      this.saidaEmAndamento = false;
     }
   }
 
   handleUnauthorized(): void {
+    // Quem pediu a saída decide para onde a pessoa vai.
+    if (this.saidaEmAndamento) {
+      return;
+    }
+
     this.contaService.limparCache();
+    this.notificacoesCelularService.limpar();
     this.isAuthenticated.set(false);
 
-    if (!this.router.url.startsWith('/login')) {
-      void this.router.navigate(['/login']);
+    // Ao abrir o app por uma notificação, a rota pedida ainda está carregando.
+    const destino =
+      this.router.currentNavigation()?.extractedUrl.toString() ??
+      this.router.url;
+
+    if (
+      this.router.url.startsWith('/login') ||
+      destino.startsWith('/login')
+    ) {
+      return;
     }
+
+    void this.router.navigate(['/login'], {
+      queryParams: destino.startsWith('/painel/')
+        ? { returnUrl: destino }
+        : undefined,
+    });
   }
 
   private getClerk(): Clerk {

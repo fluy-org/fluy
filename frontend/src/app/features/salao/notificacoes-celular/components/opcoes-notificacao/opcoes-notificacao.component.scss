@@ -1,0 +1,46 @@
+:host {
+  display: grid;
+}
+
+.opcao {
+  --track-background: var(--fluy-color-border);
+  --track-background-checked: var(--fluy-color-primary);
+  --handle-background: white;
+  --handle-background-checked: white;
+  width: 100%;
+  min-height: 60px;
+}
+
+.opcao + .opcao,
+.antecedencia + .opcao {
+  border-top: 1px solid var(--fluy-color-border-soft);
+}
+
+.opcao:focus-visible {
+  outline: 2px solid var(--fluy-color-focus);
+  outline-offset: 2px;
+}
+
+/* O Ionic corta o rótulo em uma linha só. */
+.opcao__texto {
+  display: grid;
+  gap: 2px;
+  padding: var(--fluy-space-2) 0;
+  white-space: normal;
+}
+
+.opcao__texto strong {
+  color: var(--fluy-color-title);
+  font-size: 15px;
+  font-weight: var(--fluy-font-weight-semibold);
+}
+
+.opcao__texto ion-text {
+  color: var(--fluy-color-body);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.antecedencia {
+  margin-bottom: var(--fluy-space-3);
+}

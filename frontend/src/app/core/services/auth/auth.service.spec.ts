@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 import { ContaService } from '@app/features/auth/services/conta.service';
+import { NotificacoesCelularService } from '@app/features/salao/notificacoes-celular/services/notificacoes-celular.service';
 
 describe('AuthService - cadastro por convite', () => {
   let service: AuthService;
@@ -18,6 +19,7 @@ describe('AuthService - cadastro por convite', () => {
     TestBed.configureTestingModule({ providers: [
       provideRouter([]),
       { provide: ContaService, useValue: { limparCache: jasmine.createSpy('limparCache') } },
+      { provide: NotificacoesCelularService, useValue: {} },
     ] });
     service = TestBed.inject(AuthService);
     create = jasmine.createSpy('create').and.resolveTo({
@@ -128,5 +130,105 @@ describe('AuthService - cadastro por convite', () => {
 
     service.desmontarLogin(container);
     expect(unmountSignIn).toHaveBeenCalledOnceWith(container);
+  });
+});
+
+describe('AuthService - fim da sessao', () => {
+  let service: AuthService;
+  let ordem: string[];
+  let signOut: jasmine.Spy;
+  let navigate: jasmine.Spy;
+  let desligarAoSair: jasmine.Spy;
+
+  beforeEach(() => {
+    ordem = [];
+    desligarAoSair = jasmine.createSpy('desligarAoSair').and.callFake(async () => {
+      await Promise.resolve();
+      ordem.push('desligar');
+    });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: ContaService, useValue: { limparCache: () => undefined } },
+        {
+          provide: NotificacoesCelularService,
+          useValue: {
+            desligarAoSair,
+            limpar: () => ordem.push('limpar'),
+          },
+        },
+      ],
+    });
+    service = TestBed.inject(AuthService);
+    signOut = jasmine.createSpy('signOut').and.callFake(async () => {
+      ordem.push('signOut');
+    });
+    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    Object.defineProperty(service, 'clerk', {
+      configurable: true,
+      value: { signOut },
+    });
+  });
+
+  it('desliga as notificacoes do aparelho antes de encerrar a sessao', async () => {
+    await service.logout();
+
+    expect(ordem).toEqual(['desligar', 'signOut', 'limpar']);
+    expect(navigate).toHaveBeenCalledOnceWith(['/login']);
+  });
+
+  it('guarda a tela do painel quando a sessao expira', () => {
+    spyOnProperty(TestBed.inject(Router), 'url').and.returnValue(
+      '/painel/agenda/abc',
+    );
+
+    service.handleUnauthorized();
+
+    expect(navigate).toHaveBeenCalledOnceWith(['/login'], {
+      queryParams: { returnUrl: '/painel/agenda/abc' },
+    });
+  });
+
+  it('nao navega de novo quando ja esta no login', () => {
+    spyOnProperty(TestBed.inject(Router), 'url').and.returnValue(
+      '/login?returnUrl=%2Fpainel%2Fagenda',
+    );
+
+    service.handleUnauthorized();
+
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('guarda a tela que ainda estava abrindo', () => {
+    const router = TestBed.inject(Router);
+    spyOnProperty(router, 'url').and.returnValue('/');
+    Object.defineProperty(router, 'currentNavigation', {
+      configurable: true,
+      value: () => ({ extractedUrl: router.parseUrl('/painel/agenda/abc') }),
+    });
+
+    service.handleUnauthorized();
+
+    expect(navigate).toHaveBeenCalledOnceWith(['/login'], {
+      queryParams: { returnUrl: '/painel/agenda/abc' },
+    });
+  });
+
+  it('uma recusa do servidor durante a saida nao troca de tela', async () => {
+    desligarAoSair.and.callFake(async () => service.handleUnauthorized());
+
+    await service.logout({ redirecionarParaLogin: false });
+
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('volta a tratar a sessao expirada quando a saida falha', async () => {
+    signOut.and.rejectWith(new Error('Falhou.'));
+    await expectAsync(service.logout()).toBeRejected();
+
+    service.handleUnauthorized();
+
+    expect(navigate).toHaveBeenCalledTimes(1);
   });
 });

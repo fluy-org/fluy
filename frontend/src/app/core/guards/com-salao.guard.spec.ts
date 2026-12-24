@@ -71,4 +71,18 @@ describe('comSalaoGuard', () => {
       '/concluir-cadastro',
     ]);
   });
+
+  it('guarda o destino quando nao consegue consultar a conta', async () => {
+    contaServiceMock.consultarAtual.and.rejectWith(
+      new ApiError('Falha temporária.', 503, null),
+    );
+
+    await TestBed.runInInjectionContext(() =>
+      comSalaoGuard({} as never, { url: '/painel/agenda/abc' } as never),
+    );
+
+    expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/login'], {
+      queryParams: { returnUrl: '/painel/agenda/abc' },
+    });
+  });
 });

@@ -1,0 +1,68 @@
+<ion-toggle
+  class="opcao"
+  mode="ios"
+  justify="space-between"
+  labelPlacement="start"
+  [checked]="preferencias().novos_agendamentos"
+  (ionChange)="alterar.emit({ novos_agendamentos: $event.detail.checked })"
+>
+  <div class="opcao__texto">
+    <strong>Novos agendamentos</strong>
+    <ion-text>Inclui os pagos pelo site.</ion-text>
+  </div>
+</ion-toggle>
+<ion-toggle
+  class="opcao"
+  mode="ios"
+  justify="space-between"
+  labelPlacement="start"
+  [checked]="preferencias().cancelamentos"
+  (ionChange)="alterar.emit({ cancelamentos: $event.detail.checked })"
+>
+  <div class="opcao__texto">
+    <strong>Cancelamentos</strong>
+    <ion-text>Quando a cliente cancela.</ion-text>
+  </div>
+</ion-toggle>
+<ion-toggle
+  class="opcao"
+  mode="ios"
+  justify="space-between"
+  labelPlacement="start"
+  [checked]="preferencias().proximo_atendimento"
+  (ionChange)="alterar.emit({ proximo_atendimento: $event.detail.checked })"
+>
+  <div class="opcao__texto">
+    <strong>Próximo atendimento</strong>
+    <ion-text>Com cliente, serviço e horário.</ion-text>
+  </div>
+</ion-toggle>
+@if (preferencias().proximo_atendimento) {
+<ion-select
+  class="antecedencia"
+  label="Quando avisar"
+  labelPlacement="stacked"
+  interface="popover"
+  [value]="preferencias().antecedencia_min"
+  (ionChange)="alterar.emit({ antecedencia_min: $event.detail.value })"
+>
+  @for (antecedencia of antecedencias; track antecedencia) {
+  <ion-select-option [value]="antecedencia">
+    {{ rotuloAntecedencia[antecedencia] }}
+  </ion-select-option>
+  }
+</ion-select>
+}
+<ion-toggle
+  class="opcao"
+  mode="ios"
+  justify="space-between"
+  labelPlacement="start"
+  [checked]="preferencias().lembretes_do_dia"
+  (ionChange)="alterar.emit({ lembretes_do_dia: $event.detail.checked })"
+>
+  <div class="opcao__texto">
+    <strong>Lembretes do dia</strong>
+    <ion-text>Os que vencem hoje.</ion-text>
+  </div>
+</ion-toggle>

@@ -27,6 +27,7 @@ import {
   checkmarkOutline,
   closeOutline,
   notificationsOutline,
+  phonePortraitOutline,
   swapHorizontalOutline,
 } from 'ionicons/icons';
 import { AvisosService } from '@app/features/avisos/services/avisos.service';
@@ -59,6 +60,7 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
   readonly subdominio = input<string | null>(null);
   readonly credencial = input<string | null>(null);
   readonly selecionarAgendamento = output<string>();
+  readonly configurarCelular = output<void>();
 
   readonly aparencia = APARENCIA_AVISO;
   readonly aberto = signal(false);
@@ -85,6 +87,7 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
       checkmarkOutline,
       closeOutline,
       notificationsOutline,
+      phonePortraitOutline,
       swapHorizontalOutline,
     });
   }
@@ -223,6 +226,11 @@ export class CentralAvisosComponent implements OnChanges, OnDestroy {
   abrirAgendamento(agendamentoId: string): void {
     this.fechar();
     this.selecionarAgendamento.emit(agendamentoId);
+  }
+
+  abrirNotificacoesCelular(): void {
+    this.fechar();
+    this.configurarCelular.emit();
   }
 
   async baixarCalendario(aviso: AvisoResponseDto): Promise<void> {
