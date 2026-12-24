@@ -10,7 +10,7 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
-import { agendamento, cliente, lembrete, salao } from '@fluy/schema';
+import { agendamento, aviso, cliente, lembrete, salao } from '@fluy/schema';
 import { Injectable } from '@nestjs/common';
 import { InjectDatabase } from '@/database/inject-database.decorator';
 import type { Database } from '@/database/database.provider';
@@ -136,22 +136,33 @@ export class LembreteRepository {
   }: AtualizarLembretePersistenciaInput): Promise<
     LembretePersistido | undefined
   > {
-    const lembretesAtualizados = await this.database
-      .update(lembrete)
-      .set({
-        ...dados,
-        ...(reiniciarNotificacao ? { notificado_em: null } : {}),
-      })
-      .where(
-        and(
-          eq(lembrete.id, id),
-          eq(lembrete.status, 'ativo'),
-          this.pertenceACliente({ salaoId }),
-        ),
-      )
-      .returning();
+    return this.database.transaction(async (tx) => {
+      const lembretesAtualizados = await tx
+        .update(lembrete)
+        .set({
+          ...dados,
+          ...(reiniciarNotificacao ? { notificado_em: null } : {}),
+        })
+        .where(
+          and(
+            eq(lembrete.id, id),
+            eq(lembrete.status, 'ativo'),
+            this.pertenceACliente({ salaoId }),
+          ),
+        )
+        .returning();
+      const lembreteAtualizado = lembretesAtualizados[0];
 
-    return lembretesAtualizados[0];
+      // Existe no máximo um aviso por lembrete e usuário: o antigo impediria
+      // o da nova data.
+      if (lembreteAtualizado && reiniciarNotificacao) {
+        await tx
+          .delete(aviso)
+          .where(and(eq(aviso.lembrete_id, id), eq(aviso.salao_id, salaoId)));
+      }
+
+      return lembreteAtualizado;
+    });
   }
 
   async concluir({

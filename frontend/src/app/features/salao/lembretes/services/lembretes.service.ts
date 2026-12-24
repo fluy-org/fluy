@@ -29,6 +29,8 @@ export class LembretesService {
   private filtrosConsulta: FiltrosListaLembretes =
     FILTROS_PADRAO_LISTA_LEMBRETES;
   private consultaAtual = 0;
+  // O cursor conta posições: depois de concluir ou excluir, ele pularia itens.
+  private cursorDesatualizado = false;
 
   readonly lembretes = this._lembretes.asReadonly();
   readonly proximoCursor = this._proximoCursor.asReadonly();
@@ -49,28 +51,37 @@ export class LembretesService {
     this.filtrosConsulta = filtros;
     this._lembretes.set(pagina.itens);
     this._proximoCursor.set(pagina.proximo_cursor);
+    this.cursorDesatualizado = false;
     this._fusoHorario.set(pagina.fuso_horario);
     return pagina.itens;
   }
 
   async getProximaPagina(): Promise<void> {
-    const cursor = this._proximoCursor();
-
-    if (!cursor) {
+    if (!this._proximoCursor()) {
       return;
     }
 
     const consulta = this.consultaAtual;
-    const pagina = await this.getPagina({ ...this.filtrosConsulta, cursor });
+    const recomecar = this.cursorDesatualizado;
+    const totalAntes = this._lembretes().length;
+    let cursor = recomecar ? undefined : (this._proximoCursor() ?? undefined);
 
-    if (consulta !== this.consultaAtual) {
-      return;
-    }
+    // Ao recomeçar, as primeiras páginas só repetem o que já está na tela.
+    do {
+      const pagina = await this.getPagina({ ...this.filtrosConsulta, cursor });
 
-    this._lembretes.update((lembretes) =>
-      acumularPagina({ itens: lembretes, novos: pagina.itens }),
-    );
-    this._proximoCursor.set(pagina.proximo_cursor);
+      if (consulta !== this.consultaAtual) {
+        return;
+      }
+
+      this._lembretes.update((lembretes) =>
+        acumularPagina({ itens: lembretes, novos: pagina.itens }),
+      );
+      cursor = pagina.proximo_cursor ?? undefined;
+    } while (recomecar && cursor && this._lembretes().length === totalAntes);
+
+    this._proximoCursor.set(cursor ?? null);
+    this.cursorDesatualizado = false;
   }
 
   listaDoEscopo(escopo: EscopoAnotacao): {
@@ -175,6 +186,7 @@ export class LembretesService {
     this.atualizarTodasAsListas((lembretes) =>
       lembretes.filter((item) => item.id !== id),
     );
+    this.cursorDesatualizado = true;
     return lembreteConcluido;
   }
 
@@ -196,6 +208,7 @@ export class LembretesService {
 
   async deleteEntidade(id: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`/lembretes/${id}`));
+    this.cursorDesatualizado = true;
 
     this.atualizarTodasAsListas((lembretes) =>
       lembretes.filter((item) => item.id !== id),

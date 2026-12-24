@@ -1,4 +1,8 @@
 jest.mock('@fluy/schema', () => ({
+  aviso: {
+    lembrete_id: 'aviso.lembrete_id',
+    salao_id: 'aviso.salao_id',
+  },
   agendamento: {
     id: 'agendamento.id',
     salao_id: 'agendamento.salao_id',
@@ -47,7 +51,7 @@ jest.mock('@/database/database.provider', () => ({
 }));
 
 import { eq, exists, gte, isNull, lte } from 'drizzle-orm';
-import { cliente, lembrete } from '@fluy/schema';
+import { aviso, cliente, lembrete } from '@fluy/schema';
 import type { Database } from '@/database/database.provider';
 import type { ListarLembretePersistenciaInput } from '@/modules/lembrete/contracts';
 import { LembreteRepository } from '@/modules/lembrete/lembrete.repository';
@@ -77,6 +81,9 @@ describe('LembreteRepository', () => {
     select: jest.fn(consulta),
     update: jest.fn(consulta),
     delete: jest.fn(consulta),
+    transaction: jest.fn((executar: (tx: unknown) => unknown) =>
+      executar(database),
+    ),
   } as unknown as Database;
   const repository = new LembreteRepository(database);
   const filtros: ListarLembretePersistenciaInput = {
@@ -89,6 +96,32 @@ describe('LembreteRepository', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     linhas = [];
+  });
+
+  describe('adiar um lembrete que já avisou', () => {
+    const adiar = () =>
+      repository.atualizar({
+        id: 'lembrete-ana',
+        salaoId: 'salao-ana',
+        dados: { data_alvo: '2026-06-11' },
+        reiniciarNotificacao: true,
+      });
+
+    it('apaga o aviso antigo, que impediria o novo de ser criado', async () => {
+      linhas = [{ id: 'lembrete-ana' }];
+
+      await adiar();
+
+      expect(database.delete).toHaveBeenCalledWith(aviso);
+      expect(eq).toHaveBeenCalledWith(aviso.lembrete_id, 'lembrete-ana');
+      expect(eq).toHaveBeenCalledWith(aviso.salao_id, 'salao-ana');
+    });
+
+    it('não apaga aviso se o lembrete não é do salão', async () => {
+      await adiar();
+
+      expect(database.delete).not.toHaveBeenCalled();
+    });
   });
 
   describe('listar', () => {
