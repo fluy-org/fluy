@@ -56,6 +56,30 @@ export class LembretesService {
     return pagina.itens;
   }
 
+  // Ao voltar para a lista, traz os dados novos sem encurtar o que já estava
+  // carregado, para a rolagem não pular.
+  async atualizarLista(): Promise<void> {
+    const consulta = ++this.consultaAtual;
+    const quantidade = this._lembretes().length;
+    let itens: LembreteResponseDto[] = [];
+    let cursor: string | undefined;
+
+    do {
+      const pagina = await this.getPagina({ ...this.filtrosConsulta, cursor });
+
+      if (consulta !== this.consultaAtual) {
+        return;
+      }
+
+      itens = acumularPagina({ itens, novos: pagina.itens });
+      cursor = pagina.proximo_cursor ?? undefined;
+    } while (cursor && itens.length < quantidade);
+
+    this._lembretes.set(itens);
+    this._proximoCursor.set(cursor ?? null);
+    this.cursorDesatualizado = false;
+  }
+
   async getProximaPagina(): Promise<void> {
     if (!this._proximoCursor()) {
       return;
@@ -126,7 +150,7 @@ export class LembretesService {
   // As listas são ordenadas pela data alvo e filtradas no servidor: anexar o
   // lembrete criado localmente o colocaria fora de ordem ou fora do filtro.
   // As listas já abertas da cliente e do agendamento são refeitas; a aba
-  // recarrega ao abrir.
+  // se atualiza ao entrar na tela.
   async setEntidade(dados: CriarLembreteDto): Promise<LembreteResponseDto> {
     const lembreteCriado = await firstValueFrom(
       this.http.post<LembreteResponseDto>('/lembretes', dados),

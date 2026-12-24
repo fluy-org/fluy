@@ -108,6 +108,7 @@ export class LembretesPage implements OnInit {
   readonly rascunhoIniciado = signal(false);
   private buscaClientes = '';
   private consultaClientes = 0;
+  private primeiraEntrada = true;
 
   readonly hoje = computed(() => {
     const fusoHorario = this.lembretesService.fusoHorario();
@@ -139,6 +140,22 @@ export class LembretesPage implements OnInit {
 
   ngOnInit(): void {
     void this.carregar();
+  }
+
+  // A tela fica viva na pilha: ao voltar da ficha, a lista pode ter mudado.
+  ionViewWillEnter(): void {
+    if (this.primeiraEntrada) {
+      this.primeiraEntrada = false;
+      return;
+    }
+
+    if (this.erro()) {
+      void this.carregar();
+      return;
+    }
+
+    // Se falhar, a lista atual continua na tela.
+    void this.lembretesService.atualizarLista().catch(() => {});
   }
 
   async atualizarPesquisa(valor: string | null | undefined): Promise<void> {
