@@ -222,6 +222,7 @@ export class LembreteRepository {
       .select({
         id: lembrete.id,
         salaoId: cliente.salao_id,
+        agendamentoId: lembrete.agendamento_id,
         texto: lembrete.texto,
         cliente: {
           id: cliente.id,

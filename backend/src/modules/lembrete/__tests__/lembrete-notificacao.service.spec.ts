@@ -29,6 +29,7 @@ describe('LembreteNotificacaoService', () => {
       {
         id: 'lembrete-1',
         salaoId: 'salao-1',
+        agendamentoId: 'agendamento-1',
         texto: 'Ligar para confirmar o retorno.',
         cliente: { id: 'cliente-1', nome: 'Ana' },
       },
@@ -44,6 +45,7 @@ describe('LembreteNotificacaoService', () => {
     expect(criarParaSalao).toHaveBeenCalledWith({
       salaoId: 'salao-1',
       lembreteId: 'lembrete-1',
+      agendamentoDestinoId: 'agendamento-1',
       tipo: 'lembrete_vencido',
       titulo: 'Lembrete de Ana',
       mensagem: 'Ligar para confirmar o retorno.',
@@ -51,7 +53,7 @@ describe('LembreteNotificacaoService', () => {
     expect(marcarNotificado).toHaveBeenCalledWith({
       id: 'lembrete-1',
       salaoId: 'salao-1',
-      notificadoEm: expect.any(Date),
+      notificadoEm: expect.any(Date) as Date,
     });
   });
 
@@ -60,6 +62,7 @@ describe('LembreteNotificacaoService', () => {
       {
         id: 'lembrete-1',
         salaoId: 'salao-1',
+        agendamentoId: 'agendamento-1',
         texto: 'Ligar para confirmar o retorno.',
         cliente: { id: 'cliente-1', nome: 'Ana' },
       },

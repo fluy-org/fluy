@@ -47,6 +47,7 @@ export class LembreteNotificacaoService implements OnApplicationBootstrap {
     await this.avisoService.criarParaSalao({
       salaoId: lembrete.salaoId,
       lembreteId: lembrete.id,
+      agendamentoDestinoId: lembrete.agendamentoId,
       tipo: 'lembrete_vencido',
       titulo: `Lembrete de ${lembrete.cliente.nome}`,
       mensagem: lembrete.texto,

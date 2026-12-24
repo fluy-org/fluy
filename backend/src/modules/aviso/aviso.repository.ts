@@ -8,7 +8,7 @@ import type {
   BuscarAvisoClienteInput,
   BuscarAvisoUsuarioSalaoInput,
   CriarAvisoClienteInput,
-  CriarAvisoSalaoInput,
+  CriarAvisoInput,
   CriarAvisoUsuarioSalaoInput,
   EscopoAvisoCliente,
   EscopoAvisoUsuarioSalao,
@@ -156,9 +156,7 @@ export class AvisoRepository {
     return avisos[0];
   }
 
-  async criarParaSalao(
-    input: CriarAvisoSalaoInput,
-  ): Promise<AvisoPersistido[]> {
+  async criarParaSalao(input: CriarAvisoInput): Promise<AvisoPersistido[]> {
     const usuarios = await this.database
       .select({ id: usuarioSalao.id })
       .from(usuarioSalao)

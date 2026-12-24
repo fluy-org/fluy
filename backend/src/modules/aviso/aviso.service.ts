@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { AvisoRepository } from '@/modules/aviso/aviso.repository';
+import { AvisoNotificacaoCelularService } from '@/modules/aviso/aviso-notificacao-celular.service';
 import { TAMANHO_PAGINA_AVISOS } from '@/modules/aviso/aviso-data';
 import type {
   AvisoPersistido,
@@ -31,6 +32,7 @@ export class AvisoService {
     private readonly avisoRepository: AvisoRepository,
     private readonly clienteService: ClienteService,
     private readonly salaoConsultaService: SalaoConsultaService,
+    private readonly avisoNotificacaoCelularService: AvisoNotificacaoCelularService,
   ) {}
 
   async listarCliente({
@@ -184,8 +186,20 @@ export class AvisoService {
     return this.avisoRepository.criarParaUsuarioSalao(input);
   }
 
-  criarParaSalao(input: CriarAvisoSalaoInput): Promise<AvisoPersistido[]> {
-    return this.avisoRepository.criarParaSalao(input);
+  async criarParaSalao({
+    agendamentoDestinoId,
+    ...input
+  }: CriarAvisoSalaoInput): Promise<AvisoPersistido[]> {
+    const avisos = await this.avisoRepository.criarParaSalao(input);
+
+    // Sem `await`: um serviço de push lento não pode segurar o agendamento, o
+    // cancelamento nem o pagamento que gerou o aviso.
+    void this.avisoNotificacaoCelularService.notificar({
+      avisos,
+      agendamentoDestinoId,
+    });
+
+    return avisos;
   }
 
   private resolverOffset(cursor: string | undefined): number {
