@@ -12,12 +12,12 @@ import { AuthenticatedLayoutComponent } from './authenticated-layout.component';
 
 describe('AuthenticatedLayoutComponent', () => {
   const isAuthenticated = signal(true);
-  let soltarAparelhoDeOutraConta: jasmine.Spy;
+  let conferirAparelho: jasmine.Spy;
 
   beforeEach(() => {
     isAuthenticated.set(true);
-    soltarAparelhoDeOutraConta = jasmine
-      .createSpy('soltarAparelhoDeOutraConta')
+    conferirAparelho = jasmine
+      .createSpy('conferirAparelho')
       .and.resolveTo();
   });
 
@@ -37,7 +37,7 @@ describe('AuthenticatedLayoutComponent', () => {
         { provide: AuthService, useValue: { logout, isAuthenticated } },
         {
           provide: NotificacoesCelularService,
-          useValue: { soltarAparelhoDeOutraConta },
+          useValue: { conferirAparelho },
         },
         {
           provide: AlertController,
@@ -84,18 +84,18 @@ describe('AuthenticatedLayoutComponent', () => {
 
   it('confere o dono do aparelho ao entrar e ao trocar de conta', async () => {
     await sairRespondendo('cancel');
-    soltarAparelhoDeOutraConta.calls.reset();
+    conferirAparelho.calls.reset();
     const fixture = TestBed.createComponent(AuthenticatedLayoutComponent);
     fixture.detectChanges();
-    expect(soltarAparelhoDeOutraConta).toHaveBeenCalledTimes(1);
+    expect(conferirAparelho).toHaveBeenCalledTimes(1);
 
     isAuthenticated.set(false);
     fixture.detectChanges();
-    expect(soltarAparelhoDeOutraConta).toHaveBeenCalledTimes(1);
+    expect(conferirAparelho).toHaveBeenCalledTimes(1);
 
     isAuthenticated.set(true);
     fixture.detectChanges();
-    expect(soltarAparelhoDeOutraConta).toHaveBeenCalledTimes(2);
+    expect(conferirAparelho).toHaveBeenCalledTimes(2);
     fixture.destroy();
   });
 });

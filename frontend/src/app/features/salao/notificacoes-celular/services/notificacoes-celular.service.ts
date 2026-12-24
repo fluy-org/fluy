@@ -9,7 +9,9 @@ import type {
   SituacaoAparelhoNotificacaoResponseDto,
 } from '@fluy/schema';
 import { firstValueFrom, timeout } from 'rxjs';
+import { ContaService } from '@app/features/auth/services/conta.service';
 import type {
+  AtivacaoAparelho,
   ResultadoAtivacao,
   SituacaoNotificacoes,
 } from '@app/features/salao/notificacoes-celular/contracts';
@@ -23,12 +25,15 @@ import {
   converterChavePublica,
   usaMesmaChave,
 } from '@app/features/salao/notificacoes-celular/utils/notificacoes-celular-utils';
+import { AtivacaoAparelhoService } from './ativacao-aparelho.service';
 import { NavegadorNotificacoesService } from './navegador-notificacoes.service';
 
 @Injectable({ providedIn: 'root' })
 export class NotificacoesCelularService {
   private readonly http = inject(HttpClient);
   private readonly navegador = inject(NavegadorNotificacoesService);
+  private readonly ativacaoAparelho = inject(AtivacaoAparelhoService);
+  private readonly contaService = inject(ContaService);
 
   private readonly _situacao = signal<SituacaoNotificacoes | null>(null);
   private readonly preferenciasSalvas =
@@ -46,6 +51,7 @@ export class NotificacoesCelularService {
   private ativando = false;
   private versaoAparelho = 0;
   private cancelamento: Promise<unknown> = Promise.resolve();
+  private religamento: Promise<boolean> = Promise.resolve(false);
 
   readonly situacao = this._situacao.asReadonly();
   readonly salvandoPreferencias = computed(
@@ -89,15 +95,31 @@ export class NotificacoesCelularService {
     }
   }
 
-  // Sem "Sair", a inscrição de quem usou este navegador antes continua viva e
-  // entregaria os dados daquele salão a quem entrou agora.
-  async soltarAparelhoDeOutraConta(): Promise<void> {
+  // O navegador pode trocar ou perder a inscrição sozinho, e as notificações
+  // parariam sem aviso. Já sem "Sair", a inscrição de quem usou este navegador
+  // antes entregaria os dados daquele salão a quem entrou agora.
+  async conferirAparelho(): Promise<void> {
     if (!this.navegador.estaLigado()) {
       return;
     }
 
     try {
       const inscricao = await this.obterInscricao();
+      const ativacao = this.ativacaoAparelho.buscar();
+
+      // Com o mesmo endereço, foi o servidor que desligou o aparelho (outra
+      // conta ou limite de aparelhos): religar desfaria essa escolha.
+      if (
+        ativacao &&
+        ativacao.endereco !== inscricao?.endpoint &&
+        !this.ativando
+      ) {
+        this.religamento = this.religar(ativacao).catch(() => false);
+
+        if (await this.religamento) {
+          return;
+        }
+      }
 
       if (inscricao) {
         await this.conferirPosse(inscricao);
@@ -123,6 +145,7 @@ export class NotificacoesCelularService {
 
   async desativar(): Promise<void> {
     this.carga++;
+    await this.religamento;
 
     const inscricao = await this.obterInscricao();
 
@@ -130,6 +153,7 @@ export class NotificacoesCelularService {
       await this.desligarInscricao({ inscricao });
     }
 
+    this.ativacaoAparelho.esquecer();
     this.definirSituacao('desativado');
   }
 
@@ -176,6 +200,7 @@ export class NotificacoesCelularService {
   // Nunca falha nem passa do limite: a pessoa sempre consegue sair da conta.
   async desligarAoSair(): Promise<void> {
     this.sessao++;
+    this.ativacaoAparelho.esquecer();
 
     if (!this.navegador.estaLigado()) {
       return;
@@ -224,6 +249,7 @@ export class NotificacoesCelularService {
       return 'nao-pronto';
     }
 
+    await this.religamento;
     await this.inscreverAparelho({ registro, sessao: input.sessao });
     this.definirSituacao('ativo');
     return 'ativo';
@@ -275,6 +301,7 @@ export class NotificacoesCelularService {
       return 'nao-pronto';
     }
 
+    await this.religamento;
     const inscricao = await registro.pushManager.getSubscription();
 
     if (
@@ -307,6 +334,10 @@ export class NotificacoesCelularService {
       sessao === this.sessao &&
       versaoAparelho === this.versaoAparelho
     ) {
+      if (this.ativacaoAparelho.buscar()?.endereco === inscricao.endpoint) {
+        this.ativacaoAparelho.esquecer();
+      }
+
       this.cancelamento = inscricao.unsubscribe().catch(() => false);
       await this.cancelamento;
     }
@@ -314,9 +345,42 @@ export class NotificacoesCelularService {
     return ativo;
   }
 
+  private async religar(ativacao: AtivacaoAparelho): Promise<boolean> {
+    if (this.navegador.permissao() !== 'granted') {
+      return false;
+    }
+
+    const { sessao } = this;
+    // Sem o cache, que pode ser da conta que usou o painel antes desta.
+    const { id } = await this.contaService.consultarAtual(true);
+    this.garantirMesmaSessao(sessao);
+
+    if (id !== ativacao.usuarioId) {
+      this.ativacaoAparelho.esquecer();
+      return false;
+    }
+
+    const { chave_publica } = await firstValueFrom(
+      this.http.get<NotificacaoCelularResponseDto>('/notificacoes-celular'),
+    );
+    const registro = await this.navegador.prepararRegistro();
+    this.garantirMesmaSessao(sessao);
+
+    if (!chave_publica || !registro) {
+      return false;
+    }
+
+    this.chavePublica = chave_publica;
+    await this.inscreverAparelho({ registro, sessao, usuarioId: id });
+    this.versaoAparelho++;
+
+    return true;
+  }
+
   private async inscreverAparelho(input: {
     registro: ServiceWorkerRegistration;
     sessao: number;
+    usuarioId?: string;
   }): Promise<void> {
     const { inscricao, criada } = await this.obterOuCriarInscricao(
       input.registro,
@@ -337,6 +401,24 @@ export class NotificacoesCelularService {
       }
 
       throw erro;
+    }
+
+    await this.guardarAtivacao({ ...input, endereco: inscricao.endpoint });
+  }
+
+  // O aparelho já está ativo: falhar aqui só impede de religar sozinho depois.
+  private async guardarAtivacao(input: {
+    endereco: string;
+    sessao: number;
+    usuarioId?: string;
+  }): Promise<void> {
+    try {
+      const usuarioId =
+        input.usuarioId ?? (await this.contaService.consultarAtual(true)).id;
+      this.garantirMesmaSessao(input.sessao);
+      this.ativacaoAparelho.guardar({ usuarioId, endereco: input.endereco });
+    } catch {
+      return;
     }
   }
 

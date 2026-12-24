@@ -105,7 +105,7 @@ export class AuthenticatedLayoutComponent {
     effect(() => {
       if (this.authService.isAuthenticated()) {
         untracked(() => {
-          void this.notificacoesCelularService.soltarAparelhoDeOutraConta();
+          void this.notificacoesCelularService.conferirAparelho();
         });
       }
     });

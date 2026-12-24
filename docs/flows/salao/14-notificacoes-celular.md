@@ -59,6 +59,7 @@ O iPhone só permite notificação com iOS 16.4 ou mais novo e com o Fluy na tel
 - **Até 10 aparelhos por pessoa.** O 11º desliga o que foi ativado há mais tempo.
 - **O lembrete do dia chega quando o dia começa**, no fuso do salão, porque é quando ele vence.
 - **Sair da conta desliga aquele aparelho.** Para voltar a receber, é preciso ativar de novo.
+- **Se o navegador trocar ou perder o registro do aparelho sozinho, o Fluy religa** na próxima abertura do painel, sem perguntar nada. Só vale para a mesma conta e com a permissão ainda liberada; nunca depois de sair, de desativar ou de o servidor desligar o aparelho.
 - **A ativação vale para o endereço do site em que foi feita.** Ativar em um endereço não vale em outro.
 
 ## Casos extremos (edge cases)

@@ -8,6 +8,8 @@ import {
   PREFERENCIAS_NOTIFICACAO_PADRAO,
   type NotificacaoCelularResponseDto,
 } from '@fluy/schema';
+import { ContaService } from '@app/features/auth/services/conta.service';
+import { AtivacaoAparelhoService } from './ativacao-aparelho.service';
 import { NavegadorNotificacoesService } from './navegador-notificacoes.service';
 import { NotificacoesCelularService } from './notificacoes-celular.service';
 
@@ -30,6 +32,8 @@ function criarInscricao(bytes = BYTES_CHAVE) {
 describe('NotificacoesCelularService', () => {
   let service: NotificacoesCelularService;
   let http: HttpTestingController;
+  let ativacaoAparelho: AtivacaoAparelhoService;
+  let consultarConta: jasmine.Spy;
   let inscricaoAtual: ReturnType<typeof criarInscricao> | null;
   let subscribe: jasmine.Spy;
   let navegador: Record<
@@ -73,18 +77,31 @@ describe('NotificacoesCelularService', () => {
         .and.callFake(() => Promise.resolve(registro)),
     };
 
+    consultarConta = jasmine
+      .createSpy('consultarAtual')
+      .and.callFake(() => Promise.resolve({ id: 'usuario-1' }));
+
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: NavegadorNotificacoesService, useValue: navegador },
+        {
+          provide: ContaService,
+          useValue: { consultarAtual: consultarConta },
+        },
       ],
     });
     service = TestBed.inject(NotificacoesCelularService);
     http = TestBed.inject(HttpTestingController);
+    ativacaoAparelho = TestBed.inject(AtivacaoAparelhoService);
+    ativacaoAparelho.esquecer();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    ativacaoAparelho.esquecer();
+    http.verify();
+  });
 
   function esvaziar(): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve));
@@ -247,6 +264,10 @@ describe('NotificacoesCelularService', () => {
 
       await expectAsync(ativacao).toBeResolvedTo('ativo');
       expect(service.situacao()).toBe('ativo');
+      expect(ativacaoAparelho.buscar()).toEqual({
+        usuarioId: 'usuario-1',
+        endereco: ENDERECO,
+      });
     });
 
     it('reaproveita a inscricao que ja usa a mesma chave', async () => {
@@ -444,7 +465,7 @@ describe('NotificacoesCelularService', () => {
     async function conferir() {
       inscricaoAtual = criarInscricao();
       const inscricao = inscricaoAtual;
-      const conferencia = service.soltarAparelhoDeOutraConta();
+      const conferencia = service.conferirAparelho();
       await esvaziar();
 
       return {
@@ -489,10 +510,10 @@ describe('NotificacoesCelularService', () => {
     });
 
     it('nao consulta sem inscricao ou com o servico desligado', async () => {
-      await service.soltarAparelhoDeOutraConta();
+      await service.conferirAparelho();
       navegador.estaLigado.and.returnValue(false);
       inscricaoAtual = criarInscricao();
-      await service.soltarAparelhoDeOutraConta();
+      await service.conferirAparelho();
 
       http.expectNone(URL_SITUACAO);
       expect(inscricaoAtual.unsubscribe).not.toHaveBeenCalled();
@@ -560,6 +581,109 @@ describe('NotificacoesCelularService', () => {
       expect(subscribe).toHaveBeenCalledTimes(1);
       http.expectOne(`${RAIZ}/aparelho`).flush({ ativo: true });
       await expectAsync(ativacao).toBeResolvedTo('ativo');
+    });
+  });
+
+  describe('religar sozinho', () => {
+    const ENDERECO_ANTIGO = 'https://fcm.googleapis.com/fcm/send/antigo';
+    const URL_SITUACAO = `${RAIZ}/aparelho/situacao`;
+
+    beforeEach(() => {
+      navegador.permissao.and.returnValue('granted');
+      ativacaoAparelho.guardar({
+        usuarioId: 'usuario-1',
+        endereco: ENDERECO_ANTIGO,
+      });
+    });
+
+    async function religar(): Promise<void> {
+      const conferencia = service.conferirAparelho();
+      await esvaziar();
+      responderConsulta();
+      await esvaziar();
+      const pedido = http.expectOne(`${RAIZ}/aparelho`);
+      expect(pedido.request.body.endereco).toBe(ENDERECO);
+      pedido.flush({ ativo: true });
+      await conferencia;
+    }
+
+    it('cria outra inscricao quando o navegador perdeu a anterior', async () => {
+      await religar();
+
+      expect(subscribe).toHaveBeenCalledTimes(1);
+      expect(navegador.pedirPermissao).not.toHaveBeenCalled();
+      expect(ativacaoAparelho.buscar()?.endereco).toBe(ENDERECO);
+    });
+
+    it('cadastra o endereco que o navegador trocou', async () => {
+      inscricaoAtual = criarInscricao();
+
+      await religar();
+
+      expect(subscribe).not.toHaveBeenCalled();
+      expect(inscricaoAtual.unsubscribe).not.toHaveBeenCalled();
+      expect(ativacaoAparelho.buscar()?.endereco).toBe(ENDERECO);
+    });
+
+    it('nunca religa para outra conta', async () => {
+      consultarConta.and.resolveTo({ id: 'usuario-2' });
+
+      await service.conferirAparelho();
+
+      expect(subscribe).not.toHaveBeenCalled();
+      expect(consultarConta).toHaveBeenCalledOnceWith(true);
+      expect(ativacaoAparelho.buscar()).toBeNull();
+    });
+
+    it('nao religa sem a permissao', async () => {
+      navegador.permissao.and.returnValue('denied');
+
+      await service.conferirAparelho();
+
+      expect(consultarConta).not.toHaveBeenCalled();
+      expect(subscribe).not.toHaveBeenCalled();
+    });
+
+    it('nao desfaz o desligamento feito pelo servidor', async () => {
+      ativacaoAparelho.guardar({ usuarioId: 'usuario-1', endereco: ENDERECO });
+      inscricaoAtual = criarInscricao();
+      const conferencia = service.conferirAparelho();
+      await esvaziar();
+      http.expectOne(URL_SITUACAO).flush({ ativo: false });
+      await conferencia;
+
+      inscricaoAtual = null;
+      await service.conferirAparelho();
+
+      expect(subscribe).not.toHaveBeenCalled();
+      expect(ativacaoAparelho.buscar()).toBeNull();
+    });
+
+    it('nao religa depois de sair da conta', async () => {
+      await service.desligarAoSair();
+      await service.conferirAparelho();
+
+      expect(subscribe).not.toHaveBeenCalled();
+    });
+
+    it('nao religa depois de desativar', async () => {
+      await service.desativar();
+      await service.conferirAparelho();
+
+      expect(subscribe).not.toHaveBeenCalled();
+    });
+
+    it('tenta de novo na proxima abertura quando o servidor falha', async () => {
+      const conferencia = service.conferirAparelho();
+      await esvaziar();
+      http
+        .expectOne(RAIZ)
+        .flush(null, { status: 500, statusText: 'Erro interno' });
+      await conferencia;
+
+      await religar();
+
+      expect(subscribe).toHaveBeenCalledTimes(1);
     });
   });
 

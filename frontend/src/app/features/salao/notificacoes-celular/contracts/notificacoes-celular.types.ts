@@ -11,3 +11,8 @@ export type ConteudoPorSituacao = Record<
   SituacaoNotificacoes,
   ConteudoSituacao
 >;
+
+export type AtivacaoAparelho = {
+  usuarioId: string;
+  endereco: string;
+};
