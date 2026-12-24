@@ -11,6 +11,14 @@ Avisar o salão mesmo com o Fluy fechado: agendamento novo, cancelamento, pagame
 3. O aparelho pergunta se o Fluy pode enviar notificações. Ela permite.
 4. A tela passa a mostrar as opções, todas ligadas, com o próximo atendimento em 30 minutos.
 
+### Instalar o Fluy no celular
+
+A tela ensina a colocar o Fluy na tela inicial. No celular mostra os passos daquele aparelho; no computador, os do Android e os do iPhone. Quem já abriu pelo ícone não vê o guia. No Android a instalação é opcional:
+
+1. Abrir o Fluy no Chrome e tocar nos três pontinhos.
+2. Tocar em **Adicionar à tela inicial** e em **Instalar**.
+3. Abrir pelo ícone novo e ativar as notificações.
+
 ### No iPhone
 
 O iPhone só permite notificação com iOS 16.4 ou mais novo e com o Fluy na tela de início. Antes disso a tela mostra como fazer:

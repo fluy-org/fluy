@@ -9,6 +9,9 @@ export const SITUACOES_NOTIFICACOES = [
 ] as const;
 export type SituacaoNotificacoes = (typeof SITUACOES_NOTIFICACOES)[number];
 
+export const PLATAFORMAS_CELULAR = ['android', 'iphone'] as const;
+export type PlataformaCelular = (typeof PLATAFORMAS_CELULAR)[number];
+
 export const RESULTADOS_ATIVACAO = [
   'ativo',
   'negado',

@@ -16,6 +16,8 @@ describe('NotificacoesCelularPage', () => {
   let fixture: ComponentFixture<NotificacoesCelularPage>;
   let page: NotificacoesCelularPage;
   let ehIphoneOuIpad: boolean;
+  let ehAndroid: boolean;
+  let estaInstalado: boolean;
   let permissaoMudou: jasmine.Spy;
   const situacao = signal<SituacaoNotificacoes | null>(null);
   const preferencias = signal<PreferenciasNotificacaoResponseDto | null>(null);
@@ -33,6 +35,8 @@ describe('NotificacoesCelularPage', () => {
     preferencias.set({ ...PREFERENCIAS_NOTIFICACAO_PADRAO });
     salvandoPreferencias.set(false);
     ehIphoneOuIpad = false;
+    ehAndroid = false;
+    estaInstalado = false;
     permissaoMudou = jasmine
       .createSpy('permissaoMudou')
       .and.returnValue(false);
@@ -61,7 +65,11 @@ describe('NotificacoesCelularPage', () => {
         },
         {
           provide: NavegadorNotificacoesService,
-          useValue: { ehIphoneOuIpad: () => ehIphoneOuIpad },
+          useValue: {
+            ehIphoneOuIpad: () => ehIphoneOuIpad,
+            ehAndroid: () => ehAndroid,
+            estaInstalado: () => estaInstalado,
+          },
         },
         { provide: ToastService, useValue: toast },
       ],
@@ -83,6 +91,31 @@ describe('NotificacoesCelularPage', () => {
   function opcoes(): Element | null {
     return fixture.nativeElement.querySelector('app-opcoes-notificacao');
   }
+
+  for (const inicial of ['desativado', 'ativo'] as const) {
+    it(`ensina a instalar no Android e no iPhone quando ${inicial}`, async () => {
+      await abrir(inicial);
+
+      expect(texto()).toContain('Instale o Fluy no celular');
+      expect(texto()).toContain('Adicionar à tela inicial');
+      expect(texto()).toContain('Adicionar à Tela de Início');
+    });
+  }
+
+  it('no Android mostra so os passos do Android', async () => {
+    ehAndroid = true;
+    await abrir('desativado');
+
+    expect(texto()).toContain('Adicionar à tela inicial');
+    expect(texto()).not.toContain('Adicionar à Tela de Início');
+  });
+
+  it('nao ensina a instalar quem ja abriu pelo icone', async () => {
+    estaInstalado = true;
+    await abrir('ativo');
+
+    expect(texto()).not.toContain('Instale o Fluy no celular');
+  });
 
   it('mostra que esta carregando e nao pede permissao ao abrir', () => {
     service.carregar.and.returnValue(new Promise(() => undefined));

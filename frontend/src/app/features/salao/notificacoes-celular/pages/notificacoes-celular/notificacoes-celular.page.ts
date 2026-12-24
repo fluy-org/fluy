@@ -31,7 +31,12 @@ import {
 } from 'ionicons/icons';
 import { ApiError } from '@app/core/errors/api-error';
 import { OpcoesNotificacaoComponent } from '@app/features/salao/notificacoes-celular/components/opcoes-notificacao/opcoes-notificacao.component';
-import { CONTEUDO_SITUACAO } from '@app/features/salao/notificacoes-celular/notificacoes-celular-data';
+import { PassosInstalacaoComponent } from '@app/features/salao/notificacoes-celular/components/passos-instalacao/passos-instalacao.component';
+import { PLATAFORMAS_CELULAR } from '@app/features/salao/notificacoes-celular/contracts';
+import {
+  CONTEUDO_SITUACAO,
+  ROTULO_PLATAFORMA,
+} from '@app/features/salao/notificacoes-celular/notificacoes-celular-data';
 import { NavegadorNotificacoesService } from '@app/features/salao/notificacoes-celular/services/navegador-notificacoes.service';
 import { NotificacoesCelularService } from '@app/features/salao/notificacoes-celular/services/notificacoes-celular.service';
 import { HeaderComponent } from '@app/shared/components/header/header.component';
@@ -53,6 +58,7 @@ import { ToastService } from '@app/shared/services/toast.service';
     IonText,
     NavegacaoPainelComponent,
     OpcoesNotificacaoComponent,
+    PassosInstalacaoComponent,
   ],
   templateUrl: './notificacoes-celular.page.html',
   styleUrls: ['./notificacoes-celular.page.scss'],
@@ -67,15 +73,25 @@ export class NotificacoesCelularPage implements ViewWillEnter {
       read: ElementRef,
     });
 
-  readonly ehIphoneOuIpad = inject(
-    NavegadorNotificacoesService,
-  ).ehIphoneOuIpad();
+  private readonly navegador = inject(NavegadorNotificacoesService);
+
+  readonly ehIphoneOuIpad = this.navegador.ehIphoneOuIpad();
+  readonly rotuloPlataforma = ROTULO_PLATAFORMA;
+  // No computador, quem lê ainda vai pegar o celular: mostra os dois.
+  readonly plataformasInstalacao = this.navegador.ehAndroid()
+    ? (['android'] as const)
+    : PLATAFORMAS_CELULAR;
   readonly situacao = this.notificacoesService.situacao;
   readonly preferencias = this.notificacoesService.preferencias;
   readonly conteudo = computed(() => {
     const situacao = this.situacao();
     return situacao && CONTEUDO_SITUACAO[situacao];
   });
+  readonly mostrarInstalacao = computed(
+    () =>
+      !this.navegador.estaInstalado() &&
+      (this.situacao() === 'desativado' || this.situacao() === 'ativo'),
+  );
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly processando = signal(false);

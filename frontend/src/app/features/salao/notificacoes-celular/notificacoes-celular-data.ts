@@ -1,5 +1,5 @@
 import type { AntecedenciaProximoAtendimentoMin } from '@fluy/schema';
-import type { ConteudoPorSituacao } from './contracts';
+import type { ConteudoPorSituacao, PlataformaCelular } from './contracts';
 
 export const ROTA_NOTIFICACOES_CELULAR = '/painel/notificacoes';
 
@@ -17,6 +17,11 @@ export const ROTULO_ANTECEDENCIA: Record<
   30: '30 minutos antes',
   60: '1 hora antes',
   120: '2 horas antes',
+};
+
+export const ROTULO_PLATAFORMA: Record<PlataformaCelular, string> = {
+  android: 'No Android',
+  iphone: 'No iPhone',
 };
 
 export const CONTEUDO_SITUACAO: ConteudoPorSituacao = {

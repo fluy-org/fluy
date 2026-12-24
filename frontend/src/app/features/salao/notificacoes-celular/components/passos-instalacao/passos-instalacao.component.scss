@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.passos {
+  display: grid;
+  gap: var(--fluy-space-2);
+  margin: var(--fluy-space-3) 0 0;
+  padding-left: var(--fluy-space-5);
+}
+
+.passos strong {
+  color: var(--fluy-color-title);
+}

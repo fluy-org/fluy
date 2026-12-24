@@ -34,6 +34,10 @@ export class NavegadorNotificacoesService {
     );
   }
 
+  ehAndroid(): boolean {
+    return /Android/.test(navigator.userAgent);
+  }
+
   estaInstalado(): boolean {
     return (
       window.matchMedia('(display-mode: standalone)').matches ||

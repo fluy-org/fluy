@@ -90,11 +90,7 @@
         </ion-button>
         }
         @case ('iphone-sem-instalar') {
-        <ol class="passos">
-          <li>No Safari, toque em <strong>Compartilhar</strong>, o quadrado com uma seta para cima.</li>
-          <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
-          <li>Abra o Fluy pelo novo ícone e volte a esta tela para ativar.</li>
-        </ol>
+        <app-passos-instalacao plataforma="iphone"></app-passos-instalacao>
         <ion-text class="apoio">
           É preciso ter o iOS 16.4 ou mais novo.
         </ion-text>
@@ -127,6 +123,22 @@
       </ion-card-content>
     </ion-card>
     }
+    }
+
+    @if (mostrarInstalacao()) {
+    <ion-card class="cartao">
+      <ion-card-content>
+        <h2>Instale o Fluy no celular</h2>
+        <ion-text>
+          Ele abre pelo ícone, como um aplicativo. No iPhone, só assim as
+          notificações funcionam.
+        </ion-text>
+        @for (plataforma of plataformasInstalacao; track plataforma) {
+        <h3>{{ rotuloPlataforma[plataforma] }}</h3>
+        <app-passos-instalacao [plataforma]="plataforma"></app-passos-instalacao>
+        }
+      </ion-card-content>
+    </ion-card>
     }
     }
   </main>
