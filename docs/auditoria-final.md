@@ -48,6 +48,13 @@ O pull não trouxe mudança em `package-lock.json` nem em `backend/drizzle/`: n�
 | 34 | Detalhe do agendamento | Depois de "Este agendamento já foi encerrado", continuava mostrando "Agendado" e as ações | Média | Navegador | `389b2f9` |
 | 35 | Página da cliente | Oferecia retomar o pagamento de reserva encerrada pelo banco antes do prazo | Baixa | Navegador e teste | `389b2f9` |
 
+### Regressões da própria branch, achadas na revisão final
+
+| O que acontecia | Commit |
+| --- | --- |
+| Uma falha momentânea ao buscar a foto do procedimento podia ficar guardada no celular por 7 dias (efeito da correção 10) | `ccbce5b` |
+| Ao reservar procedimento desativado, a cliente lia que o horário tinha sido ocupado (efeito da correção 3) | `71bda35` |
+
 ## Mudanças de uso e aparência
 
 | Tela | Mudança | Fonte |
@@ -90,7 +97,7 @@ Chrome, 390 × 844, com o visual de iPhone do Ionic, API local e provedor de pag
 | Tema claro (agenda, detalhe, faturamento, página da cliente) e largura de 1280 px (agenda e página da cliente) | Sem quebra |
 | Voltar do celular com janela aberta no painel | Fecha a janela, mas também sai da tela |
 
-Verificações finais: tipos, lint, build, 795 testes do backend e 123 do frontend, todos passando. O lint do backend foi rodado só nos arquivos alterados.
+Verificações finais: tipos, lint, build, 797 testes do backend e 124 do frontend, todos passando. O lint do backend foi rodado só nos arquivos alterados.
 
 Só foram vistas no código, sem repetir no navegador: a falta de internet (17), a foto trocada (8), os lembretes adiados (6), a resposta atrasada (14 e 15) e as telas de login, convite e criação do salão, porque a conta já estava logada e com salão pronto.
 
