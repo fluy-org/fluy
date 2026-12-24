@@ -37,6 +37,7 @@ import {
   TAMANHO_MAXIMO_REFERENCIA_BYTES,
   TIPOS_REFERENCIA_ACEITOS,
 } from '@app/features/pagina-cliente/pagina-cliente-data';
+import { reduzirImagemGrande } from '@app/shared/utils/imagem';
 
 export type ConfirmacaoAgendamentoEvento = {
   referencias: File[];
@@ -179,23 +180,27 @@ export class ConfirmacaoAgendamentoComponent implements OnDestroy {
     this.opcaoPagamento.set(opcao);
   }
 
-  selecionarReferencias(evento: Event): void {
+  async selecionarReferencias(evento: Event): Promise<void> {
     const seletor = evento.target as HTMLInputElement;
     const arquivos = Array.from(seletor.files ?? []);
     seletor.value = '';
     this.erroReferencia.set(null);
 
-    for (const arquivo of arquivos) {
+    for (const original of arquivos) {
       if (this.referencias().length >= LIMITE_REFERENCIAS_POR_AGENDAMENTO) {
         this.erroReferencia.set('Você pode adicionar até 3 imagens.');
         break;
       }
 
-      if (!TIPOS_REFERENCIA_ACEITOS.includes(arquivo.type)) {
+      if (!TIPOS_REFERENCIA_ACEITOS.includes(original.type)) {
         this.erroReferencia.set('Selecione imagens JPEG, PNG ou WebP.');
         continue;
       }
 
+      const arquivo =
+        original.size > TAMANHO_MAXIMO_REFERENCIA_BYTES
+          ? await reduzirImagemGrande(original)
+          : original;
       if (arquivo.size > TAMANHO_MAXIMO_REFERENCIA_BYTES) {
         this.erroReferencia.set('Cada imagem deve ter no máximo 5 MB.');
         continue;

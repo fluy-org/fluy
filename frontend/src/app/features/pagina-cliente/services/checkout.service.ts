@@ -34,6 +34,9 @@ export class CheckoutService {
   readonly pagamento = this._pagamento.asReadonly();
   private readonly _instituicoes = signal<InstituicoesPixResponseDto>([]);
   readonly instituicoes = this._instituicoes.asReadonly();
+  // O armazenamento do navegador não avisa mudanças: esta versão faz a lista de
+  // reservas em aberto se refazer na tela.
+  private readonly versaoContextos = signal(0);
   private geracao = 0;
   private readonly cancelamento = new Subject<void>();
   private temporizador: ReturnType<typeof setTimeout> | undefined;
@@ -87,6 +90,7 @@ export class CheckoutService {
   }
 
   listarContextos(): ContextoCheckout[] {
+    this.versaoContextos();
     const contextos: ContextoCheckout[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const chave = localStorage.key(i);
@@ -143,10 +147,12 @@ export class CheckoutService {
       this.chave({ subdominio: contexto.subdominio, id: contexto.reserva.id }),
       JSON.stringify(contexto),
     );
+    this.versaoContextos.update((versao) => versao + 1);
   }
 
   removerContexto(input: { subdominio: string; id: string }): void {
     localStorage.removeItem(this.chave(input));
+    this.versaoContextos.update((versao) => versao + 1);
   }
 
   removerContextosDoSalao(subdominio: string): void {

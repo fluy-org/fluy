@@ -27,6 +27,7 @@ import {
   TIPOS_ANEXO_ACEITOS,
 } from '@app/features/salao/anexos/anexos-data';
 import { ModalImagemAmpliadaComponent } from '@app/features/salao/anexos/components/modal-imagem-ampliada/modal-imagem-ampliada.component';
+import { reduzirImagemGrande } from '@app/shared/utils/imagem';
 import type { AnexoAgendamentoVisual } from '@app/features/salao/anexos/contracts';
 import { AnexosAgendamentoService } from '@app/features/salao/anexos/services/anexos-agendamento.service';
 
@@ -58,6 +59,7 @@ export class SecaoAnexosComponent implements OnInit, OnDestroy {
   readonly enviando = signal(false);
   readonly removendoId = signal<string | null>(null);
   readonly erro = signal<string | null>(null);
+  readonly falhouAoCarregar = signal(false);
   readonly imagemAmpliada = signal<{ url: string; titulo: string } | null>(null);
 
   readonly limite = LIMITE_ANEXOS_INTERNOS_POR_AGENDAMENTO;
@@ -85,17 +87,19 @@ export class SecaoAnexosComponent implements OnInit, OnDestroy {
 
   async selecionarArquivo(evento: Event): Promise<void> {
     const seletor = evento.target as HTMLInputElement;
-    const arquivo = seletor.files?.[0];
+    const original = seletor.files?.[0];
     seletor.value = '';
 
-    if (!arquivo) {
+    if (!original) {
       return;
     }
 
-    if (!TIPOS_ANEXO_ACEITOS.includes(arquivo.type)) {
+    if (!TIPOS_ANEXO_ACEITOS.includes(original.type)) {
       this.erro.set('Selecione uma imagem JPEG, PNG ou WebP.');
       return;
     }
+
+    const arquivo = await reduzirImagemGrande(original);
 
     if (arquivo.size > TAMANHO_MAXIMO_ANEXO_BYTES) {
       this.erro.set('A imagem deve ter no máximo 5 MB.');
@@ -180,6 +184,7 @@ export class SecaoAnexosComponent implements OnInit, OnDestroy {
 
   private async carregar(): Promise<void> {
     this.carregando.set(true);
+    this.falhouAoCarregar.set(false);
     this.erro.set(null);
 
     try {
@@ -203,6 +208,7 @@ export class SecaoAnexosComponent implements OnInit, OnDestroy {
       this.revogarUrls(this.anexos());
       this.anexos.set(anexos);
     } catch (error) {
+      this.falhouAoCarregar.set(true);
       this.tratarErro(error, 'Não foi possível carregar os anexos.');
     } finally {
       this.carregando.set(false);

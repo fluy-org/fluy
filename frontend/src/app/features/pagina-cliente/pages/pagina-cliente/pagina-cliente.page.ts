@@ -457,11 +457,8 @@ export class PaginaClientePage implements OnInit, OnDestroy {
           }),
         ),
       );
-      if (resultados.some((r) => r.status === 'rejected')) {
-        this.erroReferenciasDetalhe.set(
-          'Algumas imagens não puderam ser enviadas. Tente novamente.',
-        );
-      } else {
+      const algumaFalhou = resultados.some((r) => r.status === 'rejected');
+      if (!algumaFalhou) {
         this.checkout.registrarReferenciasPendentes({
           subdominio,
           id: detalhe.id,
@@ -469,6 +466,11 @@ export class PaginaClientePage implements OnInit, OnDestroy {
         });
       }
       await this.carregarReferenciasDetalhe(detalhe.id, credencial);
+      if (algumaFalhou) {
+        this.erroReferenciasDetalhe.set(
+          'Algumas imagens não puderam ser enviadas. Tente novamente.',
+        );
+      }
     } catch {
       this.erroReferenciasDetalhe.set('Erro ao enviar imagens de referência.');
     } finally {
@@ -502,6 +504,12 @@ export class PaginaClientePage implements OnInit, OnDestroy {
           return { id, url: URL.createObjectURL(conteudo) };
         }),
       );
+
+      // A cliente pode ter aberto outro agendamento enquanto as fotos vinham.
+      if (this.detalheAgendamento()?.id !== agendamentoId) {
+        referencias.forEach(({ url }) => URL.revokeObjectURL(url));
+        return;
+      }
 
       this.limparReferenciasDetalhe();
       this.referenciasDetalhe.set(referencias);
@@ -572,15 +580,18 @@ export class PaginaClientePage implements OnInit, OnDestroy {
 
     this.catalogoAberto.set(true);
 
-    if (this.procedimentos().length > 0) return;
-
-    this.carregandoCatalogo.set(true);
+    // Com a página aberta, o salão pode ter mudado preço ou serviço: a lista
+    // atual fica na tela enquanto a nova chega.
+    const jaTemLista = this.procedimentos().length > 0;
+    this.carregandoCatalogo.set(!jaTemLista);
     this.erroCatalogo.set(null);
 
     try {
       await this.paginaClienteService.getProcedimentos(this.obterSubdominio());
     } catch {
-      this.erroCatalogo.set('Não foi possível carregar os procedimentos.');
+      if (!jaTemLista) {
+        this.erroCatalogo.set('Não foi possível carregar os procedimentos.');
+      }
     } finally {
       this.carregandoCatalogo.set(false);
     }
@@ -867,7 +878,7 @@ export class PaginaClientePage implements OnInit, OnDestroy {
         }
 
         this.revisandoAgendamento.set(false);
-        this.horaSelecionada.set(null);
+        await this.alterarData(this.dataSelecionada());
         this.erroHorarios.set(
           'Este horário acabou de ser ocupado. Escolha outro horário.',
         );

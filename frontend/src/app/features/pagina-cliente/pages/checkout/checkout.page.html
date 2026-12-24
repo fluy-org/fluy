@@ -244,7 +244,7 @@
                     <ion-icon name="refresh-outline" slot="start" aria-hidden="true"></ion-icon>
                     Tentar novamente
                   </ion-button>
-                  <ion-button fill="clear" class="botao-link" [disabled]="enviando()" (click)="descartarReserva()">
+                  <ion-button fill="clear" class="botao-link" [disabled]="enviando()" (click)="confirmarDescarte()">
                     Escolher outro horário
                   </ion-button>
                 </div>
@@ -276,7 +276,7 @@
                     Consultar situação
                   </ion-button>
 
-                  <ion-button fill="clear" class="botao-link" [disabled]="enviando()" (click)="descartarReserva()">
+                  <ion-button fill="clear" class="botao-link" [disabled]="enviando()" (click)="confirmarDescarte()">
                     Escolher outro horário
                   </ion-button>
 
@@ -416,7 +416,7 @@
               </form>
 
               <div class="acoes-container">
-                <ion-button fill="clear" class="botao-link" [disabled]="enviando()" (click)="descartarReserva()">
+                <ion-button fill="clear" class="botao-link" [disabled]="enviando()" (click)="confirmarDescarte()">
                   Escolher outro horário
                 </ion-button>
               </div>
