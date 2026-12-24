@@ -14,7 +14,7 @@ Permitir que a cliente cancele um agendamento futuro pelo próprio app, com clar
 6. Cliente confirma.
 7. Sistema altera o estado do agendamento para `Cancelado`.
 8. Sistema libera o slot imediatamente (fica disponível para outras clientes).
-9. Sistema notifica o salão (in-app + push PWA): "Cliente [Nome] cancelou o agendamento de [data/hora]".
+9. Sistema notifica o salão (sino e, se ativada, [celular](../salao/14-notificacoes-celular.md)): "Cliente [Nome] cancelou o agendamento de [data/hora]".
 10. Sistema exibe confirmação à cliente e atualiza a lista de agendamentos.
 
 ## Variações

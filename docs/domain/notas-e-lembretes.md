@@ -42,7 +42,7 @@ Registra uma observação livre feita pelo salão sobre uma cliente ou um agenda
 
 ### Responsabilidade
 
-Representa uma tarefa futura do salão relacionada a uma cliente. Pode ser criada automaticamente ao concluir um atendimento com `periodo_manutencao_dias` configurado, ou manualmente pelo salão. No dia alvo, o salão é notificado (in-app + push PWA); a decisão de contatar a cliente é sempre humana.
+Representa uma tarefa futura do salão relacionada a uma cliente. Pode ser criada automaticamente ao concluir um atendimento com `periodo_manutencao_dias` configurado, ou manualmente pelo salão. No dia alvo, o salão é notificado (aviso no sino e, se ativada, [notificação no celular](./notificacoes-celular.md)); a decisão de contatar a cliente é sempre humana.
 
 ### Atributos principais
 

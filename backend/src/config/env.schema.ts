@@ -14,6 +14,23 @@ const booleanEnvSchema = z
   .union([z.boolean(), z.enum(['true', 'false'])])
   .transform((value) => value === true || value === 'true');
 
+// O painel do Render guarda a variável vazia quando a pessoa apaga o valor.
+const vazioComoAusente = (valor: unknown) =>
+  typeof valor === 'string' && valor.trim() === '' ? undefined : valor;
+
+const chaveVapidSchema = ({ tamanho }: { tamanho: number }) =>
+  z.preprocess(
+    vazioComoAusente,
+    z
+      .string()
+      .trim()
+      .regex(
+        new RegExp(`^[A-Za-z0-9_-]{${tamanho}}$`),
+        'Chave VAPID inválida: gere o par com `npx web-push generate-vapid-keys`.',
+      )
+      .optional(),
+  );
+
 export const envSchema = z
   .object({
     NODE_ENV: z
@@ -62,6 +79,17 @@ export const envSchema = z
     CORS_ORIGINS: originsSchema,
     TENANT_BASE_DOMAIN: z.string().trim().min(1).toLowerCase(),
 
+    VAPID_PUBLIC_KEY: chaveVapidSchema({ tamanho: 87 }),
+    VAPID_PRIVATE_KEY: chaveVapidSchema({ tamanho: 43 }),
+    VAPID_SUBJECT: z.preprocess(
+      vazioComoAusente,
+      z
+        .string()
+        .trim()
+        .regex(/^(?:mailto:|https:\/\/)\S+$/)
+        .default('https://fluy.pages.dev'),
+    ),
+
     THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
     THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
   })
@@ -83,6 +111,15 @@ export const envSchema = z
         path: ['OWNER_INVITE_METADATA_SECRET'],
         message:
           'OWNER_INVITE_METADATA_SECRET é obrigatório quando OWNER_INVITE_ENFORCEMENT_ENABLED=true.',
+      });
+    }
+
+    if (Boolean(env.VAPID_PUBLIC_KEY) !== Boolean(env.VAPID_PRIVATE_KEY)) {
+      context.addIssue({
+        code: 'custom',
+        path: [env.VAPID_PUBLIC_KEY ? 'VAPID_PRIVATE_KEY' : 'VAPID_PUBLIC_KEY'],
+        message:
+          'Informe VAPID_PUBLIC_KEY e VAPID_PRIVATE_KEY juntas, ou nenhuma das duas.',
       });
     }
 

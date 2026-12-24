@@ -1,0 +1,2 @@
+export const LIMITE_ENVIOS_POR_LOTE = 100;
+export const LIMITE_ENVIOS_SIMULTANEOS = 20;

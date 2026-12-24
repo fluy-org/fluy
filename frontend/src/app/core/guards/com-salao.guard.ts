@@ -3,7 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { ApiError } from '@app/core/errors/api-error';
 import { ContaService } from '@app/features/auth/services/conta.service';
 
-export const comSalaoGuard: CanActivateFn = async () => {
+export const comSalaoGuard: CanActivateFn = async (_route, state) => {
   const contaService = inject(ContaService);
   const router = inject(Router);
 
@@ -20,6 +20,8 @@ export const comSalaoGuard: CanActivateFn = async () => {
       return router.createUrlTree(['/concluir-cadastro']);
     }
 
-    return router.createUrlTree(['/login']);
+    return router.createUrlTree(['/login'], {
+      queryParams: { returnUrl: state.url },
+    });
   }
 };

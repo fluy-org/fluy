@@ -149,6 +149,17 @@
         }
       </ul>
     }
+
+    @if (escopo() === "salao") {
+      <button
+        type="button"
+        class="acao-texto receber-celular"
+        (click)="abrirNotificacoesCelular()"
+      >
+        <ion-icon name="phone-portrait-outline" aria-hidden="true"></ion-icon>
+        Receber no celular
+      </button>
+    }
   </section>
 }
 

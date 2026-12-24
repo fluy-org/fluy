@@ -55,6 +55,7 @@
       escopo="salao"
       modo="flutuante"
       (selecionarAgendamento)="abrirAgendamento($event)"
+      (configurarCelular)="irPara('/painel/notificacoes')"
     ></app-central-avisos>
     <!-- Cada pagina filha fornece seu app-header e seu ion-content. -->
     <ion-router-outlet></ion-router-outlet>

@@ -52,6 +52,35 @@ npm run dev:back
 npm run dev:front
 ```
 
+### Testar o app instalado e as notificações no celular
+
+O `ng serve` não serve o service worker, e o build de produção aponta para a API
+real. Para testar com a API local, use a configuração `pwa-local`, que lê o seu
+`environment.local.ts`:
+
+```bash
+cd frontend
+npx ng build --configuration pwa-local
+npx serve -s www-local -l 4200
+```
+
+O `localhost` aceita notificação sem HTTPS. A API precisa das chaves descritas em
+`backend/.env.example`; em produção, ver
+[docs/operations/notificacoes-celular.md](docs/operations/notificacoes-celular.md).
+
+Se o seu `environment.local.ts` é anterior a esta configuração, acrescente
+`serviceWorker: false` nele. Sem o campo, o frontend local não compila.
+
+### Testar a regra do próximo atendimento no Postgres
+
+`npm test` pula este teste, porque ele grava e apaga dados. Ele só aceita banco em
+`localhost`:
+
+```bash
+cd backend
+TESTE_DATABASE_URL="postgres://usuario:senha@localhost:5432/banco" npx jest proximo-atendimento.integracao
+```
+
 ## Comandos úteis (rodar na raiz)
 
 - `npm install` — instala tudo (nunca rodar dentro de backend/ ou shared/).

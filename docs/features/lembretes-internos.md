@@ -34,7 +34,7 @@ Permitir que o salão registre "to-dos futuros" relacionados a clientes (manuten
 
 ### Notificação no dia
 
-- Notificar o salão in-app + push PWA no dia alvo via [[notificacoes]].
+- Notificar o salão no sino e, se ativada, no celular no dia alvo via [[notificacoes]].
 - Data alvo no passado dispara notificação imediata (aceito).
 
 ## Documentos de referência

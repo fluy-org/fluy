@@ -20,6 +20,7 @@ Termos aprovados para exibição nas telas, mensagens de validação e retornos 
 | Override | Dia especial | Horários e bloqueios |
 | Formato YYYY-MM-DD | `"Escolha uma data válida."` | Schemas e validadores de data |
 | DDI | Celular com DDD | Campo de WhatsApp e chave Pix telefone |
+| Push / Push PWA / Service worker | Notificações no celular | Tela de notificações e sino |
 | MiB | MB | Upload e validação de imagens/anexos |
 | Ticket médio | Valor médio por atendimento | Faturamento |
 | `America/Sao_Paulo`, `America/Noronha`, `America/Manaus`, `America/Rio_Branco` | Horário de Brasília, Horário de Fernando de Noronha, Horário de Manaus, Horário de Rio Branco | Faturamento, configurações, dados do salão |

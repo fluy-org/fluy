@@ -14,7 +14,7 @@ Permitir que o salão registre "to-dos futuros" relacionados a clientes (manuten
    - Texto padrão ("Retorno de manutenção — [nome do procedimento]")
    - Origem = automático
 4. Lembrete aparece na aba de lembretes do salão.
-5. No dia alvo, sistema notifica o salão (in-app + push PWA).
+5. No dia alvo, sistema notifica o salão no sino e, se ativada, por [notificação no celular](./14-notificacoes-celular.md).
 6. Salão decide como contatar a cliente (WhatsApp pessoal, ligação, etc.).
 
 ## Passo a passo (nota livre com data — lembrete manual)
@@ -68,7 +68,7 @@ Permitir que o salão registre "to-dos futuros" relacionados a clientes (manuten
 - **Cadastro de procedimentos** (para "período de manutenção sugerido").
 - **Fluxo de conclusão de atendimento** (dispara criação automática).
 - **Ficha da cliente / detalhe do agendamento** (para criar notas livres).
-- **Sistema de notificação para o salão** (in-app + push PWA).
+- **Sistema de notificação para o salão** (sino e [celular](./14-notificacoes-celular.md)).
 
 ## Casos extremos (edge cases)
 

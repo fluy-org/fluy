@@ -86,6 +86,7 @@ export type ListaLembretesResultado =
 export type LembreteVencidoPersistido = {
   id: string;
   salaoId: string;
+  agendamentoId: string | null;
   texto: string;
   cliente: ClienteDoLembretePersistida;
 };

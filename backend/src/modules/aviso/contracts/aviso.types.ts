@@ -57,7 +57,16 @@ export type CriarAvisoUsuarioSalaoInput = CriarAvisoInput & {
   usuarioSalaoId: string;
 };
 
-export type CriarAvisoSalaoInput = CriarAvisoInput;
+export type CriarAvisoSalaoInput = CriarAvisoInput & {
+  // Agendamento aberto ao tocar na notificação do celular. Não é gravado no
+  // aviso, porque mudaria o que o sino mostra.
+  agendamentoDestinoId?: string | null;
+};
+
+export type NotificarAvisosNoCelularInput = {
+  avisos: AvisoPersistido[];
+  agendamentoDestinoId?: string | null;
+};
 
 export type ListaAvisosResultado = PaginaResultado<AvisoPersistido> & {
   fusoHorario: FusoHorarioBrasil;

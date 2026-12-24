@@ -1,0 +1,147 @@
+<ion-header>
+  <app-header
+    titulo="Notificações no celular"
+    voltarPara="/painel/agenda"
+  ></app-header>
+</ion-header>
+
+<ion-content class="notificacoes-page fluy-page-safe">
+  <main class="page-content">
+    @if (carregando()) {
+    <section class="feedback" role="status">
+      <ion-spinner aria-hidden="true"></ion-spinner>
+      <ion-text>Verificando este aparelho...</ion-text>
+    </section>
+    } @else if (erro()) {
+    <section class="feedback" role="alert">
+      <ion-text #tituloSituacao tabindex="-1" color="danger">
+        {{ erro() }}
+      </ion-text>
+      <ion-button fill="outline" (click)="verificarNovamente()">
+        Tentar novamente
+      </ion-button>
+    </section>
+    } @else if (conteudo(); as conteudo) {
+    <ion-card class="cartao">
+      <ion-card-content>
+        <div class="situacao">
+          <span class="situacao__icone" [attr.data-tom]="conteudo.tom">
+            <ion-icon [name]="conteudo.icone" aria-hidden="true"></ion-icon>
+          </span>
+          <div>
+            <h2 #tituloSituacao tabindex="-1">{{ conteudo.titulo }}</h2>
+            <ion-text>{{ conteudo.texto }}</ion-text>
+          </div>
+        </div>
+
+        @switch (situacao()) {
+        @case ('desativado') {
+        <ion-button
+          class="acao"
+          expand="block"
+          [disabled]="processando()"
+          (click)="ativar()"
+        >
+          {{ processando() ? 'Ativando...' : 'Ativar notificações' }}
+        </ion-button>
+        <ion-text class="apoio" role="status">
+          {{
+            processando()
+              ? 'Se o aparelho perguntar, toque em "Permitir".'
+              : 'O aparelho vai pedir sua permissão. Vale só para este aparelho.'
+          }}
+        </ion-text>
+        }
+        @case ('ativo') {
+        <ion-button
+          class="acao fluy-botao-suave"
+          expand="block"
+          [disabled]="processando()"
+          (click)="desativar()"
+        >
+          {{ processando() ? 'Desativando...' : 'Desativar neste aparelho' }}
+        </ion-button>
+        <ion-text class="apoio">
+          Desativar aqui não muda os seus outros aparelhos.
+        </ion-text>
+        }
+        @case ('negado') {
+        @if (ehIphoneOuIpad) {
+        <ol class="passos">
+          <li>Abra os <strong>Ajustes</strong> do aparelho.</li>
+          <li>Toque em <strong>Notificações</strong> e depois em <strong>Fluy</strong>.</li>
+          <li>Ligue <strong>Permitir Notificações</strong> e volte para cá.</li>
+        </ol>
+        } @else {
+        <h3>No Android</h3>
+        <ol class="passos">
+          <li>Segure o ícone do Fluy e toque em <strong>Informações do app</strong>.</li>
+          <li>Abra <strong>Notificações</strong>, permita e volte para cá.</li>
+        </ol>
+        <h3>No navegador do celular ou do computador</h3>
+        <ol class="passos">
+          <li>Toque no ícone ao lado do endereço do site.</li>
+          <li>Abra <strong>Permissões</strong> ou <strong>Configurações do site</strong>.</li>
+          <li>Em <strong>Notificações</strong>, escolha <strong>Permitir</strong>.</li>
+        </ol>
+        }
+        <ion-button class="acao" fill="outline" expand="block" (click)="verificarNovamente()">
+          Já liberei
+        </ion-button>
+        }
+        @case ('iphone-sem-instalar') {
+        <app-passos-instalacao plataforma="iphone"></app-passos-instalacao>
+        <ion-text class="apoio">
+          É preciso ter o iOS 16.4 ou mais novo.
+        </ion-text>
+        }
+        @case ('nao-pronto') {
+        <ion-button class="acao" fill="outline" expand="block" (click)="verificarNovamente()">
+          Tentar novamente
+        </ion-button>
+        }
+        }
+      </ion-card-content>
+    </ion-card>
+
+    @if (situacao() === 'ativo') {
+    @if (preferencias(); as preferencias) {
+    <ion-card class="cartao">
+      <ion-card-content>
+        <h2>O que você quer receber</h2>
+        <ion-text class="apoio apoio--titulo">
+          Vale para todos os seus aparelhos. O sino continua mostrando tudo.
+        </ion-text>
+        <app-opcoes-notificacao
+          [preferencias]="preferencias"
+          (alterar)="alterarPreferencias($event)"
+        ></app-opcoes-notificacao>
+        <ion-text class="apoio">
+          Pagamento recebido após o prazo sempre avisa, porque precisa de uma
+          ação sua.
+        </ion-text>
+      </ion-card-content>
+    </ion-card>
+    }
+    }
+
+    @if (mostrarInstalacao()) {
+    <ion-card class="cartao">
+      <ion-card-content>
+        <h2>Instale o Fluy no celular</h2>
+        <ion-text>
+          Ele abre pelo ícone, como um aplicativo. No iPhone, só assim as
+          notificações funcionam.
+        </ion-text>
+        @for (plataforma of plataformasInstalacao; track plataforma) {
+        <h3>{{ rotuloPlataforma[plataforma] }}</h3>
+        <app-passos-instalacao [plataforma]="plataforma"></app-passos-instalacao>
+        }
+      </ion-card-content>
+    </ion-card>
+    }
+    }
+  </main>
+</ion-content>
+
+<app-navegacao-painel></app-navegacao-painel>

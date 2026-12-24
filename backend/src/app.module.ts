@@ -22,6 +22,8 @@ import { DisponibilidadeModule } from '@/modules/disponibilidade/disponibilidade
 import { FaturamentoModule } from '@/modules/faturamento/faturamento.module';
 import { LembreteModule } from '@/modules/lembrete/lembrete.module';
 import { NotaModule } from '@/modules/nota/nota.module';
+import { NotificacaoCelularModule } from '@/modules/notificacao-celular/notificacao-celular.module';
+import { ProximoAtendimentoModule } from '@/modules/proximo-atendimento/proximo-atendimento.module';
 import { ProcedimentoModule } from '@/modules/procedimento/procedimento.module';
 import { PagamentoModule } from '@/modules/pagamento/pagamento.module';
 import { SalaoConfiguracaoModule } from '@/modules/salao-configuracao/salao-configuracao.module';
@@ -31,6 +33,7 @@ import { UsuarioModule } from '@/modules/usuario/usuario.module';
 import { ClerkModule } from '@/shared/providers/clerk/clerk.module';
 import { R2StorageModule } from '@/shared/providers/r2/r2-storage.module';
 import { PaymentProvidersModule } from '@/shared/providers/payment/payment-providers.module';
+import { WebPushModule } from '@/shared/providers/web-push/web-push.module';
 import { AllExceptionsFilter } from '@/shared/filters/all-exceptions.filter';
 import { TenantContextModule } from '@/shared/tenant-context/tenant-context.module';
 import { TenantContextGuard } from '@/shared/tenant-context/guards/tenant-context.guard';
@@ -117,6 +120,7 @@ import { TenantContextGuard } from '@/shared/tenant-context/guards/tenant-contex
     ClerkModule,
     R2StorageModule,
     PaymentProvidersModule,
+    WebPushModule,
     AuthModule,
     AnexoAgendamentoModule,
     AvisoModule,
@@ -127,6 +131,8 @@ import { TenantContextGuard } from '@/shared/tenant-context/guards/tenant-contex
     FaturamentoModule,
     LembreteModule,
     NotaModule,
+    NotificacaoCelularModule,
+    ProximoAtendimentoModule,
     TenantContextModule,
     UsuarioModule,
     SalaoOnboardingModule,

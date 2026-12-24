@@ -59,6 +59,9 @@ export const agendamento = pgTable(
       .on(t.profissional_id, t.inicio_em)
       .where(sql`${t.estado} in ('reservado', 'agendado')`),
     index('agendamento_cliente_inicio_idx').on(t.cliente_id, t.inicio_em),
+    index('agendamento_salao_inicio_agendado_idx')
+      .on(t.salao_id, t.inicio_em)
+      .where(sql`${t.estado} = 'agendado'`),
   ],
 );
 

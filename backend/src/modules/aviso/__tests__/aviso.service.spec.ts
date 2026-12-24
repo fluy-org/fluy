@@ -10,6 +10,7 @@ jest.mock('@/modules/salao/salao-consulta.service', () => ({
   SalaoConsultaService: class SalaoConsultaService {},
 }));
 
+import type { AvisoNotificacaoCelularService } from '@/modules/aviso/aviso-notificacao-celular.service';
 import { AvisoRepository } from '@/modules/aviso/aviso.repository';
 import { AvisoService } from '@/modules/aviso/aviso.service';
 import type { AvisoPersistido } from '@/modules/aviso/contracts';
@@ -37,10 +38,12 @@ describe('AvisoService', () => {
   const salaoConsultaService = {
     obterFusoHorario: jest.fn(),
   } as unknown as SalaoConsultaService;
+  const notificar = jest.fn();
   const service = new AvisoService(
     repository,
     clienteService,
     salaoConsultaService,
+    { notificar } as unknown as AvisoNotificacaoCelularService,
   );
 
   const avisoPendente = {
@@ -245,6 +248,46 @@ describe('AvisoService', () => {
       mensagem: 'Ligar para Ana.',
       lembreteId: 'lembrete-1',
     });
+  });
+
+  it('notifica o celular só dos avisos inseridos, com o destino fora do aviso', async () => {
+    const inseridos = [{ ...avisoPendente, usuario_salao_id: 'usuario-1' }];
+    jest.spyOn(repository, 'criarParaSalao').mockResolvedValue(inseridos);
+
+    await service.criarParaSalao({
+      salaoId: 'salao-1',
+      tipo: 'lembrete_vencido',
+      titulo: 'Lembrete de Ana',
+      mensagem: 'Ligar para Ana.',
+      lembreteId: 'lembrete-1',
+      agendamentoDestinoId: 'agendamento-1',
+    });
+
+    expect(repository.criarParaSalao).toHaveBeenCalledWith({
+      salaoId: 'salao-1',
+      tipo: 'lembrete_vencido',
+      titulo: 'Lembrete de Ana',
+      mensagem: 'Ligar para Ana.',
+      lembreteId: 'lembrete-1',
+    });
+    expect(notificar).toHaveBeenCalledWith({
+      avisos: inseridos,
+      agendamentoDestinoId: 'agendamento-1',
+    });
+  });
+
+  it('devolve o aviso sem esperar a notificação no celular', async () => {
+    jest.spyOn(repository, 'criarParaSalao').mockResolvedValue([avisoPendente]);
+    notificar.mockReturnValue(new Promise(() => undefined));
+
+    await expect(
+      service.criarParaSalao({
+        salaoId: 'salao-1',
+        tipo: 'novo_agendamento_salao',
+        titulo: 'Novo agendamento',
+        mensagem: 'Ana agendou Corte.',
+      }),
+    ).resolves.toEqual([avisoPendente]);
   });
 
   it('reconhece todos os avisos pendentes filtrando por salão e usuário', async () => {

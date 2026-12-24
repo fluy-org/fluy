@@ -147,3 +147,40 @@ describe('configuração Efí', () => {
     }
   });
 });
+
+describe('configuração das notificações no celular', () => {
+  const chaves = {
+    VAPID_PUBLIC_KEY: 'a'.repeat(87),
+    VAPID_PRIVATE_KEY: 'b'.repeat(43),
+  };
+
+  it('sobe sem as chaves, ausentes ou vazias', () => {
+    expect(envSchema.parse(ambiente).VAPID_PUBLIC_KEY).toBeUndefined();
+    expect(
+      envSchema.parse({
+        ...ambiente,
+        VAPID_PUBLIC_KEY: '',
+        VAPID_PRIVATE_KEY: '',
+      }).VAPID_PRIVATE_KEY,
+    ).toBeUndefined();
+    expect(
+      envSchema.parse({ ...ambiente, VAPID_SUBJECT: '' }).VAPID_SUBJECT,
+    ).toBe('https://fluy.pages.dev');
+  });
+
+  it('aceita o par completo', () => {
+    expect(envSchema.parse({ ...ambiente, ...chaves })).toMatchObject(chaves);
+  });
+
+  it('recusa uma chave sem a outra ou fora do formato', () => {
+    for (const vapid of [
+      { VAPID_PUBLIC_KEY: chaves.VAPID_PUBLIC_KEY },
+      { VAPID_PRIVATE_KEY: chaves.VAPID_PRIVATE_KEY },
+      { ...chaves, VAPID_PRIVATE_KEY: 'curta' },
+    ]) {
+      expect(envSchema.safeParse({ ...ambiente, ...vapid }).success).toBe(
+        false,
+      );
+    }
+  });
+});

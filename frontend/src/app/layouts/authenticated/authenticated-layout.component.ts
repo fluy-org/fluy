@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   AlertController,
@@ -32,10 +32,12 @@ import {
   logOutOutline,
   notificationsOutline,
   peopleOutline,
+  phonePortraitOutline,
   settingsOutline,
   statsChartOutline,
   timeOutline,
 } from 'ionicons/icons';
+import { NotificacoesCelularService } from '@app/features/salao/notificacoes-celular/services/notificacoes-celular.service';
 import { MenuPainelService } from '@app/shared/services/menu-painel.service';
 import {
   DESTINOS_GAVETA_PAINEL,
@@ -73,6 +75,9 @@ export class AuthenticatedLayoutComponent {
   private readonly agendaService = inject(AgendaService);
   private readonly navController = inject(NavController);
   private readonly alertController = inject(AlertController);
+  private readonly notificacoesCelularService = inject(
+    NotificacoesCelularService,
+  );
   readonly menuPainel = inject(MenuPainelService);
 
   readonly destinosMenu = DESTINOS_MENU_PAINEL;
@@ -89,9 +94,20 @@ export class AuthenticatedLayoutComponent {
       logOutOutline,
       notificationsOutline,
       peopleOutline,
+      phonePortraitOutline,
       settingsOutline,
       statsChartOutline,
       timeOutline,
+    });
+
+    // O Ionic pode manter o painel vivo durante o login: acompanhar a sessão
+    // cobre também a troca de conta sem recriar esta tela.
+    effect(() => {
+      if (this.authService.isAuthenticated()) {
+        untracked(() => {
+          void this.notificacoesCelularService.conferirAparelho();
+        });
+      }
     });
   }
 
