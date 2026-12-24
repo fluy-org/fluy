@@ -118,8 +118,10 @@ export class ArquivoService {
       }
 
       for (const arquivo of arquivos) {
-        await this.storage.deleteObject(arquivo.url_storage);
-        await this.arquivoRepository.removerSeOrfao(arquivo.id);
+        await this.arquivoRepository.removerSeOrfao({
+          id: arquivo.id,
+          apagarDoStorage: () => this.storage.deleteObject(arquivo.url_storage),
+        });
       }
 
       if (arquivos.length < TAMANHO_LOTE_LIMPEZA_ORFAOS) {

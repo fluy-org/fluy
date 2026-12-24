@@ -23,6 +23,11 @@ export type CriarArquivoInput = {
   urlStorage: string;
 };
 
+export type RemoverArquivoOrfaoInput = {
+  id: string;
+  apagarDoStorage: () => Promise<void>;
+};
+
 export type BuscarArquivoDoSalaoInput = {
   id: string;
   salaoId: string;
