@@ -55,6 +55,19 @@ O pull não trouxe mudança em `package-lock.json` nem em `backend/drizzle/`: n�
 | Uma falha momentânea ao buscar a foto do procedimento podia ficar guardada no celular por 7 dias (efeito da correção 10) | `ccbce5b` |
 | Ao reservar procedimento desativado, a cliente lia que o horário tinha sido ocupado (efeito da correção 3) | `71bda35` |
 
+### Segurança e concorrência, corrigidas depois da revisão
+
+| Situação | Como ficou |
+| --- | --- |
+| Sessão encerrada ou vencida podia voltar a valer com a credencial antiga | A credencial é recusada; o site cria outra e a cliente entra como não verificada |
+| Vários aparelhos cadastrando o mesmo WhatsApp ao mesmo tempo ficavam todos verificados | Só quem criou o cadastro fica verificada (30 disputas de 3 aparelhos no banco local, sempre uma) |
+| A limpeza automática podia apagar da nuvem uma foto vinculada naquele instante | O vínculo barra a limpeza; se a nuvem falhar, o registro fica para a próxima tentativa |
+| 17 alertas de segurança nas dependências de produção | Zero, sem trocar versão principal das dependências de produção |
+
+Restam 51 alertas em ferramentas de desenvolvimento, que não vão para o ar. Parte deles só some trocando a versão principal das ferramentas.
+
+A atualização das dependências precisou incluir a do `nestjs-zod`: sem ela, a API não iniciava, e os testes automatizados não acusavam.
+
 ## Mudanças de uso e aparência
 
 | Tela | Mudança | Fonte |
@@ -97,7 +110,7 @@ Chrome, 390 × 844, com o visual de iPhone do Ionic, API local e provedor de pag
 | Tema claro (agenda, detalhe, faturamento, página da cliente) e largura de 1280 px (agenda e página da cliente) | Sem quebra |
 | Voltar do celular com janela aberta no painel | Fecha a janela, mas também sai da tela |
 
-Verificações finais: tipos, lint, build, 798 testes do backend e 130 do frontend, todos passando. O lint do backend foi rodado só nos arquivos alterados.
+Verificações finais: tipos, lint, build, 804 testes do backend e 130 do frontend, todos passando. O lint do backend foi rodado só nos arquivos alterados.
 
 Só foram vistas no código, sem repetir no navegador: a falta de internet (17), a foto trocada (8), os lembretes adiados (6), a resposta atrasada (14 e 15) e as telas de login, convite e criação do salão, porque a conta já estava logada e com salão pronto.
 
@@ -134,6 +147,7 @@ Clientes "Marina Teste" e "Paula Demonstração". Agendamentos ativos: 28/12 às
 
 ## Não confirmado
 
+- **Recuperar o acesso em outro aparelho:** a cliente que troca de celular volta como não verificada e não vê o histórico antigo. O link de recuperação é função nova, fora desta branch.
 - **iPhone real:** "Adicionar ao calendário", envio de fotos e teclado sobre os campos.
 - **IP em produção:** `trust proxy = 1` atrás do Render pode fazer todas as clientes dividirem o mesmo limite de identificação (20 por minuto). Só dá para conferir em produção.
 - **Efí:** o status `ACSC` é tratado como pendente e `ACSP` como confirmado. No padrão bancário, `ACSC` costuma ser o liquidado. Precisa de confirmação na documentação da Efí ou em um pagamento real.
