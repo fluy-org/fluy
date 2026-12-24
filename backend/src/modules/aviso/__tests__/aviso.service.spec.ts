@@ -32,7 +32,7 @@ describe('AvisoService', () => {
   } as unknown as AvisoRepository;
   const clienteService = {
     resolverSessaoPublica: jest.fn(),
-    buscarPorId: jest.fn(),
+    pertenceAoSalao: jest.fn(),
   } as unknown as ClienteService;
   const salaoConsultaService = {
     obterFusoHorario: jest.fn(),
@@ -166,9 +166,7 @@ describe('AvisoService', () => {
   });
 
   it('valida o cliente no salão antes de criar o aviso', async () => {
-    jest.spyOn(clienteService, 'buscarPorId').mockResolvedValue({
-      id: 'cliente-1',
-    } as never);
+    jest.spyOn(clienteService, 'pertenceAoSalao').mockResolvedValue(true);
     jest.spyOn(repository, 'criarParaCliente').mockResolvedValue(avisoPendente);
 
     await service.criarParaCliente({
@@ -179,10 +177,25 @@ describe('AvisoService', () => {
       mensagem: avisoPendente.mensagem,
     });
 
-    expect(clienteService.buscarPorId).toHaveBeenCalledWith({
+    expect(clienteService.pertenceAoSalao).toHaveBeenCalledWith({
       id: 'cliente-1',
       salaoId: 'salao-1',
     });
+  });
+
+  it('não cria aviso para cliente de outro salão', async () => {
+    jest.spyOn(clienteService, 'pertenceAoSalao').mockResolvedValue(false);
+
+    await expect(
+      service.criarParaCliente({
+        salaoId: 'salao-1',
+        clienteId: 'cliente-de-outro-salao',
+        tipo: avisoPendente.tipo,
+        titulo: avisoPendente.titulo,
+        mensagem: avisoPendente.mensagem,
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(repository.criarParaCliente).not.toHaveBeenCalled();
   });
 
   it('delega a criação do aviso para todos os usuários do salão', async () => {

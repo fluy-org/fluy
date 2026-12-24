@@ -20,6 +20,14 @@ describe('AgendamentoAvisoService', () => {
 
   beforeEach(() => jest.clearAllMocks());
 
+  it('não derruba a operação já gravada quando o aviso falha', async () => {
+    criarParaCliente.mockRejectedValueOnce(new Error('banco fora'));
+
+    await expect(
+      service.notificarCancelamento(agendamento),
+    ).resolves.toBeUndefined();
+  });
+
   it('cria aviso para o agendamento manual', async () => {
     await service.notificarCriacaoManual(agendamento);
 

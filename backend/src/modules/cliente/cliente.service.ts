@@ -80,6 +80,10 @@ export class ClienteService {
         return { ...ficha, fusoHorario };
     }
 
+    pertenceAoSalao(input: BuscarClienteInput): Promise<boolean> {
+        return this.clienteRepository.possuiCliente(input);
+    }
+
     async listarAgendamentos({
         cursor,
         ...escopo

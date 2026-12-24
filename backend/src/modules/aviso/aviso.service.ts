@@ -184,10 +184,15 @@ export class AvisoService {
   async criarParaCliente(
     input: CriarAvisoClienteInput,
   ): Promise<AvisoPersistido> {
-    await this.clienteService.buscarPorId({
+    // Cliente inativada ainda pode ter horário para cancelar ou remarcar.
+    const pertenceAoSalao = await this.clienteService.pertenceAoSalao({
       id: input.clienteId,
       salaoId: input.salaoId,
     });
+
+    if (!pertenceAoSalao) {
+      throw new NotFoundException('Cliente não encontrado.');
+    }
 
     return this.avisoRepository.criarParaCliente(input);
   }
