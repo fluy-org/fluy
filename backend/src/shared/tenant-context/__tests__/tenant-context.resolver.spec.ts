@@ -30,6 +30,12 @@ describe('TenantContextResolver', () => {
     expect(repository.buscarPorSubdominio).toHaveBeenCalledWith('ana');
   });
 
+  it('aceita o subdomínio do link com maiúsculas', async () => {
+    await resolver.resolverPorSubdominio('Studio-Ana');
+
+    expect(repository.buscarPorSubdominio).toHaveBeenCalledWith('studio-ana');
+  });
+
   it('rejeita host fora do domínio-base configurado', async () => {
     expect(await resolver.resolverPorHost('ana.fluy.app')).toBeUndefined();
     expect(repository.buscarPorSubdominio).not.toHaveBeenCalled();

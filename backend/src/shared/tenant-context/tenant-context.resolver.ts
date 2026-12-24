@@ -31,7 +31,9 @@ export class TenantContextResolver {
   resolverPorSubdominio(
     subdominio: string,
   ): Promise<TenantContext | undefined> {
-    return this.tenantContextRepository.buscarPorSubdominio(subdominio);
+    return this.tenantContextRepository.buscarPorSubdominio(
+      subdominio.toLowerCase(),
+    );
   }
 
   private extrairSubdominio(host: string): string | undefined {
